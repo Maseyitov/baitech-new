@@ -228,7 +228,7 @@
       "weekend": "Sat: 10:00–15:30, Sun — closed"
     },
     "address": {
-      "street": "Bishkek, street Kok Jar 51",
+      "street": "Bishkek, Kurmanjan Datka Street, 399",
       "country": "720065, Kyrgyzstan"
     },
     "information": {
@@ -260,27 +260,104 @@
   "aboutCompany": {
     "breadcrumbs": {
       "home": "Home",
-      "current": "About Company"
+      "current": "About us"
     },
-    "title": "About Company",
-    "intro": "Our company is a team of professionals in the field of security systems and smart technologies, which has been successfully implementing projects of various complexity for private, commercial and government facilities for over 10 years.",
-    "specializationTitle": "We specialize in design, supply, installation and maintenance of:",
+    "title": "About",
+    "brandA": "BAI",
+    "brandB": "TECH",
+    "intro": "We are a team of professionals in security systems and smart technologies. For more than 10 years we have been successfully delivering projects of every level of complexity for private, commercial and government facilities.",
+    "heroCta": {
+      "directions": "What we do",
+      "contact": "Contact us"
+    },
+    "subnav": {
+      "directions": "Services",
+      "goal": "Our goal",
+      "partners": "Manufacturers",
+      "team": "Team",
+      "values": "Values"
+    },
+    "stats": [
+      "years of successful project delivery",
+      "specialists on the team",
+      "areas of security systems and smart technologies",
+      "types of facilities: private, commercial, government"
+    ],
+    "directionsEyebrow": "Services",
+    "specializationTitle": "We specialize in the design, supply, installation and maintenance of",
     "specializations": [
-      "video surveillance systems",
-      "security and fire alarm systems",
-      "access control systems (ACS)",
-      "turnstiles and barriers",
-      "smart locks and Smart Home solutions",
-      "interactive and touch panels"
+      "Video surveillance systems",
+      "Security and fire alarm systems",
+      "Access control systems",
+      "Turnstiles and barriers",
+      "Smart locks and smart home solutions",
+      "Interactive and touch panels"
     ],
-    "goalTitle": "Our Goal",
-    "goalText": "Our goal is to create safe, smart and efficient spaces using modern technologies and practical experience.",
-    "footer": [
-      "The company works directly with trusted manufacturers and factories, including those from China, which allows us to offer competitive prices, original equipment and flexible cooperation terms. Dealer conditions are available for corporate clients and partners.",
-      "Our team consists of more than 20 specialists: engineers, designers, technical department, sales department, marketing and accounting. This approach allows us to support the client at all stages — from consultation and design to launch and service maintenance.",
-      "We value quality, reliability and responsibility, so we implement each project taking into account safety standards, technical requirements and client objectives."
+    "directionsCta": "View in catalog",
+    "process": ["Design", "Supply", "Installation", "Maintenance"],
+    "ticker": [
+      "Video surveillance",
+      "Security & fire alarms",
+      "Access control",
+      "Turnstiles & barriers",
+      "Smart locks",
+      "Smart home",
+      "Interactive panels"
     ],
-    "imageAlt": "Our team"
+    "goalEyebrow": "Our goal",
+    "goalBefore": "Our goal is to create ",
+    "goalHighlight": "safe, smart and efficient",
+    "goalAfter": " spaces using modern technology and hands-on experience.",
+    "partners": {
+      "eyebrow": "Working with manufacturers",
+      "title": "Direct from trusted factories",
+      "text": "We work directly with trusted manufacturers and factories, including in China. This lets us offer competitive prices, genuine equipment and flexible terms of cooperation.",
+      "chips": ["Competitive prices", "Genuine equipment", "Flexible terms"],
+      "note": "Dealer terms are available for corporate clients and partners.",
+      "imgMain": "Hikvision equipment",
+      "imgSub": "Hikvision camera",
+      "original": {
+        "title": "Genuine",
+        "sub": "equipment"
+      },
+      "partnersLabel": "Our partners",
+      "dealer": {
+        "title": "Dealer",
+        "sub": "terms"
+      }
+    },
+    "team": {
+      "eyebrow": "Team",
+      "title": "More than 20 specialists",
+      "text": "Our team has more than 20 specialists: engineers, designers, a technical department, sales, marketing and accounting.",
+      "depts": [
+        "Engineers",
+        "Designers",
+        "Technical dept.",
+        "Sales",
+        "Marketing",
+        "Accounting"
+      ],
+      "text2": "This lets us support each client at every stage — from consultation and design to launch and ongoing service.",
+      "specialists": "specialists",
+      "allStages": {
+        "title": "At every stage",
+        "sub": "from consultation to service"
+      },
+      "imgMain": "Engineers",
+      "imgSub": "Design"
+    },
+    "values": {
+      "eyebrow": "Values",
+      "titleBefore": "We value",
+      "words": ["quality", "reliability", "responsibility"],
+      "panels": ["Quality", "Reliability", "Responsibility"],
+      "textBefore": "We value ",
+      "textHighlight": "quality, reliability and responsibility",
+      "textAfter": ", so every project we deliver takes into account safety standards, technical requirements and the client's goals.",
+      "stepsPrefix": "taking into account",
+      "steps": ["Safety standards", "Technical requirements", "Client goals"]
+    }
   },
   "privacy": {
     "breadcrumbs": {
@@ -288,17 +365,352 @@
       "current": "Privacy Policy"
     },
     "title": "Privacy Policy",
-    "intro": "By providing your data on this website, you agree to its processing.",
-    "subHeading": "We collect and use personal data (name, phone, email and other information provided by you) exclusively for:",
-    "list": [
-      "contacting you,",
-      "processing requests,",
-      "providing information about our products and services."
-    ],
-    "footer": [
-      "Your data is not transferred to third parties without legal grounds and is protected in accordance with legal requirements.",
-      "The website may use cookies for proper operation and to improve user experience.",
-      "You can request changes or deletion of your data at any time by contacting us through the contacts provided on the website."
+    "intro": "What personal data BAITECH collects, why it is needed, who it is shared with and how you can manage it.",
+    "updated": "Version of November 30, 2026",
+    "tocTitle": "Contents",
+    "backToTop": "Back to top",
+    "sections": [
+      {
+        "id": "general",
+        "num": "1",
+        "title": "General provisions",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "This policy explains what personal data the BAITECH online store collects on baitech.kg, why it is needed, who it is shared with and how you can manage it."
+          },
+          {
+            "type": "p",
+            "text": "The holder (operator) of personal data records is [LLC «…» / Sole proprietor …], TIN […], address: [Bishkek, … street] (hereinafter “BAITECH”, “we”)."
+          },
+          {
+            "type": "p",
+            "text": "This policy has been drawn up in accordance with the Digital Code of the Kyrgyz Republic No. 178 of July 31, 2025, which has been in force since February 5, 2026 and regulates the processing of personal data (Chapter 11, Articles 77–91)."
+          },
+          {
+            "type": "p",
+            "text": "By using the website, registering, placing an order or submitting a request, you confirm that you have read this policy. Where processing is based on consent (Section 4), we ask for it separately, and you can withdraw it at any time."
+          }
+        ]
+      },
+      {
+        "id": "data",
+        "num": "2",
+        "title": "What data we collect",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "We collect only the data needed for the store to operate. We do not receive or store bank card details: payment is processed on the payment service’s side."
+          },
+          {
+            "type": "table",
+            "head": ["When", "What data"],
+            "rows": [
+              [
+                "Registration and login to your account",
+                "email address, name, password (stored only in encrypted form), confirmation and password reset codes"
+              ],
+              [
+                "Placing an order, including without registration",
+                "first and last name, phone number, email, delivery address, delivery method, order contents and amount, payment status"
+              ],
+              [
+                "Address book in your account",
+                "delivery addresses you have saved"
+              ],
+              [
+                "Cart",
+                "items in the cart; for guests, a random cart identifier in the browser"
+              ],
+              [
+                "“For dealers” request and feedback forms",
+                "name, phone number, email"
+              ],
+              [
+                "Video surveillance estimate calculation",
+                "name, if you provided it; site parameters (type of premises, number of cameras)"
+              ],
+              [
+                "Any visit to the website",
+                "IP address and the country and city determined from it, browser and device type, pages viewed, date and time, cookies (Section 7)"
+              ]
+            ]
+          },
+          {
+            "type": "p",
+            "text": "We do not collect information about health, religious or political views or other special categories of data, nor biometric data."
+          }
+        ]
+      },
+      {
+        "id": "purposes",
+        "num": "3",
+        "title": "Why we process data",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "Data is used only for the purposes listed below; for any new purpose we will first update this policy or ask for your consent."
+          },
+          {
+            "type": "list",
+            "items": [
+              "to process, pay for and deliver an order or hand it over at a pickup point, and to arrange returns;",
+              "to inform you of the order status, respond to inquiries and call back on requests;",
+              "to create and maintain your account, verify your email, restore your password and accrue bonuses;",
+              "to calculate an estimate and prepare a commercial offer;",
+              "to review a partnership request (for dealers);",
+              "to send news and promotions, only with your consent;",
+              "to measure traffic, improve the website and search, and protect the website from fraud and attacks;",
+              "to comply with legal requirements, including tax and accounting requirements."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "legal",
+        "num": "4",
+        "title": "Legal grounds",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "Each processing operation relies on one of the grounds set out in Article 79 of the Digital Code."
+          },
+          {
+            "type": "table",
+            "head": ["Ground", "Purpose"],
+            "rows": [
+              [
+                "Conclusion and performance of a contract with you",
+                "orders, payment, delivery, returns, personal account, estimate, dealer request"
+              ],
+              [
+                "Performance of legal obligations",
+                "accounting and tax documents, requests from government authorities"
+              ],
+              [
+                "Legitimate interests of BAITECH, provided they do not infringe your rights and freedoms",
+                "traffic statistics, website protection, service improvement"
+              ],
+              [
+                "Your consent",
+                "marketing mailings, cross-border data transfer in the cases described in Section 5"
+              ]
+            ]
+          },
+          {
+            "type": "p",
+            "text": "Consent is given voluntarily and separately from other terms (for example, by ticking a box in a form). Withdrawing it is as easy as giving it: via the “Unsubscribe” link in an email or by request to [email]. Withdrawal does not affect processing that has already been carried out."
+          }
+        ]
+      },
+      {
+        "id": "sharing",
+        "num": "5",
+        "title": "Who we share data with",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "We do not sell your data or share it for third-party advertising. Access is granted only to contractors (processors) without whom the store cannot operate, and only to the extent they need (Article 86 of the Digital Code)."
+          },
+          {
+            "type": "table",
+            "head": ["Recipient", "Purpose", "What data", "Where"],
+            "rows": [
+              [
+                "Finik payment service",
+                "QR payment for orders",
+                "order number and amount",
+                "Kyrgyzstan"
+              ],
+              [
+                "Delivery services and couriers",
+                "order delivery",
+                "name, phone, address",
+                "Kyrgyzstan"
+              ],
+              [
+                "DigitalOcean database hosting",
+                "storing website data",
+                "all data from Section 2",
+                "[data center country]"
+              ],
+              [
+                "SendGrid, Brevo email services",
+                "order emails, confirmation codes, mailings",
+                "name, email, message text",
+                "USA, EU"
+              ],
+              [
+                "Bitrix24 CRM",
+                "processing of orders and requests by managers",
+                "name, phone, order contents",
+                "[portal server country]"
+              ],
+              [
+                "Government authorities",
+                "upon a lawful request",
+                "to the extent of the request",
+                "Kyrgyzstan"
+              ]
+            ]
+          },
+          {
+            "type": "p",
+            "text": "Some services run on servers outside Kyrgyzstan; this is a cross-border transfer (Article 89). We transfer data to countries on the list of the State Agency for Personal Data Protection that ensure adequate protection. To other countries, only if this is necessary to perform a contract with you or with your consent. After transfer, the data is processed under the laws of the recipient’s country.",
+            "lead": "Cross-border transfer."
+          }
+        ]
+      },
+      {
+        "id": "storage",
+        "num": "6",
+        "title": "Storage and protection",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "We keep data no longer than the purpose or the law requires, and then delete or anonymize it."
+          },
+          {
+            "type": "table",
+            "head": ["Data", "Retention period"],
+            "rows": [
+              [
+                "Personal account and address book",
+                "until the account is deleted"
+              ],
+              [
+                "Orders, payments, returns",
+                "for the period established by the tax and accounting legislation of the Kyrgyz Republic"
+              ],
+              ["Guest cart without an order", "[30] days"],
+              [
+                "Dealer requests and inquiries",
+                "[12] months after the last contact"
+              ],
+              ["Visit statistics and technical logs", "[12] months"],
+              ["Consent to mailings", "until consent is withdrawn"]
+            ]
+          },
+          {
+            "type": "p",
+            "text": "",
+            "lead": "Security measures (Article 88):"
+          },
+          {
+            "type": "list",
+            "items": [
+              "the website works only over a secure HTTPS connection;",
+              "passwords are stored only as a cryptographic hash and are not visible even to employees;",
+              "only employees who need the data for their work have access to it, via personal accounts;",
+              "contracts have been concluded with contractors obliging them to protect the data;",
+              "we notify the competent authority of a security incident involving personal data within 72 hours of its discovery, and if it affects you, we notify you as well."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "cookies",
+        "num": "7",
+        "title": "Cookies and analytics",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "Cookies are small files in your browser without which account login and the cart do not work."
+          },
+          {
+            "type": "table",
+            "head": ["Type", "Purpose"],
+            "rows": [
+              [
+                "Necessary",
+                "account login, guest cart, language selection, protection against request forgery"
+              ],
+              [
+                "Analytics",
+                "our own visit statistics: pages, country and city by IP. The data stays on our servers"
+              ]
+            ]
+          },
+          {
+            "type": "p",
+            "text": "You can disable cookies in your browser settings, but then the cart and login may stop working."
+          }
+        ]
+      },
+      {
+        "id": "rights",
+        "num": "8",
+        "title": "Your rights",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "To exercise any right, write to [email] from the address specified in your account or order. We will reply within the time limits set by the Digital Code, free of charge."
+          },
+          {
+            "type": "table",
+            "head": ["Right", "What it means", "Time limit", "Article"],
+            "rows": [
+              [
+                "To know and obtain data",
+                "what data we hold, why, who we share it with, a copy of the data",
+                "7 working days",
+                "73"
+              ],
+              [
+                "To rectify",
+                "correct inaccurate or outdated data (some of it you can change yourself in your account)",
+                "7 working days",
+                "75"
+              ],
+              [
+                "To data portability",
+                "receive your data in a convenient format or transfer it to another company",
+                "—",
+                "76"
+              ],
+              [
+                "To erasure",
+                "delete your account and data, except data we are required to keep by law (for example, order documents)",
+                "without delay",
+                "83"
+              ],
+              [
+                "To object",
+                "demand that processing based on our legitimate interests be stopped",
+                "decision within 7 working days",
+                "84"
+              ],
+              [
+                "To restrict processing",
+                "suspend processing while we check your objection or the accuracy of the data",
+                "notification within 1 working day",
+                "85"
+              ],
+              [
+                "To withdraw consent",
+                "for example, unsubscribe from mailings",
+                "immediately",
+                "79"
+              ]
+            ]
+          },
+          {
+            "type": "p",
+            "text": "If you believe we are violating your rights, you can apply to the State Agency for Personal Data Protection under the Cabinet of Ministers of the Kyrgyz Republic or to a court. We would appreciate it if you wrote to us first."
+          }
+        ]
+      },
+      {
+        "id": "children",
+        "num": "9",
+        "title": "Children",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "The website is not intended for children under 14: under Article 81 of the Digital Code, consent on their behalf is given by parents or legal representatives. If you learn that a child under 14 has provided us with data without such consent, write to us and we will delete it."
+          }
+        ]
+      }
     ]
   },
   "termsOfUse": {

@@ -22,8 +22,9 @@ const sortCategoriesTree = (items) =>
         : category,
     );
 
-// Лёгкая версия товара — только то, что нужно для поиска и подсказок.
-// Тяжёлые поля (description, characteristics на 4 языках) отбрасываем,
+// Лёгкая версия товара — то, что нужно для поиска, подсказок И каталога
+// (каталог теперь тоже строится по этому списку).
+// Тяжёлые поля (characteristics, описания на других языках) отбрасываем,
 // чтобы меньше хранить в памяти и чтобы Fuse работал быстрее.
 const toSearchItem = (p) => ({
   id: p.id,
@@ -34,6 +35,9 @@ const toSearchItem = (p) => ({
   article: p.article,
   price: p.price,
   discount: p.discount,
+  bonus: p.bonus, // для «N бонусов» на карточке
+  bonus_price: p.bonus_price, // для товаров только за баллы
+  description: p.description, // для вида «список» и «подробно»
   brand: p.brand,
   category: p.category,
   is_available: p.is_available,

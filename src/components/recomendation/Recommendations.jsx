@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import React, { useRef } from "react";
+import React, { useMemo, useRef } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Navigation, Pagination } from "swiper/modules";
 import "swiper/css";
@@ -14,6 +14,24 @@ import { IoChevronBackOutline, IoChevronForwardOutline } from "react-icons/io5";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
+// В разделе «Видеонаблюдение» рекомендуем только камеры, а не регистраторы,
+// кронштейны и диски. Категорию ищем по id, чтобы не зависеть от её названия.
+const VIDEO_MATCHERS = ["видеонаблюд", "камер", "cctv"];
+const CAMERAS_CATEGORY_ID = 210; // «IP видеокамеры» (внутри все IP- и Wi-Fi-камеры)
+const CAMERAS_FALLBACK_NAME = "IP видеокамеры";
+
+const findCategoryById = (nodes, id) => {
+  for (const node of nodes || []) {
+    if (node.id === id) return node;
+    const found = findCategoryById(node.subcategories, id);
+    if (found) return found;
+  }
+  return null;
+};
+
+const hasImage = (product) =>
+  Boolean(product?.existing_images?.length || product?.image);
+
 const CardSkeleton = () => (
   <div className="card-skeleton animate-pulse">
     <div className="bg-gray-200 h-48 rounded-lg mb-3"></div>
@@ -26,15 +44,39 @@ const CardSkeleton = () => (
 
 export function Recommendations({ categoryName }) {
   const { t } = useTranslation();
+  const { categories } = useProducts();
+
+  // Какую категорию на самом деле показываем в рекомендациях
+  const recommendCategory = useMemo(() => {
+    const lower = String(categoryName || "").toLowerCase();
+    const isVideo = VIDEO_MATCHERS.some((m) => lower.includes(m));
+    if (!isVideo) return categoryName || "";
+    return (
+      findCategoryById(categories, CAMERAS_CATEGORY_ID)?.name ||
+      CAMERAS_FALLBACK_NAME
+    );
+  }, [categoryName, categories]);
+
   const {
     products = [],
     isLoading,
     isError,
-  } = useProducts({ category: categoryName || "" });
+  } = useProducts({ category: recommendCategory });
   const prevRef = useRef(null);
   const nextRef = useRef(null);
 
-  const recommendedProducts = products.slice(0, 10);
+  // Сначала товары в наличии и с фото — рекомендации выглядят живее
+  const recommendedProducts = useMemo(
+    () =>
+      [...products]
+        .sort(
+          (a, b) =>
+            (a.is_available === false) - (b.is_available === false) ||
+            hasImage(b) - hasImage(a),
+        )
+        .slice(0, 10),
+    [products],
+  );
 
   if (isError) {
     return (
@@ -56,8 +98,8 @@ export function Recommendations({ categoryName }) {
 
         <Link
           href={
-            categoryName
-              ? `/catalog?category=${encodeURIComponent(categoryName)}`
+            recommendCategory
+              ? `/catalog?category=${encodeURIComponent(recommendCategory)}`
               : "/catalog"
           }
           className="recommendations__all"

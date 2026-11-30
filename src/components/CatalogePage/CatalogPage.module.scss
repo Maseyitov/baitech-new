@@ -1,10 +1,10 @@
 .catalogPage {
   padding: 30px 0px;
-  @media (max-width:1200px) {
-     padding: 20px 20px;
+  @media (max-width: 1200px) {
+    padding: 20px 20px;
   }
-  @media (max-width:768px) {
-     padding: 20px 15px;
+  @media (max-width: 768px) {
+    padding: 20px 15px;
   }
 }
 
@@ -48,7 +48,9 @@
 .breadcrumbLink {
   color: #005bff;
   text-decoration: none;
-  &:hover { text-decoration: underline; }
+  &:hover {
+    text-decoration: underline;
+  }
 }
 
 .breadcrumbCurrent {
@@ -75,7 +77,10 @@
   cursor: pointer;
   transition: all 0.15s;
 
-  &:hover { background: #f0f7ff; color: #005bff; }
+  &:hover {
+    background: #f0f7ff;
+    color: #005bff;
+  }
 }
 
 .subcategoryActive {
@@ -152,7 +157,7 @@
 .viewToggle {
   display: flex;
   gap: 12px;
-  
+
   svg {
     cursor: pointer;
     color: #999;
@@ -264,15 +269,15 @@
 
 @media (max-width: 1100px) {
   .grid.grid {
-    grid-template-columns: repeat(2, 1fr); 
-     &.list {
-    grid-template-columns: 1fr;
-  }
+    grid-template-columns: repeat(2, 1fr);
+    &.list {
+      grid-template-columns: 1fr;
+    }
 
-  // Режим: Полный (1 в ряд, подробно)
-  &.full {
-    grid-template-columns: 1fr;
-  }
+    // Режим: Полный (1 в ряд, подробно)
+    &.full {
+      grid-template-columns: 1fr;
+    }
   }
 }
 
@@ -284,15 +289,15 @@
     width: 100%;
   }
   .grid.grid {
-  gap: 5px;
+    gap: 5px;
     grid-template-columns: repeat(2, 1fr);
-      &.list {
-    grid-template-columns: 1fr;
-  }
+    &.list {
+      grid-template-columns: 1fr;
+    }
 
-  &.full {
-    grid-template-columns: 1fr;
-  }
+    &.full {
+      grid-template-columns: 1fr;
+    }
   }
 }
 @media (max-width: 768px) {
@@ -303,15 +308,15 @@
     width: 100%;
   }
   .grid.grid {
-  gap: 5px;
+    gap: 5px;
     grid-template-columns: repeat(1, 1fr);
-      &.list {
-    grid-template-columns: 1fr;
-  }
+    &.list {
+      grid-template-columns: 1fr;
+    }
 
-  &.full {
-    grid-template-columns: 1fr;
-  }
+    &.full {
+      grid-template-columns: 1fr;
+    }
   }
 }
 .filterSection {
@@ -363,7 +368,7 @@
   display: flex;
   gap: 10px;
   margin-top: 10px;
-  
+
   input {
     width: 50%;
     padding: 8px;
@@ -371,7 +376,9 @@
     border-radius: 4px;
     font-size: 14px;
     outline: none;
-    &:focus { border-color: #1e3a8a; }
+    &:focus {
+      border-color: #1e3a8a;
+    }
   }
 
   .pagination {
@@ -462,9 +469,11 @@
   }
 }
 
-.priceThumbMin {}
+.priceThumbMin {
+}
 
-.priceThumbMax {}
+.priceThumbMax {
+}
 
 .scrollArea {
   max-height: 200px;
@@ -486,13 +495,17 @@
   gap: 8px;
   cursor: pointer;
   font-size: 13px;
-  input { cursor: pointer; }
+  input {
+    cursor: pointer;
+  }
 }
 
 .clearIcon {
   cursor: pointer;
   color: #ff4d4d;
-  &:hover { transform: scale(1.1); }
+  &:hover {
+    transform: scale(1.1);
+  }
 }
 
 .emptySearch {
@@ -511,7 +524,9 @@
   font-weight: 600;
   margin-top: 20px;
   cursor: pointer;
-  &:hover { background: #132a4a; }
+  &:hover {
+    background: #132a4a;
+  }
 }
 
 .breadcrumbLink {
@@ -580,5 +595,56 @@
   .breadcrumbLink,
   .breadcrumbCurrent {
     max-width: 100px;
+  }
+}
+
+// ─── Добавить в САМЫЙ КОНЕЦ CatalogPage.module.scss ─────────────────────────
+// Панель над товарами: слева сортировка, кол-во и «Найдено», справа вид.
+// Селекторы вложены в .toolbar, поэтому перебивают старые стили панели
+// (например justify-content: flex-end), даже если те объявлены ниже.
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  width: 100%;
+
+  .toolbarControls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    min-width: 0;
+    // Прижимает блок к левому краю, а переключатели вида — к правому
+    margin-right: auto;
+  }
+
+  .foundCount {
+    margin-left: 6px;
+    color: #6b7280;
+    font-size: 13px;
+    font-weight: 400;
+    white-space: nowrap;
+  }
+
+  .viewToggle {
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+}
+
+@media (max-width: 576px) {
+  .toolbar {
+    .toolbarControls {
+      width: 100%;
+    }
+
+    .foundCount {
+      width: 100%;
+      order: -1;
+      margin-left: 0;
+    }
   }
 }
