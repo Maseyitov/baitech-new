@@ -88,13 +88,35 @@ footer,
   margin-top: 1px;
 }
 
-.footer__item--address span,
 .footer__item--phones .footer__phone-number {
   white-space: nowrap;
 }
 
-.footer__item--address span {
-  font-size: clamp(11px, 1.1vw, 14px);
+/* === ADDRESS === */
+.footer__item--address {
+  max-width: 270px;
+}
+
+.footer__address {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: #cbd5e1;
+  font-size: 14px;
+  line-height: 1.5;
+  text-decoration: none;
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: break-word;
+  transition: color 0.2s ease;
+
+  &:hover {
+    color: #22c55e;
+  }
+}
+
+.footer__address-line:empty {
+  display: none;
 }
 
 .footer__item.footer__item--phones .footer__phone-number {
@@ -102,7 +124,10 @@ footer,
 }
 
 @media (max-width: 780px) {
-  .footer__item--address span,
+  .footer__item--address {
+    max-width: 100%;
+  }
+
   .footer__item.footer__item--phones .footer__phone-number {
     font-size: 14px;
   }

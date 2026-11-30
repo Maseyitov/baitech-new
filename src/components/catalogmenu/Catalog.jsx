@@ -1,31 +1,64 @@
 "use client";
 import { useState, useEffect, useRef, useCallback } from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import styles from "./CatalogMenu.module.scss";
 import { ChevronRight, ChevronDown, Loader2 } from "lucide-react";
 import { useProducts } from "@/lib/products/hooks/hooks";
+import { useCleanCategories } from "@/lib/products/hooks/useCleanCategories";
 import { productApi } from "@/lib/products/api/useProducts";
-import { CATEGORY_ICONS, DEFAULT_CATEGORY_ICON } from "./Categoryicons";
+import { getCategoryIcon } from "./Categoryicons";
 import { useSectionCategories } from "@/lib/catalog/sectionCategories";
 
 // Сколько под-подкатегорий показывать сразу. Остальные — по кнопке «Показать ещё»,
 // чтобы одна длинная группа не растягивала колонку (как на Дельте)
 const MAX_VISIBLE_CHILDREN = 8;
 
+// Что показывать пользователю: чистое название (без «(delta) 2» и т.п.).
+// В ссылках и запросах по-прежнему используется настоящее category.name
+const label = (category) => category?.displayName || category?.name || "";
+
+// Всплывающее окно рисуется ПОВЕРХ страницы (position: fixed, через портал),
+// а не внутри прокручиваемой области. Поэтому оно не меняет высоту списка,
+// не обрезается краями и не вызывает прыжков при прокрутке.
+const POPUP_WIDTH = 260;
+const POPUP_MAX_HEIGHT = 320;
+const POPUP_GAP = 6;
+const EDGE_PADDING = 8;
+
+// Где поставить окно рядом с пунктом: справа, а если не помещается — слева
+const getPopupPosition = (anchorRect, boundsRect) => {
+  const rightLimit = Math.min(
+    boundsRect?.right ?? window.innerWidth,
+    window.innerWidth - EDGE_PADDING,
+  );
+  let left = anchorRect.right + POPUP_GAP;
+  if (left + POPUP_WIDTH > rightLimit) {
+    left = Math.max(EDGE_PADDING, anchorRect.left - POPUP_GAP - POPUP_WIDTH);
+  }
+  let top = anchorRect.top - 4;
+  const bottomLimit = window.innerHeight - EDGE_PADDING;
+  if (top + POPUP_MAX_HEIGHT > bottomLimit) {
+    top = Math.max(EDGE_PADDING, bottomLimit - POPUP_MAX_HEIGHT);
+  }
+  return { left, top };
+};
+
 export default function Catalog({ onClose }) {
   const router = useRouter();
   const { t } = useTranslation();
-  const {
-    categories: rawCategories,
-    brands: allBrands,
-    isLoading,
-  } = useProducts();
-  const categories = useSectionCategories(rawCategories);
+  const { brands: allBrands, isLoading } = useProducts();
+  // Чистое дерево: выпавшие категории на месте, без мусора в названиях,
+  // пустые скрыты. Данные на сервере не меняются.
+  const { categories: cleanCategories } = useCleanCategories();
+  const categories = useSectionCategories(cleanCategories);
   const [activeCategory, setActiveCategory] = useState(null);
 
-  // hoveredSub может быть как подкатегорией (уровень 2), так и под-подкатегорией (уровень 3)
+  // Пункт, над которым открыто окно (подкатегория или под-подкатегория)
   const [hoveredSub, setHoveredSub] = useState(null);
+  // Где нарисовать окно: { left, top } в координатах экрана
+  const [popupPos, setPopupPos] = useState(null);
   const [subBrands, setSubBrands] = useState([]);
   const [brandsBySubId, setBrandsBySubId] = useState({});
   const [isBrandsLoading, setIsBrandsLoading] = useState(false);
@@ -33,12 +66,27 @@ export default function Catalog({ onClose }) {
 
   const hideTimer = useRef(null);
   const contentRef = useRef(null);
+  // Последний пункт, на который навели мышь, — чтобы поздний ответ сервера
+  // не открыл окно у пункта, с которого мышь уже ушла
+  const lastHoveredId = useRef(null);
   const currentCategory = activeCategory ?? categories?.[0] ?? null;
 
-  // При смене категории правая часть прокручивается в начало
+  const closePopup = useCallback(() => {
+    clearTimeout(hideTimer.current);
+    lastHoveredId.current = null;
+    setHoveredSub(null);
+    setSubBrands([]);
+    setPopupPos(null);
+  }, []);
+
+  // При смене категории правая часть прокручивается в начало, окно закрывается
   useEffect(() => {
     if (contentRef.current) contentRef.current.scrollTop = 0;
-  }, [currentCategory?.id]);
+    closePopup();
+  }, [currentCategory?.id, closePopup]);
+
+  // Таймер не должен сработать после закрытия меню
+  useEffect(() => () => clearTimeout(hideTimer.current), []);
 
   const toggleExpanded = (id) =>
     setExpandedSubs((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -58,8 +106,18 @@ export default function Catalog({ onClose }) {
     [allBrands],
   );
 
-  const handleParentMouseEnter = (item) => {
+  // Запоминаем, где пункт, чтобы поставить окно рядом
+  const rememberAnchor = (event) => {
+    const anchorRect = event.currentTarget.getBoundingClientRect();
+    const boundsRect = contentRef.current?.getBoundingClientRect();
+    setPopupPos(getPopupPosition(anchorRect, boundsRect));
+  };
+
+  // Пункт с под-подкатегориями: окно со списком детей
+  const handleParentMouseEnter = (event, item) => {
     clearTimeout(hideTimer.current);
+    lastHoveredId.current = item.id;
+    rememberAnchor(event);
     setHoveredSub(item);
     setSubBrands([]);
   };
@@ -68,6 +126,7 @@ export default function Catalog({ onClose }) {
   // — подкатегорий (уровень 2) БЕЗ своих детей
   // — всех под-подкатегорий (уровень 3)
   useEffect(() => {
+    let cancelled = false;
     const preloadBrands = async () => {
       const subcategories = currentCategory?.subcategories || [];
       const leafSubs = subcategories.filter(
@@ -76,20 +135,15 @@ export default function Catalog({ onClose }) {
       const allChildren = subcategories.flatMap(
         (sub) => sub.subcategories || [],
       );
-      const allItems = [...leafSubs, ...allChildren];
-      const missingSubs = allItems.filter(
+      const missing = [...leafSubs, ...allChildren].filter(
         (item) => !(item.id in brandsBySubId),
       );
-
-      if (missingSubs.length === 0) return;
+      if (missing.length === 0) return;
 
       const loadedEntries = await Promise.all(
-        missingSubs.map(async (item) => [
-          item.id,
-          await fetchBrandsForSub(item),
-        ]),
+        missing.map(async (item) => [item.id, await fetchBrandsForSub(item)]),
       );
-
+      if (cancelled) return;
       setBrandsBySubId((prev) => ({
         ...prev,
         ...Object.fromEntries(loadedEntries),
@@ -97,11 +151,16 @@ export default function Catalog({ onClose }) {
     };
 
     preloadBrands();
+    return () => {
+      cancelled = true;
+    };
   }, [brandsBySubId, currentCategory, fetchBrandsForSub]);
 
-  // Универсальный обработчик — для подкатегории и под-подкатегории
-  const handleSubMouseEnter = async (item) => {
+  // Листовой пункт: окно с брендами
+  const handleSubMouseEnter = async (event, item) => {
     clearTimeout(hideTimer.current);
+    lastHoveredId.current = item.id;
+    rememberAnchor(event);
 
     const cachedBrands = brandsBySubId[item.id];
     if (cachedBrands) {
@@ -115,30 +174,36 @@ export default function Catalog({ onClose }) {
       return;
     }
 
+    setHoveredSub(item);
+    setSubBrands([]);
     setIsBrandsLoading(true);
     const brands = await fetchBrandsForSub(item);
     setBrandsBySubId((prev) => ({ ...prev, [item.id]: brands }));
     setIsBrandsLoading(false);
 
+    // Мышь уже ушла на другой пункт — ничего не открываем
+    if (lastHoveredId.current !== item.id) return;
     if (brands.length === 0) {
       setHoveredSub(null);
       setSubBrands([]);
       return;
     }
-    setHoveredSub(item);
     setSubBrands(brands);
   };
 
   const scheduleHide = () => {
-    hideTimer.current = setTimeout(() => {
-      setHoveredSub(null);
-      setSubBrands([]);
-    }, 150);
+    clearTimeout(hideTimer.current);
+    hideTimer.current = setTimeout(closePopup, 150);
   };
 
   const handleSubMouseLeave = scheduleHide;
   const handlePopupMouseEnter = () => clearTimeout(hideTimer.current);
   const handlePopupMouseLeave = scheduleHide;
+
+  // Начали прокручивать — окно закрываем, чтобы ничего не прыгало
+  const handleContentScroll = () => {
+    if (hoveredSub || popupPos) closePopup();
+  };
 
   const handleCategoryClick = (category) => {
     onClose();
@@ -167,6 +232,67 @@ export default function Catalog({ onClose }) {
 
   const subcategories = currentCategory?.subcategories || [];
 
+  // Что показать в окне: детей пункта или его бренды
+  const popupChildren = hoveredSub?.subcategories || [];
+  const popupMode = popupChildren.length > 0 ? "children" : "brands";
+  const showPopup =
+    Boolean(hoveredSub && popupPos) &&
+    (popupMode === "children" || isBrandsLoading || subBrands.length > 0);
+
+  const popup = showPopup
+    ? createPortal(
+        <div
+          className={styles.brandsPopup}
+          style={{
+            position: "fixed",
+            left: popupPos.left,
+            top: popupPos.top,
+            right: "auto",
+            bottom: "auto",
+            width: POPUP_WIDTH,
+            maxHeight: POPUP_MAX_HEIGHT,
+            overflowY: "auto",
+            zIndex: 10000,
+            transform: "none",
+          }}
+          onMouseEnter={handlePopupMouseEnter}
+          onMouseLeave={handlePopupMouseLeave}
+          onClick={(e) => e.stopPropagation()}
+        >
+          {popupMode === "brands" && isBrandsLoading ? (
+            <div className={styles.popupLoader}>
+              <Loader2 size={16} className={styles.spinner} />
+            </div>
+          ) : (
+            <ul className={styles.brandsList}>
+              {popupMode === "children"
+                ? popupChildren.map((g) => (
+                    <li key={g.id}>
+                      <button
+                        className={styles.brandItem}
+                        onClick={() => handleSubcategoryClick(g)}
+                      >
+                        {label(g)}
+                      </button>
+                    </li>
+                  ))
+                : subBrands.map((brand) => (
+                    <li key={brand.id}>
+                      <button
+                        className={styles.brandItem}
+                        onClick={() => handleBrandClick(hoveredSub, brand.id)}
+                      >
+                        {brand.name}
+                      </button>
+                    </li>
+                  ))}
+            </ul>
+          )}
+        </div>,
+        document.body,
+      )
+    : null;
+
   return (
     <div className={styles.overlay} onClick={onClose}>
       <div
@@ -180,13 +306,11 @@ export default function Catalog({ onClose }) {
               className={`${styles.navButton} ${currentCategory?.id === category.id ? styles.active : ""}`}
               onMouseEnter={() => setActiveCategory(category)}
               onClick={() => handleCategoryClick(category)}
-              title={category.name}
+              title={label(category)}
             >
               <div className={styles.navLeft}>
-                <span className={styles.icon}>
-                  {CATEGORY_ICONS[category.id] ?? DEFAULT_CATEGORY_ICON}
-                </span>
-                <span className={styles.label}>{category.name}</span>
+                <span className={styles.icon}>{getCategoryIcon(category)}</span>
+                <span className={styles.label}>{label(category)}</span>
               </div>
               <ChevronRight size={14} className={styles.chevron} />
             </button>
@@ -194,7 +318,11 @@ export default function Catalog({ onClose }) {
         </aside>
 
         {currentCategory && (
-          <main className={styles.content} ref={contentRef}>
+          <main
+            className={styles.content}
+            ref={contentRef}
+            onScroll={handleContentScroll}
+          >
             {subcategories.length > 0 ? (
               // Группы сами распределяются по колонкам сверху вниз (CSS columns),
               // поэтому колонки получаются ровными, а окно не меняет размер
@@ -202,7 +330,7 @@ export default function Catalog({ onClose }) {
                 {subcategories.map((sub) => {
                   const children = sub.subcategories || [];
                   const hasChildren = children.length > 0;
-                  // Попап брендов у уровня 2 — только если у sub НЕТ своих детей
+                  // Окно брендов у уровня 2 — только если у sub НЕТ своих детей
                   const hasBrands =
                     !hasChildren && (brandsBySubId[sub.id] || []).length > 0;
 
@@ -217,48 +345,18 @@ export default function Catalog({ onClose }) {
                     <div key={sub.id} className={styles.subGroup}>
                       <button
                         className={`${styles.subTitle} ${hoveredSub?.id === sub.id ? styles.subTitleActive : ""}`}
-                        onMouseEnter={() => {
-                          if (!hasChildren) handleSubMouseEnter(sub);
+                        onMouseEnter={(e) => {
+                          if (!hasChildren) handleSubMouseEnter(e, sub);
                         }}
                         onMouseLeave={handleSubMouseLeave}
                         onClick={() => handleSubcategoryClick(sub)}
                       >
-                        {sub.name}
+                        {label(sub)}
                         {hasBrands && (
                           <ChevronRight
                             size={13}
                             className={styles.subChevron}
                           />
-                        )}
-
-                        {hoveredSub?.id === sub.id && hasBrands && (
-                          <div
-                            className={styles.brandsPopup}
-                            onMouseEnter={handlePopupMouseEnter}
-                            onMouseLeave={handlePopupMouseLeave}
-                            onClick={(e) => e.stopPropagation()}
-                          >
-                            {isBrandsLoading ? (
-                              <div className={styles.popupLoader}>
-                                <Loader2 size={16} className={styles.spinner} />
-                              </div>
-                            ) : (
-                              <ul className={styles.brandsList}>
-                                {subBrands.map((brand) => (
-                                  <li key={brand.id}>
-                                    <button
-                                      className={styles.brandItem}
-                                      onClick={() =>
-                                        handleBrandClick(hoveredSub, brand.id)
-                                      }
-                                    >
-                                      {brand.name}
-                                    </button>
-                                  </li>
-                                ))}
-                              </ul>
-                            )}
-                          </div>
                         )}
                       </button>
 
@@ -276,60 +374,20 @@ export default function Catalog({ onClose }) {
                               <li key={child.id} className={styles.subGroup1}>
                                 <button
                                   className={`${styles.subItem} ${hoveredSub?.id === child.id ? styles.subItemActive : ""}`}
-                                  onMouseEnter={() =>
+                                  onMouseEnter={(e) =>
                                     hasGrand
-                                      ? handleParentMouseEnter(child)
-                                      : handleSubMouseEnter(child)
+                                      ? handleParentMouseEnter(e, child)
+                                      : handleSubMouseEnter(e, child)
                                   }
                                   onMouseLeave={handleSubMouseLeave}
                                   onClick={() => handleSubcategoryClick(child)}
                                 >
-                                  {child.name}
+                                  {label(child)}
                                   {hasPopup && (
                                     <ChevronRight
                                       size={12}
                                       className={styles.subChevron}
                                     />
-                                  )}
-
-                                  {hoveredSub?.id === child.id && hasPopup && (
-                                    <div
-                                      className={styles.brandsPopup}
-                                      onMouseEnter={handlePopupMouseEnter}
-                                      onMouseLeave={handlePopupMouseLeave}
-                                      onClick={(e) => e.stopPropagation()}
-                                    >
-                                      <ul className={styles.brandsList}>
-                                        {hasGrand
-                                          ? grandChildren.map((g) => (
-                                              <li key={g.id}>
-                                                <button
-                                                  className={styles.brandItem}
-                                                  onClick={() =>
-                                                    handleSubcategoryClick(g)
-                                                  }
-                                                >
-                                                  {g.name}
-                                                </button>
-                                              </li>
-                                            ))
-                                          : subBrands.map((brand) => (
-                                              <li key={brand.id}>
-                                                <button
-                                                  className={styles.brandItem}
-                                                  onClick={() =>
-                                                    handleBrandClick(
-                                                      child,
-                                                      brand.id,
-                                                    )
-                                                  }
-                                                >
-                                                  {brand.name}
-                                                </button>
-                                              </li>
-                                            ))}
-                                      </ul>
-                                    </div>
                                   )}
                                 </button>
                               </li>
@@ -368,6 +426,7 @@ export default function Catalog({ onClose }) {
           </main>
         )}
       </div>
+      {popup}
     </div>
   );
 }

@@ -140,12 +140,22 @@ function Footer() {
             )}
           </div>
 
+          {/* Адрес — в две строки, кликабельный (открывает 2ГИС) */}
           <div className="footer__item footer__item--address">
             <FiMapPin />
-            <span>
-              {t("footer.address.street")} <br />
-              {t("footer.address.country")}
-            </span>
+            <a
+              className="footer__address"
+              href={DGIS_LINK}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span className="footer__address-line">
+                {t("footer.address.street")}
+              </span>
+              <span className="footer__address-line">
+                {t("footer.address.country")}
+              </span>
+            </a>
           </div>
 
           <div className="footer__socials">
@@ -294,7 +304,6 @@ function Footer() {
         {/* Карта 2ГИС */}
         <div className="footer__col footer__col--map">
           <div className="footer__map">
-            {/* Обманка: картинка карты вместо живого виджета */}
             <Image
               src={mapPreview}
               alt="Байтех на карте 2ГИС"
@@ -303,18 +312,6 @@ function Footer() {
               className="footer__map-img"
             />
 
-            {/* Метка на здании */}
-            {/* <span className="footer__map-pin" aria-hidden="true">
-              <svg viewBox="0 0 24 32" width="34" height="44">
-                <path
-                  d="M12 0C5.4 0 0 5.3 0 11.9 0 20.8 12 32 12 32s12-11.2 12-20.1C24 5.3 18.6 0 12 0z"
-                  fill="#1f8a63"
-                />
-                <circle cx="12" cy="12" r="5" fill="#fff" />
-              </svg>
-            </span> */}
-
-            {/* Клик по карте — открыть в 2ГИС */}
             <a
               className="footer__map-link"
               href={DGIS_LINK}
