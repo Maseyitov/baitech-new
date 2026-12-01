@@ -30,6 +30,7 @@ import intellect from "../../../assets/png/partners/intellect.png";
 import alatooDevelopment from "../../../assets/png/partners/alatoo-development.png";
 import lomonosov from "../../../assets/png/partners/lomonosov.png";
 import mid from "../../../assets/png/partners/mid.png";
+import avangrad from "../../../assets/png/partners/avangard.png"
 
 // Старые логотипы (новых пока нет)
 import Customers12 from "../../../assets/png/Customers12.jpg";
@@ -40,6 +41,7 @@ import Customers26 from "../../../assets/png/Customers26.png";
 // Список заказчиков и партнёров (29 шт.)
 const DEFAULT_PARTNERS = [
   { src: bmGroup, name: "ОсОО «БМ Групп»", kind: "Строительство" },
+  { src: avangrad, name: "СКА «Аванград Стиль»", kind: "Строительство" },
   { src: kumtor, name: "ЗАО «Кумтор Голд Компани»", kind: "Горнодобыча" },
   { src: akylman, name: "Президентский лицей «Акылман»", kind: "Образование" },
   { src: Customers12, name: "ЖК «Сандык»", kind: "Жилой комплекс" },
