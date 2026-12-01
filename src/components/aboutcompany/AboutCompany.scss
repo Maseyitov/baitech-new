@@ -75,6 +75,30 @@
     translate: 0 -10px;
   }
 }
+@keyframes ac-drift1 {
+  0% {
+    transform: translate(-10%, -5%) scale(1);
+  }
+  100% {
+    transform: translate(25%, 15%) scale(1.25);
+  }
+}
+@keyframes ac-drift2 {
+  0% {
+    transform: translate(10%, 10%) scale(1.2);
+  }
+  100% {
+    transform: translate(-25%, -10%) scale(0.9);
+  }
+}
+@keyframes ac-drift3 {
+  0% {
+    transform: translate(0, 20%) scale(0.9);
+  }
+  100% {
+    transform: translate(15%, -20%) scale(1.2);
+  }
+}
 
 .about-company {
   // где «прилипает» подменю (если шапка сайта станет липкой — поставьте её высоту)
@@ -767,16 +791,28 @@
     padding: 150px 0;
     color: #fff;
     overflow: hidden;
-    background: var(--deep);
+    background:
+      radial-gradient(ellipse at 20% 0%, #0b2a5a 0%, transparent 55%),
+      linear-gradient(160deg, #041029 0%, #071a3a 50%, #032720 100%);
+    // затемнение по центру — чтобы текст читался поверх анимации
     &::after {
       content: "";
       position: absolute;
       inset: 0;
-      background: radial-gradient(
-        circle at 80% 20%,
-        rgba(3, 141, 75, 0.35),
-        transparent 55%
-      );
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(
+          ellipse 60% 55% at 50% 50%,
+          rgba(2, 12, 28, 0.6) 0%,
+          rgba(2, 12, 28, 0.25) 50%,
+          transparent 75%
+        ),
+        radial-gradient(
+          circle at 85% 15%,
+          rgba(3, 141, 75, 0.3),
+          transparent 50%
+        );
     }
     .ac-wrap {
       position: relative;
@@ -806,9 +842,92 @@
     right: 0;
     top: -35%;
     height: 170%;
-    background: center / cover no-repeat;
-    opacity: 0.7;
     will-change: transform;
+  }
+  .ac-goal-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  // мягкое переливающееся свечение под сетью
+  .ac-goal-glow {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.85;
+    span {
+      position: absolute;
+      border-radius: 50%;
+    }
+    .b1 {
+      width: 55%;
+      height: 80%;
+      left: -5%;
+      top: -10%;
+      background: radial-gradient(
+        circle,
+        rgba(29, 110, 240, 0.55),
+        transparent 70%
+      );
+      will-change: transform;
+      animation: ac-drift1 16s ease-in-out infinite alternate;
+    }
+    .b2 {
+      width: 50%;
+      height: 75%;
+      right: -5%;
+      bottom: -15%;
+      background: radial-gradient(
+        circle,
+        rgba(47, 208, 127, 0.45),
+        transparent 70%
+      );
+      will-change: transform;
+      animation: ac-drift2 19s ease-in-out infinite alternate;
+    }
+    .b3 {
+      width: 40%;
+      height: 60%;
+      left: 35%;
+      top: 20%;
+      background: radial-gradient(
+        circle,
+        rgba(120, 80, 255, 0.35),
+        transparent 70%
+      );
+      will-change: transform;
+      animation: ac-drift3 22s ease-in-out infinite alternate;
+    }
+  }
+  // радар за текстом: кольца + вращающийся луч
+  .ac-goal-radar {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 900px;
+    height: 900px;
+    margin: -450px 0 0 -450px;
+    border-radius: 50%;
+    pointer-events: none;
+    opacity: 0.9;
+    background: repeating-radial-gradient(
+      circle,
+      transparent 0 89px,
+      rgba(47, 208, 127, 0.3) 89px 90px
+    );
+    mask-image: radial-gradient(circle, #000 35%, transparent 70%);
+    .sweep {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: conic-gradient(
+        from 0deg,
+        rgba(47, 208, 127, 0.45),
+        rgba(47, 208, 127, 0) 75deg,
+        transparent 360deg
+      );
+      animation: ac-spin 7s linear infinite;
+    }
   }
   .ac-wd {
     opacity: 0.18;
@@ -914,10 +1033,11 @@
         right: auto;
         left: -26px;
       }
+      // карточка «20+» — на верхнем крае фото, чтобы не закрывать лица
       .f1 {
         left: auto;
-        right: -20px;
-        top: 18%;
+        right: -18px;
+        top: -26px;
         bottom: auto;
       }
       .f3 {
@@ -1516,6 +1636,11 @@
     .ac-cycle > div:nth-of-type(-n + 2) {
       border-bottom: 1px solid var(--line);
     }
+    .ac-goal-radar {
+      width: 620px;
+      height: 620px;
+      margin: -310px 0 0 -310px;
+    }
     .ac-vpanels {
       flex-direction: column;
       height: auto;
@@ -1538,6 +1663,7 @@
       }
       &.team .f1 {
         right: -6px;
+        top: -22px;
       }
     }
   }

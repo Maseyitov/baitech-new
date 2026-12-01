@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import Breadcrumb from "../product/ui/Breadcrumb/Breadcrumb.jsx";
 
 import {
-  LuTv,
+  LuAlarmSmoke,
   LuPresentation,
   LuCctv,
   LuNetwork,
@@ -24,7 +24,7 @@ import smartLocksImg from "../../../assets/png/Brands/smart-locks.jpg";
 
 /* ---------- иконки (react-icons) ---------- */
 const ICONS = {
-  ledScreens: <LuTv />,
+  fireAlarm: <LuAlarmSmoke />,
   interactivePanels: <LuPresentation />,
   surveillance: <LuCctv />,
   networking: <LuNetwork />,
@@ -113,42 +113,49 @@ const NetworkArt = () => (
   </svg>
 );
 
-// Анимированное LED-табло — для «LED-экраны и информационные киоски»
-const LED_COLS = 22;
-const LED_ROWS = 9;
-const LedArt = () => (
+// Анимированный датчик — для «Охранно-пожарная сигнализация»
+const FireAlarmArt = () => (
   <svg
-    className="led"
+    className="fire"
     viewBox="0 0 400 210"
     preserveAspectRatio="xMidYMid slice"
   >
-    <rect className="frame" x="82" y="28" width="236" height="122" rx="6" />
-    <path className="stand" d="M200 150v28M160 182h80" />
-    {Array.from({ length: LED_ROWS * LED_COLS }, (_, i) => {
-      const c = i % LED_COLS;
-      const r = Math.floor(i / LED_COLS);
-      return (
-        <circle
-          key={i}
-          className="px"
-          cx={93 + c * 10.4}
-          cy={40 + r * 12.3}
-          r="3"
-          // «волна» по диагонали
-          style={{ animationDelay: `${((c + r) % 14) * 0.2}s` }}
-        />
-      );
-    })}
+    <defs>
+      {/* волны видны только под потолком */}
+      <clipPath id="brands-fire-clip">
+        <rect x="0" y="34" width="400" height="176" />
+      </clipPath>
+    </defs>
+    {/* дым поднимается к датчику */}
+    <g className="smoke">
+      <circle cx="150" cy="200" r="5" />
+      <circle cx="185" cy="200" r="7" />
+      <circle cx="220" cy="200" r="6" />
+      <circle cx="255" cy="200" r="5" />
+      <circle cx="200" cy="200" r="4" />
+    </g>
+    {/* тревожные волны */}
+    <g className="waves" clipPath="url(#brands-fire-clip)">
+      <circle cx="200" cy="40" r="40" />
+      <circle cx="200" cy="40" r="40" />
+      <circle cx="200" cy="40" r="40" />
+    </g>
+    {/* потолок и датчик */}
+    <path className="ceiling" d="M40 22H360" />
+    <rect className="base" x="160" y="22" width="80" height="10" rx="3" />
+    <path className="body" d="M150 32h100c0 14-22 22-50 22s-50-8-50-22z" />
+    <path className="vents" d="M178 40h44M184 46h32" />
+    <circle className="led" cx="232" cy="38" r="3.2" />
   </svg>
 );
 
 const ART = {
-  ledScreens: <LedArt />,
+  fireAlarm: <FireAlarmArt />,
   networking: <NetworkArt />,
 };
 
 const CATEGORY_KEYS = [
-  "ledScreens",
+  "fireAlarm",
   "interactivePanels",
   "surveillance",
   "networking",
