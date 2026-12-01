@@ -750,18 +750,13 @@
     "description": "In our work, we use equipment only from trusted and reliable manufacturers who have established themselves in the international market. This allows us to guarantee stable system operation, high quality and compliance with modern safety standards.",
     "subtitle": "We collaborate with leading brands:",
     "categories": {
-      "ledScreens": {
-        "title": "LED Screens and Information Kiosks",
-        "brands": ["Unilumin", "Absen", "Novastar"]
+      "fireAlarm": {
+        "title": "Security and Fire Alarm Systems",
+        "brands": ["AJAX Systems", "Hikvision", "Dahua"]
       },
       "interactivePanels": {
         "title": "Interactive and Touch Panels",
-        "brands": [
-          "Samsung",
-          "LG",
-          "BOE",
-          "OEM / SKD / CKD manufacturers (China)"
-        ]
+        "brands": ["Samsung", "LG", "BOE", "Kalem"]
       },
       "surveillance": {
         "title": "Video Surveillance and Security Systems",
@@ -774,7 +769,7 @@
       },
       "networking": {
         "title": "Low-Current and Structured Cabling Systems",
-        "brands": ["TP-Link", "Ubiquiti", "D-Link"]
+        "brands": ["TP-Link", "Ubiquiti", "D-Link", "Linkoff"]
       },
       "accessControl": {
         "title": "Access Control Systems, Turnstiles",

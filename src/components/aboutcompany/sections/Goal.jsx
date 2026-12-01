@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Reveal, cx, useReducedMotion } from "../hooks";
-import img from "../images";
+import GoalNetwork from "./GoalNetwork";
 
 const words = (s) => s.split(/(\s+)/);
 const countWords = (s) => words(s).filter((w) => w.trim()).length;
@@ -59,10 +59,17 @@ const Goal = () => {
 
   return (
     <section className="ac-goal" id="goal" ref={ref}>
-      <div
-        className="ac-goal-bg"
-        style={{ backgroundImage: `url(${img.goalBg.src})` }}
-      />
+      <div className="ac-goal-glow" aria-hidden="true">
+        <span className="b1" />
+        <span className="b2" />
+        <span className="b3" />
+      </div>
+      <div className="ac-goal-bg">
+        <GoalNetwork />
+      </div>
+      <div className="ac-goal-radar" aria-hidden="true">
+        <span className="sweep" />
+      </div>
       <div className="ac-wrap">
         <Reveal as="span" className="ac-eyebrow ac-rv">
           {t("aboutCompany.goalEyebrow")}

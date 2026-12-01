@@ -35,6 +35,8 @@ import {
 import ProductCard from "./ProductCard";
 import FullProductCard from "./FullProductCard";
 import Card from "../ui/card/Card";
+import { CategoryTiles, BrandTiles } from "./CategoryTiles";
+import { getBrandLogo, getBrandLogoKey } from "./brandLogos";
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
 import {
@@ -78,6 +80,9 @@ const CATALOG_TEXTS = {
     perPageLabel: "Товаров на странице",
     perPage: "на странице",
     found: "Найдено",
+    collapse: "Свернуть",
+    expand: "Показать категории",
+    searchResults: "Результаты поиска",
   },
   en: {
     home: "Home",
@@ -112,6 +117,9 @@ const CATALOG_TEXTS = {
     perPageLabel: "Items per page",
     perPage: "per page",
     found: "Found",
+    collapse: "Collapse",
+    expand: "Show categories",
+    searchResults: "Search results",
   },
   ky: {
     home: "Башкы бет",
@@ -146,6 +154,9 @@ const CATALOG_TEXTS = {
     perPageLabel: "Бир беттеги товарлар",
     perPage: "бетте",
     found: "Табылды",
+    collapse: "Жыйноо",
+    expand: "Категорияларды көрсөтүү",
+    searchResults: "Издөө натыйжалары",
   },
 };
 
@@ -300,8 +311,13 @@ function MobileFilterSheet({
 
   useEffect(() => {
     document.body.style.overflow = isOpen ? "hidden" : "";
+    // Метка на <body>: пока фильтры открыты, плавающие кнопки
+    // (калькулятор, WhatsApp) можно спрятать через CSS
+    if (isOpen) document.body.setAttribute("data-filters-open", "true");
+    else document.body.removeAttribute("data-filters-open");
     return () => {
       document.body.style.overflow = "";
+      document.body.removeAttribute("data-filters-open");
     };
   }, [isOpen]);
 
@@ -321,7 +337,8 @@ function MobileFilterSheet({
           position: "fixed",
           inset: 0,
           background: "rgba(0,0,0,0.45)",
-          zIndex: 1000,
+          // Выше плавающих кнопок (калькулятор, WhatsApp)
+          zIndex: 100000,
           opacity: isOpen ? 1 : 0,
           pointerEvents: isOpen ? "auto" : "none",
           transition: "opacity 0.28s ease",
@@ -337,7 +354,7 @@ function MobileFilterSheet({
           left: 0,
           right: 0,
           bottom: 0,
-          zIndex: 1001,
+          zIndex: 100001,
           background: "#fff",
           borderRadius: "20px 20px 0 0",
           maxHeight: "92dvh",
@@ -1058,13 +1075,102 @@ export default function CatalogPage() {
     return (allBrands || []).filter((b) => brandIds.has(String(b.id)));
   }, [cat, categoryProducts, allBrands]);
 
+  // ─── Плитки (как на Дельте) ───────────────────────────────────────────────
+  // Скрываем пустые категории (product_count отдаёт бэк). Если поля нет — показываем.
+  const isNotEmpty = (category) =>
+    typeof category?.product_count !== "number" || category.product_count > 0;
+
+  // Плитки — только если у текущей категории есть подкатегории.
+  // Без категории — корневые разделы каталога. При поиске плиток нет.
+  const tileItems = useMemo(() => {
+    if (query) return [];
+    const source = activeNode
+      ? activeNode.subcategories || []
+      : (categories || []).filter((c) => c.parent === null);
+    return source.filter(isNotEmpty);
+  }, [query, activeNode, categories]);
+
+  // Первое фото товара для каждой категории (сначала товары в наличии)
+  const imageByCategoryId = useMemo(() => {
+    const map = new Map();
+    poolProducts.forEach((p) => {
+      const image = p.image || p.existing_images?.[0]?.image;
+      if (!image) return;
+      const id = String(getId(p.category));
+      const prev = map.get(id);
+      if (!prev || (!prev.available && p.is_available !== false)) {
+        map.set(id, { image, available: p.is_available !== false });
+      }
+    });
+    return map;
+  }, [poolProducts]);
+
+  // Картинка плитки: своя картинка категории (появится с бэка, этап 2),
+  // иначе фото товара из неё самой или из её подкатегорий
+  const getTileImage = (category) => {
+    if (category?.image) return category.image;
+    const stack = [category];
+    while (stack.length) {
+      const node = stack.shift();
+      const found = imageByCategoryId.get(String(node.id));
+      if (found) return found.image;
+      stack.push(...(node.subcategories || []));
+    }
+    return null;
+  };
+
+  // Бренды категории для плиток: по числу товаров, больше — левее
+  const brandTiles = useMemo(() => {
+    if (!cat) return [];
+    const counts = new Map();
+    categoryProducts.forEach((p) => {
+      const id = String(getId(p.brand));
+      counts.set(id, (counts.get(id) || 0) + 1);
+    });
+    const sorted = categoryBrands
+      .map((b) => ({
+        ...b,
+        count: counts.get(String(b.id)) || 0,
+        logo: getBrandLogo(b),
+      }))
+      .sort((a, b) => b.count - a.count);
+    // Если на бэке остались дубли брендов («Dahua» и «DAHUA») —
+    // показываем один логотип (тот, у которого больше товаров)
+    const seen = new Set();
+    // Плитками — только бренды с логотипом (как на Дельте).
+    // Остальные бренды доступны в фильтре «Бренд» слева.
+    return sorted.filter((b) => {
+      if (!b.logo) return false;
+      const key =
+        getBrandLogoKey(b.name) ||
+        String(b.name || "")
+          .toLowerCase()
+          .replace(/[^a-z0-9а-яё]/g, "");
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  }, [cat, categoryProducts, categoryBrands]);
+
+  // Заголовок над товарами
+  const pageTitle = query
+    ? `${tr.searchResults}: «${query}»`
+    : activeNode
+      ? activeNode.displayName || activeNode.name
+      : tr.catalog;
+
+  // Поля «от — до» у цены: черновик, применяется по Enter или уходу из поля
+  const [priceDraft, setPriceDraft] = useState({ min: "", max: "" });
+
   // Подкатегории в фильтре: дети выбранной категории,
   // а если детей нет — соседние категории (работает на любой глубине)
   const subcategories = useMemo(() => {
     if (!activeNode) return [];
-    if (activeNode.subcategories?.length) return activeNode.subcategories;
-    const parent = categoryTrail[categoryTrail.length - 2];
-    return parent?.subcategories || [];
+    const list = activeNode.subcategories?.length
+      ? activeNode.subcategories
+      : categoryTrail[categoryTrail.length - 2]?.subcategories || [];
+    // Активную оставляем всегда, даже если вдруг пустая
+    return list.filter((c) => isNotEmpty(c) || c.id === activeNode.id);
   }, [activeNode, categoryTrail]);
 
   const breadcrumbs = useMemo(() => {
@@ -1239,6 +1345,50 @@ export default function CatalogPage() {
     searchParams,
     router,
   ]);
+
+  useEffect(() => {
+    setPriceDraft({ min: String(priceRange.min), max: String(priceRange.max) });
+  }, [priceRange.min, priceRange.max]);
+
+  const commitPriceDraft = () => {
+    const rawMin = Number(priceDraft.min);
+    const rawMax = Number(priceDraft.max);
+    const min = clampPrice(
+      Number.isFinite(rawMin) && priceDraft.min !== ""
+        ? rawMin
+        : PRICE_MIN_LIMIT,
+      PRICE_MIN_LIMIT,
+      sliderMaxPrice,
+    );
+    const max = clampPrice(
+      Number.isFinite(rawMax) && priceDraft.max !== ""
+        ? rawMax
+        : sliderMaxPrice,
+      min,
+      sliderMaxPrice,
+    );
+    if (min === priceRange.min && max === priceRange.max) {
+      setPriceDraft({ min: String(min), max: String(max) });
+      return;
+    }
+    isUserPriceChange.current = true; // дальше — как при движении ползунка
+    setPriceRange({ min, max });
+  };
+
+  const handlePriceDraftKey = (event) => {
+    if (event.key === "Enter") event.currentTarget.blur();
+  };
+
+  const handleTileSelect = (category) => {
+    updateParams({ category: category.name, brand: null });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const handleBrandTileSelect = (brand) => {
+    updateParams({
+      brand: String(brand.id) === String(bnd) ? null : brand.id,
+    });
+  };
 
   const handlePageChange = (page) => {
     if (page < 1 || page > totalPages || page === currentPage) return;
@@ -1712,13 +1862,37 @@ export default function CatalogPage() {
             <div className={styles.filterGroup}>
               {tr.price} <ChevronDown size={14} />
             </div>
-            <div className={styles.priceRangeValues}>
-              <span>
-                {tr.from}: {priceRange.min.toLocaleString()} с
-              </span>
-              <span>
-                {tr.to}: {priceRange.max.toLocaleString()} с
-              </span>
+            <div className={styles.priceInputs}>
+              <input
+                type="number"
+                inputMode="numeric"
+                min={PRICE_MIN_LIMIT}
+                max={sliderMaxPrice}
+                value={priceDraft.min}
+                onChange={(e) =>
+                  setPriceDraft((prev) => ({ ...prev, min: e.target.value }))
+                }
+                onBlur={commitPriceDraft}
+                onKeyDown={handlePriceDraftKey}
+                aria-label={tr.from}
+                placeholder={tr.from}
+              />
+              <span className={styles.priceDash}>—</span>
+              <input
+                type="number"
+                inputMode="numeric"
+                min={PRICE_MIN_LIMIT}
+                max={sliderMaxPrice}
+                value={priceDraft.max}
+                onChange={(e) =>
+                  setPriceDraft((prev) => ({ ...prev, max: e.target.value }))
+                }
+                onBlur={commitPriceDraft}
+                onKeyDown={handlePriceDraftKey}
+                aria-label={tr.to}
+                placeholder={tr.to}
+              />
+              <span className={styles.priceCurrency}>с</span>
             </div>
             <div className={styles.priceSlider}>
               <div className={styles.priceSliderTrack} />
@@ -1760,6 +1934,21 @@ export default function CatalogPage() {
         </aside>
 
         <main className={styles.main}>
+          <h1 className={styles.pageTitle}>{pageTitle}</h1>
+
+          <BrandTiles
+            brands={brandTiles}
+            activeId={bnd}
+            onSelect={handleBrandTileSelect}
+          />
+
+          <CategoryTiles
+            items={tileItems}
+            getImage={getTileImage}
+            onSelect={handleTileSelect}
+            texts={tr}
+          />
+
           <div className={styles.toolbar}>
             <div className={styles.toolbarControls}>
               <CatalogSelect

@@ -648,3 +648,57 @@
     }
   }
 }
+
+// ─── Добавить в САМЫЙ КОНЕЦ CatalogPage.module.scss ─────────────────────────
+// Заголовок категории и поля цены «от — до»
+
+.pageTitle {
+  margin: 0 0 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e0e0e0;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #333;
+  word-break: break-word;
+
+  @media (max-width: 768px) {
+    font-size: 20px;
+    margin-top: 8px;
+  }
+}
+
+.sidebar .priceInputs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+
+  input {
+    width: 100%;
+    min-width: 0;
+    padding: 7px 8px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 13px;
+    outline: none;
+    -moz-appearance: textfield;
+
+    &::-webkit-outer-spin-button,
+    &::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    &:focus {
+      border-color: #1e3a8a;
+    }
+  }
+
+  .priceDash,
+  .priceCurrency {
+    flex-shrink: 0;
+    font-size: 13px;
+    color: #6b7280;
+  }
+}
