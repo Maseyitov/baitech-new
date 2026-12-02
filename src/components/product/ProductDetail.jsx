@@ -5,9 +5,10 @@ import { useParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import Breadcrumb from "./ui/Breadcrumb/Breadcrumb.jsx";
 import ProductCard from "./ui/product-card/ProductCard.jsx";
-// import Description from "./ui/description/Description.jsx"; // старое описание (одним абзацем)
-import ProductDescription from "./ui/description/ProductDescription.jsx"; // новое описание (списком, как у Delta)
-import ProductSpecs from "./ui/ProductSpecs/ProductSpecs.jsx";
+// import Description from "./ui/description/Description.jsx"; // старое описание
+import ProductDescription from "./ui/description/ProductDescription.jsx";
+// import ProductSpecs from "./ui/ProductSpecs/ProductSpecs.jsx"; // старые характеристики
+import ProductSpecsBlock from "./ui/description/ProductSpecsBlock.jsx";
 // import { PopularCard } from "../popularcard/PopularCard.jsx"; // старый блок «Похожие товары»
 import SimilarProducts from "@/components/similar-products/SimilarProducts";
 import { useTranslation } from "react-i18next";
@@ -90,10 +91,18 @@ function ProductDetail() {
       <Breadcrumb items={items} />
       <ProductCard productId={id} />
 
-      {/* Описание: без слова «Описание» в тексте, без характеристик, по пунктам */}
-      {product && <ProductDescription text={product.description} />}
+      {/* Описание и Характеристики: закрыты по умолчанию,
+          открытое на этом товаре запоминается */}
+      {product && (
+        <>
+          <ProductDescription text={product.description} productId={id} />
+          <ProductSpecsBlock
+            characteristics={product.characteristics}
+            productId={id}
+          />
+        </>
+      )}
 
-      <ProductSpecs productId={id} />
       {/* <PopularCard productId={id} /> */}
       <SimilarProducts categoryName={categoryName} currentProductId={id} />
     </div>

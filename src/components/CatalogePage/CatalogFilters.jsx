@@ -3,12 +3,36 @@ import { useEffect, useState } from "react";
 import { ChevronDown, X, Check } from "lucide-react";
 import styles from "./CatalogFilters.module.scss";
 
+// ─── Запоминаем, какие разделы фильтра открыты ───────────────────────────────
+// Одно общее хранилище на все категории: закрыл «Бренд» — он закрыт везде,
+// и после обновления страницы тоже.
+const OPEN_STATE_KEY = "catalogFilterSectionsOpen";
+
+const readOpenState = () => {
+  try {
+    return JSON.parse(localStorage.getItem(OPEN_STATE_KEY) || "{}") || {};
+  } catch {
+    return {};
+  }
+};
+
+const saveOpenState = (key, open) => {
+  try {
+    const state = readOpenState();
+    state[key] = open;
+    localStorage.setItem(OPEN_STATE_KEY, JSON.stringify(state));
+  } catch {}
+};
+
 /**
  * Сворачиваемый раздел фильтра, как на Дельте:
  * «Микрофон (2) ✕ ⌄» — счётчик выбранного и кнопка сброса только этого раздела.
+ *  storageKey — под каким именем запомнить открыт/закрыт (например "brand").
+ *               Первый раз раздел открыт по defaultOpen, дальше — как оставил пользователь.
  */
 export function FilterSection({
   title,
+  storageKey,
   selectedCount = 0,
   hideCount = false,
   onClear,
@@ -17,11 +41,31 @@ export function FilterSection({
   children,
 }) {
   const [open, setOpen] = useState(defaultOpen || selectedCount > 0);
+  // Без анимации, пока не прочитали сохранённое состояние
+  const [ready, setReady] = useState(false);
+
+  // localStorage есть только в браузере — читаем после монтирования
+  useEffect(() => {
+    if (storageKey) {
+      const saved = readOpenState()[storageKey];
+      if (typeof saved === "boolean") setOpen(saved || selectedCount > 0);
+    }
+    const frame = requestAnimationFrame(() => setReady(true));
+    return () => cancelAnimationFrame(frame);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [storageKey]);
 
   // Выбрали что-то в свёрнутом разделе (например, ссылкой) — раскрываем
   useEffect(() => {
     if (selectedCount > 0) setOpen(true);
   }, [selectedCount]);
+
+  const toggle = () =>
+    setOpen((prev) => {
+      const next = !prev;
+      if (storageKey) saveOpenState(storageKey, next);
+      return next;
+    });
 
   return (
     <div className={styles.section}>
@@ -29,7 +73,7 @@ export function FilterSection({
         <button
           type="button"
           className={styles.headButton}
-          onClick={() => setOpen((prev) => !prev)}
+          onClick={toggle}
           aria-expanded={open}
         >
           <span className={styles.title}>
@@ -40,7 +84,7 @@ export function FilterSection({
           </span>
           <ChevronDown
             size={16}
-            className={`${styles.chevron} ${open ? styles.chevronOpen : ""}`}
+            className={`${styles.chevron} ${open ? styles.chevronOpen : ""} ${ready ? "" : styles.noAnim}`}
           />
         </button>
         {selectedCount > 0 && onClear && (
@@ -56,7 +100,9 @@ export function FilterSection({
         )}
       </div>
 
-      <div className={`${styles.body} ${open ? styles.bodyOpen : ""}`}>
+      <div
+        className={`${styles.body} ${open ? styles.bodyOpen : ""} ${ready ? "" : styles.noAnim}`}
+      >
         <div className={styles.bodyInner}>{children}</div>
       </div>
     </div>

@@ -2,6 +2,7 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { formatDescription } from "./formatDescription";
+import { useRememberedOpen } from "./useRememberedOpen";
 import styles from "./ProductDescription.module.scss";
 
 // Сколько строк показывать до кнопки «Показать полностью»
@@ -28,12 +29,13 @@ const TEXTS = {
   },
 };
 
-export default function ProductDescription({ text, defaultOpen = true }) {
+export default function ProductDescription({ text, productId }) {
   const { i18n } = useTranslation();
   const lang = (i18n.language || "ru").slice(0, 2);
   const tr = TEXTS[lang] || TEXTS.ru;
 
-  const [open, setOpen] = useState(defaultOpen);
+  // Закрыт по умолчанию; открытое на этом товаре запоминается
+  const [open, toggle, ready] = useRememberedOpen(productId, "description");
   const [expanded, setExpanded] = useState(false);
 
   const lines = useMemo(() => formatDescription(text), [text]);
@@ -45,12 +47,12 @@ export default function ProductDescription({ text, defaultOpen = true }) {
       <button
         type="button"
         className={styles.header}
-        onClick={() => setOpen((v) => !v)}
+        onClick={toggle}
         aria-expanded={open}
       >
         <h2 className={styles.title}>{tr.title}</h2>
         <svg
-          className={`${styles.arrow} ${open ? styles.arrowOpen : ""}`}
+          className={`${styles.arrow} ${open ? styles.arrowOpen : ""} ${ready ? "" : styles.noAnim}`}
           viewBox="0 0 24 24"
           width="18"
           height="18"
@@ -65,7 +67,9 @@ export default function ProductDescription({ text, defaultOpen = true }) {
         </svg>
       </button>
 
-      <div className={`${styles.body} ${open ? styles.bodyOpen : ""}`}>
+      <div
+        className={`${styles.body} ${open ? styles.bodyOpen : ""} ${ready ? "" : styles.noAnim}`}
+      >
         <div className={styles.inner}>
           {lines.length === 0 ? (
             <p className={styles.empty}>{tr.empty}</p>
