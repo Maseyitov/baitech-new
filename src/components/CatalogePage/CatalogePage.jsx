@@ -377,9 +377,9 @@ function MobileFilterSheet({
   }, [isOpen]);
 
   const sections = [
+    SHOW_ROOT_CATEGORIES_FILTER && { key: "cat", label: tr.category },
     SHOW_SUBCATEGORIES_FILTER &&
       subcategories.length > 0 && { key: "sub", label: tr.subcategories },
-    SHOW_ROOT_CATEGORIES_FILTER && { key: "cat", label: tr.category },
     { key: "brand", label: tr.brand },
     attributeGroups.length > 0 && {
       key: "attrs",
@@ -1827,6 +1827,29 @@ export default function CatalogPage() {
             {tr.filterTitle}
           </div>
 
+          {/* Сначала общая категория, под ней — её подкатегории */}
+          {SHOW_ROOT_CATEGORIES_FILTER &&
+            (categories || []).some((c) => c.parent === null) && (
+              <FilterSection title={tr.category}>
+                <LinkList
+                  options={(categories || [])
+                    .filter((c) => c.parent === null && isNotEmpty(c))
+                    .map((c) => ({
+                      value: c.name,
+                      label: label(c),
+                      active: categoryTrail?.[0]?.name === c.name,
+                    }))}
+                  onSelect={(name) =>
+                    updateParams({
+                      category: categoryTrail?.[0]?.name === name ? null : name,
+                      brand: null,
+                    })
+                  }
+                  texts={tr}
+                />
+              </FilterSection>
+            )}
+
           {SHOW_SUBCATEGORIES_FILTER && subcategories.length > 0 && (
             <FilterSection
               title={tr.subcategories}
@@ -1849,28 +1872,6 @@ export default function CatalogPage() {
               />
             </FilterSection>
           )}
-
-          {SHOW_ROOT_CATEGORIES_FILTER &&
-            (categories || []).some((c) => c.parent === null) && (
-              <FilterSection title={tr.category}>
-                <LinkList
-                  options={(categories || [])
-                    .filter((c) => c.parent === null && isNotEmpty(c))
-                    .map((c) => ({
-                      value: c.name,
-                      label: label(c),
-                      active: categoryTrail?.[0]?.name === c.name,
-                    }))}
-                  onSelect={(name) =>
-                    updateParams({
-                      category: categoryTrail?.[0]?.name === name ? null : name,
-                      brand: null,
-                    })
-                  }
-                  texts={tr}
-                />
-              </FilterSection>
-            )}
 
           {(brandOptions.length > 0 || brandSearch) && (
             <FilterSection
@@ -1948,37 +1949,43 @@ export default function CatalogPage() {
             clearLabel={tr.clearFilter}
             defaultOpen
           >
+            {/* Как у Delta: «0 с.» – «495460 с.» */}
             <div className={styles.priceInputs}>
-              <input
-                type="number"
-                inputMode="numeric"
-                min={PRICE_MIN_LIMIT}
-                max={sliderMaxPrice}
-                value={priceDraft.min}
-                onChange={(e) =>
-                  setPriceDraft((prev) => ({ ...prev, min: e.target.value }))
-                }
-                onBlur={commitPriceDraft}
-                onKeyDown={handlePriceDraftKey}
-                aria-label={tr.from}
-                placeholder={tr.from}
-              />
-              <span className={styles.priceDash}>—</span>
-              <input
-                type="number"
-                inputMode="numeric"
-                min={PRICE_MIN_LIMIT}
-                max={sliderMaxPrice}
-                value={priceDraft.max}
-                onChange={(e) =>
-                  setPriceDraft((prev) => ({ ...prev, max: e.target.value }))
-                }
-                onBlur={commitPriceDraft}
-                onKeyDown={handlePriceDraftKey}
-                aria-label={tr.to}
-                placeholder={tr.to}
-              />
-              <span className={styles.priceCurrency}>с</span>
+              <label className={styles.priceField}>
+                <input
+                  type="number"
+                  inputMode="numeric"
+                  min={PRICE_MIN_LIMIT}
+                  max={sliderMaxPrice}
+                  value={priceDraft.min}
+                  onChange={(e) =>
+                    setPriceDraft((prev) => ({ ...prev, min: e.target.value }))
+                  }
+                  onBlur={commitPriceDraft}
+                  onKeyDown={handlePriceDraftKey}
+                  aria-label={tr.from}
+                  placeholder={tr.from}
+                />
+                <span className={styles.priceSuffix}>с.</span>
+              </label>
+              <span className={styles.priceDash}>–</span>
+              <label className={styles.priceField}>
+                <input
+                  type="number"
+                  inputMode="numeric"
+                  min={PRICE_MIN_LIMIT}
+                  max={sliderMaxPrice}
+                  value={priceDraft.max}
+                  onChange={(e) =>
+                    setPriceDraft((prev) => ({ ...prev, max: e.target.value }))
+                  }
+                  onBlur={commitPriceDraft}
+                  onKeyDown={handlePriceDraftKey}
+                  aria-label={tr.to}
+                  placeholder={tr.to}
+                />
+                <span className={styles.priceSuffix}>с.</span>
+              </label>
             </div>
             <div className={styles.priceSlider}>
               <div className={styles.priceSliderTrack} />
@@ -2009,6 +2016,11 @@ export default function CatalogPage() {
                 className={`${styles.priceThumb} ${styles.priceThumbMax}`}
                 aria-label={tr.to}
               />
+            </div>
+            {/* Границы цен в категории — не меняются при движении ползунков */}
+            <div className={styles.priceBounds}>
+              <span>{PRICE_MIN_LIMIT}с.</span>
+              <span>{sliderMaxPrice}с.</span>
             </div>
           </FilterSection>
 

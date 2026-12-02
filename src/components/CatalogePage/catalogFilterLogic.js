@@ -289,32 +289,60 @@ const toList = (value) =>
         String(v && typeof v === "object" ? (v.slug ?? v.value ?? v.id) : v),
       );
 
-// { slug: ["значение", ...] } — с бэка, если есть, иначе из названия.
-// Бренд кладём туда же (slug "brand"), чтобы фильтровать одинаково.
-export const getProductAttributes = (product) => {
+// Характеристики, которые прислал бэк: { slug: ["значение", ...] }
+const readBackendAttributes = (backend) => {
   const out = {};
-  const backend = product?.attributes;
   if (backend && typeof backend === "object" && !Array.isArray(backend)) {
+    // вариант { resolution: "4mp", lens: ["2.8", "4"] }
     Object.entries(backend).forEach(([slug, value]) => {
       const list = toList(value);
       if (list.length) out[slug] = list;
     });
-  } else if (Array.isArray(backend) && backend.length) {
+  } else if (Array.isArray(backend)) {
     // вариант [{ attribute: "resolution", value: "4mp" }, ...]
+    // или [{ attribute: { slug }, value: { slug } }, ...]
     backend.forEach((item) => {
-      const slug = item?.attribute?.slug ?? item?.attribute ?? item?.slug;
-      const value = item?.value?.slug ?? item?.value;
-      if (slug && value !== undefined) (out[slug] ||= []).push(String(value));
-    });
-  } else {
-    const name = lower(
-      [product?.name, product?.name_ru].filter(Boolean).join(" "),
-    );
-    ATTRIBUTE_DEFS.forEach((def) => {
-      const values = def.extract(name);
-      if (values.length) out[def.slug] = values;
+      const slug =
+        item?.attribute?.slug ??
+        item?.attribute_slug ??
+        item?.attribute ??
+        item?.slug;
+      const value = item?.value?.slug ?? item?.value_slug ?? item?.value;
+      if (
+        slug &&
+        typeof slug !== "object" &&
+        value !== undefined &&
+        value !== null &&
+        value !== ""
+      ) {
+        (out[slug] ||= []).push(String(value));
+      }
     });
   }
+  return out;
+};
+
+// Характеристики из названия товара (запасной вариант)
+const parseNameAttributes = (product) => {
+  const out = {};
+  const name = lower(
+    [product?.name, product?.name_ru].filter(Boolean).join(" "),
+  );
+  ATTRIBUTE_DEFS.forEach((def) => {
+    const values = def.extract(name);
+    if (values.length) out[def.slug] = values;
+  });
+  return out;
+};
+
+// { slug: ["значение", ...] }. Берём то, что прислал бэк, а чего бэк
+// не прислал (пустое поле или товар ещё не заполнен) — достаём из названия.
+// Бренд кладём туда же (slug "brand"), чтобы фильтровать одинаково.
+export const getProductAttributes = (product) => {
+  const out = {
+    ...parseNameAttributes(product),
+    ...readBackendAttributes(product?.attributes),
+  };
   const brand =
     product?.brand && typeof product.brand === "object"
       ? product.brand.id
@@ -389,35 +417,62 @@ export const buildAttributeGroups = (products, attrsOf, backendDefs, lang) => {
     return onlyCount < products.length;
   };
 
-  // 1. Список фильтров с бэка
-  if (Array.isArray(backendDefs) && backendDefs.length) {
-    return backendDefs
-      .filter((def) => isUseful(def.slug))
-      .map((def) => {
-        const map = present.get(def.slug);
-        const known = (def.values || []).filter((v) =>
-          map.has(String(v.slug ?? v.id)),
-        );
-        return {
-          slug: def.slug,
-          title: pickLang(def, "name", lang) || def.slug,
-          values: known.map((v) => ({
-            value: String(v.slug ?? v.id),
-            label: pickLang(v, "name", lang) || String(v.slug ?? v.id),
-          })),
-        };
-      })
-      .filter((group) => group.values.length);
-  }
+  // Свои описания (разбор названия) — по ним работают товары,
+  // которые бэк ещё не заполнил
+  const localGroups = ATTRIBUTE_DEFS.filter((def) => isUseful(def.slug)).map(
+    (def) => ({
+      slug: def.slug,
+      title: def.title[lang] || def.title.ru,
+      values: [...present.get(def.slug).keys()]
+        .sort((a, b) => def.order(a) - def.order(b))
+        .map((value) => ({ value, label: def.label(value, lang) })),
+    }),
+  );
 
-  // 2. Запасной вариант — свои описания
-  return ATTRIBUTE_DEFS.filter((def) => isUseful(def.slug)).map((def) => ({
-    slug: def.slug,
-    title: def.title[lang] || def.title.ru,
-    values: [...present.get(def.slug).keys()]
-      .sort((a, b) => def.order(a) - def.order(b))
-      .map((value) => ({ value, label: def.label(value, lang) })),
-  }));
+  if (!Array.isArray(backendDefs) || !backendDefs.length) return localGroups;
+
+  // Фильтры с бэка. Значение товара может прийти как slug, id или название —
+  // сверяем по всем трём
+  const backendGroups = backendDefs
+    .map((def) => {
+      const slug = def.slug ?? def.code ?? String(def.id);
+      const map = present.get(slug);
+      if (!map || !isUseful(slug)) return null;
+
+      const seen = new Set();
+      const values = [];
+      (def.values || []).forEach((v) => {
+        const keys = [v.slug, v.id, v.value, v.name, v.name_ru]
+          .filter((k) => k !== undefined && k !== null && k !== "")
+          .map(String);
+        const hit = keys.find((k) => map.has(k));
+        if (!hit || seen.has(hit)) return;
+        seen.add(hit);
+        values.push({
+          value: hit,
+          label: pickLang(v, "name", lang) || String(v.value ?? hit),
+        });
+      });
+
+      // Бэк не прислал список значений — показываем то, что есть у товаров
+      if (!values.length && !(def.values || []).length) {
+        [...map.keys()].forEach((value) =>
+          values.push({ value, label: value }),
+        );
+      }
+
+      return values.length
+        ? { slug, title: pickLang(def, "name", lang) || slug, values }
+        : null;
+    })
+    .filter(Boolean);
+
+  // Сначала фильтры бэка, потом свои — для характеристик, которых у бэка нет
+  const backendSlugs = new Set(backendGroups.map((g) => g.slug));
+  return [
+    ...backendGroups,
+    ...localGroups.filter((g) => !backendSlugs.has(g.slug)),
+  ];
 };
 
 // Сколько товаров будет, если отметить значение (с учётом остальных фильтров)
