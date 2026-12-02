@@ -1,13 +1,15 @@
-// app/productdetail/[id]/page.jsx
+// src/components/product/ProductDetail.jsx
 "use client";
 import React, { useMemo } from "react";
 import { useParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import Breadcrumb from "./ui/Breadcrumb/Breadcrumb.jsx";
 import ProductCard from "./ui/product-card/ProductCard.jsx";
-import Description from "./ui/description/Description.jsx";
+// import Description from "./ui/description/Description.jsx"; // старое описание (одним абзацем)
+import ProductDescription from "./ui/description/ProductDescription.jsx"; // новое описание (списком, как у Delta)
 import ProductSpecs from "./ui/ProductSpecs/ProductSpecs.jsx";
-import { PopularCard } from "../popularcard/PopularCard.jsx";
+// import { PopularCard } from "../popularcard/PopularCard.jsx"; // старый блок «Похожие товары»
+import SimilarProducts from "@/components/similar-products/SimilarProducts";
 import { useTranslation } from "react-i18next";
 import { useProducts } from "@/lib/products/hooks/hooks";
 import { productApi } from "@/lib/products/api/useProducts";
@@ -36,6 +38,30 @@ function ProductDetail() {
     enabled: !!id,
   });
 
+  // Путь категорий текущего товара (нужен и для крошек, и для похожих товаров)
+  const categoryTrail = useMemo(() => {
+    if (!product) return null;
+
+    // category может быть id, названием или объектом
+    const cat = product.category;
+    const catId = typeof cat === "object" ? cat?.id : cat;
+    const catName = typeof cat === "object" ? cat?.name : cat;
+
+    return findCategoryPath(
+      categories,
+      (c) => c.id === catId || (catName && c.name === catName),
+    );
+  }, [product, categories]);
+
+  // Название категории товара — по нему ищем похожие товары
+  const categoryName = useMemo(() => {
+    const last = categoryTrail?.[categoryTrail.length - 1];
+    if (last?.name) return last.name;
+    const cat = product?.category;
+    if (cat && typeof cat === "object") return cat.name || "";
+    return typeof cat === "string" ? cat : "";
+  }, [categoryTrail, product]);
+
   const items = useMemo(() => {
     const crumbs = [
       { label: t("aboutCompany.breadcrumbs.home"), path: "/" },
@@ -44,17 +70,7 @@ function ProductDetail() {
 
     if (!product) return crumbs;
 
-    // category может быть id, названием или объектом
-    const cat = product.category;
-    const catId = typeof cat === "object" ? cat?.id : cat;
-    const catName = typeof cat === "object" ? cat?.name : cat;
-
-    const trail = findCategoryPath(
-      categories,
-      (c) => c.id === catId || (catName && c.name === catName),
-    );
-
-    (trail || []).forEach((c) => {
+    (categoryTrail || []).forEach((c) => {
       crumbs.push({
         label: c.name,
         path: `/catalog?category=${encodeURIComponent(c.name)}`,
@@ -64,7 +80,7 @@ function ProductDetail() {
     // последний пункт — текущий товар, без ссылки
     crumbs.push({ label: product.name, path: "" });
     return crumbs;
-  }, [product, categories, t]);
+  }, [product, categoryTrail, t]);
 
   return (
     <div
@@ -73,9 +89,13 @@ function ProductDetail() {
     >
       <Breadcrumb items={items} />
       <ProductCard productId={id} />
-      <Description productId={id} />
+
+      {/* Описание: без слова «Описание» в тексте, без характеристик, по пунктам */}
+      {product && <ProductDescription text={product.description} />}
+
       <ProductSpecs productId={id} />
-      <PopularCard productId={id} />
+      {/* <PopularCard productId={id} /> */}
+      <SimilarProducts categoryName={categoryName} currentProductId={id} />
     </div>
   );
 }

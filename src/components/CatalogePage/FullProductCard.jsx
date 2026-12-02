@@ -89,9 +89,16 @@ export default function FullProductCard({ product }) {
   const formattedPrice = Number.isFinite(numericPrice)
     ? numericPrice.toLocaleString("ru-RU")
     : "-";
+  const bonusPrice = Number(product?.bonus_price) || 0;
+  const hasPrice = numericPrice > 0;
+  // За баллы — только если цены нет, а баллы указаны
+  const isBonusOnly = !hasPrice && bonusPrice > 0;
+  // «Свяжитесь с нами насчёт цены»: дорогой товар ИЛИ нет ни цены, ни баллов
   const isHighPrice =
-    Number.isFinite(numericPrice) && numericPrice >= HIGH_PRICE_LIMIT;
-  const isBonusOnly = !(numericPrice > 0);
+    (Number.isFinite(numericPrice) && numericPrice >= HIGH_PRICE_LIMIT) ||
+    (!hasPrice && !isBonusOnly);
+  // Строку «N бонусов» показываем, только если бонусы больше 0
+  const bonusAmount = Number(product?.bonus) || 0;
   const whatsappMessage = isHighPrice
     ? `Здравствуйте! Интересует товар: ${product?.name || "-"}, артикул: ${product?.article || "-"}.`
     : `Здравствуйте! Интересует товар: ${product?.name || "-"}, артикул: ${product?.article || "-"}, цена: ${formattedPrice} сом.`;
@@ -188,12 +195,14 @@ export default function FullProductCard({ product }) {
             ) : isAvailable ? (
               <>
                 <div className={styles.meta}>
-                  <div className={styles.bonus}>
-                    {product.bonus || 0} {t("card.bonuses")}
-                  </div>
+                  {!isBonusOnly && bonusAmount > 0 && (
+                    <div className={styles.bonus}>
+                      {bonusAmount} {t("card.bonuses")}
+                    </div>
+                  )}
                   <div className={styles.price}>
                     {isBonusOnly
-                      ? `${product.bonus_price ?? 0} ${t("ball")}`
+                      ? `${bonusPrice} ${t("ball")}`
                       : `${formattedPrice} ${t("card.currency")}`}
                   </div>
                 </div>

@@ -75,10 +75,22 @@ function Card({ product }) {
   const formattedPrice = Number.isFinite(numericPrice)
     ? numericPrice.toLocaleString("ru-RU", { maximumFractionDigits: 0 })
     : "-";
+  const bonusPrice = Number(product?.bonus_price) || 0;
+  const hasPrice = numericPrice > 0;
+  // За баллы — только если цены нет, а баллы указаны (bonus_price > 0)
+  const isBonusOnly = !hasPrice && bonusPrice > 0;
+  // «Свяжитесь с нами насчёт цены» + WhatsApp:
+  // дорогой товар ИЛИ у товара нет ни цены, ни баллов (как у Delta)
   const isHighPrice =
-    Number.isFinite(numericPrice) && numericPrice >= HIGH_PRICE_LIMIT;
-  // Товар без цены (или с ценой 0) продаётся только за бонусные баллы
-  const isBonusOnly = !(numericPrice > 0);
+    (Number.isFinite(numericPrice) && numericPrice >= HIGH_PRICE_LIMIT) ||
+    (!hasPrice && !isBonusOnly);
+  // «N бонусов» показываем, только если бонусы больше 0
+  const bonusAmount = Number(product?.bonus) || 0;
+  // Короткое описание без слова «Описание» в начале
+  const shortDescription = String(product?.description || "").replace(
+    /^\s*(описание|description|сүрөттөмө)\s*[:\-–—]?\s*/i,
+    "",
+  );
 
   const whatsappMessage = isHighPrice
     ? "Здравствуйте! Интересует товар: " +
@@ -208,7 +220,7 @@ function Card({ product }) {
           {product.name}
         </h3>
 
-        <p className="product-card__features">{product.description}</p>
+        <p className="product-card__features">{shortDescription}</p>
 
         <div className="product-card__footer">
           {isHighPrice ? (
@@ -233,14 +245,15 @@ function Card({ product }) {
               <div className="product-card__price">
                 {isBonusOnly ? (
                   <span className="amount product-card__price--bonus">
-                    {product.bonus_price ?? 0}{" "}
-                    {t("card.bonusPoints", t("ball"))}
+                    {bonusPrice} {t("card.bonusPoints", t("ball"))}
                   </span>
                 ) : (
                   <>
-                    <span className="currency">
-                      {product.bonus || 0} {t("card.bonuses")}
-                    </span>
+                    {bonusAmount > 0 && (
+                      <span className="currency">
+                        {bonusAmount} {t("card.bonuses")}
+                      </span>
+                    )}
                     <span className="amount">
                       {formattedPrice} {t("card.currency")}
                     </span>

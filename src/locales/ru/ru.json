@@ -28,8 +28,6 @@
     "categoryLabel": "Категория",
     "products": "Товары",
     "productsCount_one": "{{count}} товар",
-    "productsCount_few": "{{count}} товара",
-    "productsCount_many": "{{count}} товаров",
     "productsCount_other": "{{count}} товара",
     "article": "Арт.",
     "currency": "сом",
@@ -41,15 +39,17 @@
     "nothingFoundHint": "Попробуйте написать по-другому или поищите по артикулу",
     "clearInput": "Очистить поле",
     "viewAll": "Посмотреть все",
-    "loadMore": "Показать ещё"
+    "loadMore": "Показать ещё",
+    "productsCount_few": "{{count}} товара",
+    "productsCount_many": "{{count}} товаров"
   },
   "card": {
     "contactForPrice": "Свяжитесь с нами насчет цены",
     "whatsapp": "Написать в WhatsApp",
     "inStock": "В наличии",
     "outOfStock": "Нет в наличии",
-    "article": "Артикул",
     "checkAvailability": "Уточнить наличие",
+    "article": "Артикул",
     "bonuses": "бонусов",
     "currency": "сом",
     "addToCart": "Добавить в корзину",
@@ -220,6 +220,9 @@
     "error": "Ошибка загрузки рекомендаций",
     "noProducts": "Нет доступных рекомендаций",
     "all": "Смотреть все"
+  },
+  "similarProducts": {
+    "title": "Похожие товары"
   },
   "news": {
     "news": "Новости"
@@ -858,10 +861,10 @@
     "bonuses": {
       "title": "Ваши бонусы",
       "history": "История",
+      "available": "Доступные бонусы",
       "currency": "сом",
       "bonusesText": "бонусов",
       "bonusHistory": "История бонусов",
-      "available": "Доступные бонусы",
       "noBonuses": "К сожалению, на\nданный момент у вас\nнет доступных\nбонусов.",
       "empty": "У вас пока нет бонусов"
     },
@@ -986,6 +989,41 @@
     "status": "Статус",
     "amount": "Сумма",
     "currency": "сом",
+    "camera": "Камера",
+    "statusTypes": {
+      "delivered": "Доставлен",
+      "success": "Успешно",
+      "processing": "В обработке",
+      "cancelled": "Отменен",
+      "pending": "Ожидание"
+    },
+    "orders": {
+      "order1": {
+        "number": "Заказ №123456",
+        "status": "Доставлен",
+        "description": "Доставка по адресу: ул. Пушкина, 10, кв. 5, Москва"
+      },
+      "order2": {
+        "number": "Заказ №654321",
+        "status": "В обработке",
+        "description": "Доставка по адресу: пр. Ленина, 25, кв. 12, Санкт-Петербург"
+      },
+      "order3": {
+        "number": "Заказ №789012",
+        "status": "Отменён",
+        "description": "Доставка по адресу: ул. Советская, 8, кв. 3, Новосибирск"
+      },
+      "order4": {
+        "number": "Заказ №210987",
+        "status": "Доставлен",
+        "description": "Доставка по адресу: ул. Гагарина, 14, кв. 7, Екатеринбург"
+      },
+      "order5": {
+        "number": "Заказ №345678",
+        "status": "В обработке",
+        "description": "Доставка по адресу: пр. Мира, 30, кв. 15, Казань"
+      }
+    },
     "orderNumber": "Заказ №",
     "address": "Адрес",
     "reason": "Причина",
@@ -993,13 +1031,7 @@
     "quantity": "шт",
     "loading": "Загрузка...",
     "error": "Произошла ошибка. Попробуйте позже.",
-    "empty": "Заявок на возврат нет.",
-    "statusTypes": {
-      "pending": "Ожидание",
-      "delivered": "Доставлен",
-      "processing": "В обработке",
-      "cancelled": "Отменен"
-    }
+    "empty": "Заявок на возврат нет."
   },
   "notFound": {
     "title": "Упс! Страница не найдена",
@@ -1199,6 +1231,8 @@
     "currency": "сом",
     "bonuses": "бонусов",
     "addToCart": "Корзина",
+    "contactForPrice": "Свяжитесь с нами насчёт цены",
+    "writeToWhatsApp": "Написать нам",
     "bonusPoints": "баллов"
   },
   "description": {
@@ -1224,14 +1258,6 @@
     "article": "Артикул",
     "bonuses": "бонусов",
     "currency": "сом"
-  },
-  "auth": {
-    "modal": {
-      "title": "Вы не авторизованы",
-      "description": "Вы ещё не зарегистрированы. Зарегистрируйтесь, чтобы добавлять товары в корзину.",
-      "register": "Зарегистрироваться",
-      "login": "Войти"
-    }
   },
   "checkoutModal": {
     "close": "Закрыть",
@@ -1291,6 +1317,14 @@
       "name": "Укажите имя",
       "phone": "Укажите номер телефона",
       "address": "Укажите адрес доставки"
+    }
+  },
+  "auth": {
+    "modal": {
+      "title": "Вы не авторизованы",
+      "description": "Вы ещё не зарегистрированы. Зарегистрируйтесь, чтобы добавлять товары в корзину.",
+      "register": "Зарегистрироваться",
+      "login": "Войти"
     }
   },
   "guestOrder": {
@@ -3126,7 +3160,79 @@
     "footer": {
       "title": "Переходите от разрозненных устройств к единой экосистеме связи",
       "subtitle": "Рассчитаем стоимость проекта и подключимся на любом этапе реализации"
-    }
+    },
+    "dispatchTitle": "Диспетчерская связь",
+    "dispatchSubtitle": "Обеспечивает мгновенный обмен информацией между сотрудниками и руководством",
+    "dispatchImageAlt": "Схема диспетчерской связи",
+    "dispatchItems": [
+      {
+        "label": "Любые масштабы:",
+        "text": "от цеха до производственных комплексов"
+      },
+      {
+        "label": "Форматы связи под разные задачи:",
+        "text": "конференц, селектор, циркуляр"
+      },
+      {
+        "label": "Многофункциональные пульты:",
+        "text": "дополнительные модули, программируемые клавиши, приоритетные вызовы, световая индикация"
+      },
+      {
+        "label": "Интеграция с внешними системами связи:",
+        "text": "телефония, радиосвязь, оповещение"
+      }
+    ],
+    "operationalTitle": "Оперативно-технологическая связь",
+    "operationalSubtitle": "Обеспечивает непрерывность и безопасность работы в сложных условиях",
+    "operationalImageAlt": "Схема оперативно-технологической связи",
+    "operationalItems": [
+      {
+        "label": "Гарантированное соединение абонентов:",
+        "text": "система на основе коммутаторов с неблокирующим коммутационным полем"
+      },
+      {
+        "label": "Устойчивость к сложным условиям:",
+        "text": "переговорные устройства и громкоговорители в специальном исполнении"
+      },
+      {
+        "label": "Бесшовная интеграция:",
+        "text": "громкоговорящая связь и оповещение в едином интерфейсе"
+      }
+    ],
+    "softwareTitle": "Программное обеспечение для корректной настройки и эксплуатации",
+    "softwareSubtitle": "Все компоненты системы Armtel работают в единой защищённой среде — нет риска несовместимости ПО или уязвимостей на стыках разных систем.",
+    "softwareItems": [
+      {
+        "src": "https://arman-engineering.ru/assets/images/sections/solutions/svyaz/solutions_communications_armtel_program_1.jpg",
+        "alt": "Единая Система Мониторинга и Конфигурирования",
+        "label": "Программное средство «Единая Система Мониторинга и Конфигурирования»"
+      },
+      {
+        "src": "https://arman-engineering.ru/assets/images/sections/solutions/svyaz/solutions_communications_armtel_program_2.jpg",
+        "alt": "Программное средство центрального коммутатора ARMTELICS",
+        "label": "Программное средство центрального коммутатора ARMTELICS"
+      },
+      {
+        "src": "https://arman-engineering.ru/assets/images/sections/solutions/svyaz/solutions_communications_armtel_program_3.jpg",
+        "alt": "Программное обеспечение Армтел Инфо",
+        "label": "Программное обеспечение Армтел Инфо"
+      },
+      {
+        "src": "https://arman-engineering.ru/assets/images/sections/solutions/svyaz/solutions_communications_armtel_program_4.jpg",
+        "alt": "Программное средство конфигурирования IPN2",
+        "label": "Программное средство конфигурирования IPN2"
+      },
+      {
+        "src": "https://arman-engineering.ru/assets/images/sections/solutions/svyaz/solutions_communications_armtel_program_5.jpg",
+        "alt": "Комплекс программных средств администрирования системы DCN",
+        "label": "Комплекс программных средств администрирования системы DCN"
+      },
+      {
+        "src": "https://arman-engineering.ru/assets/images/sections/solutions/svyaz/solutions_communications_armtel_program_6.jpg",
+        "alt": "Программный комплекс Система мониторинга DCN",
+        "label": "Программный комплекс Система мониторинга DCN"
+      }
+    ]
   },
   "industrialCommunication": {
     "breadcrumb": {

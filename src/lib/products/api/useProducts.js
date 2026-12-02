@@ -7,20 +7,36 @@ const normalizeListResponse = (data) => {
   return [];
 };
 
-// Сортируем категории по id: старые сверху, новые снизу.
-// Подкатегории внутри тоже сортируются.
-const sortCategoriesTree = (items) =>
-  [...items]
-    .sort((a, b) => (a?.id ?? 0) - (b?.id ?? 0))
+// Ручной порядок подкатегорий: id родителя → id детей, которые идут первыми
+// (в этом порядке). Остальные дети — после них, по id.
+// Порядок «Видеонаблюдения» как на Дельте.
+const CATEGORY_ORDER = {
+  209: [210, 712, 211, 212, 213, 214, 215], // IP, Аналоговые, DVR, Сетевые рег., HDD, Крепления, Пульты
+};
+
+// Сортируем категории по id: старые сверху, новые снизу
+// (кроме закреплённых в CATEGORY_ORDER). Подкатегории тоже сортируются.
+const sortCategoriesTree = (items, parentId = null) => {
+  const pinned = CATEGORY_ORDER[parentId] || [];
+  const rank = (category) => {
+    const index = pinned.indexOf(category?.id);
+    return index === -1 ? pinned.length : index;
+  };
+  return [...items]
+    .sort((a, b) => rank(a) - rank(b) || (a?.id ?? 0) - (b?.id ?? 0))
     .map((category) =>
       Array.isArray(category?.subcategories) &&
       category.subcategories.length > 0
         ? {
             ...category,
-            subcategories: sortCategoriesTree(category.subcategories),
+            subcategories: sortCategoriesTree(
+              category.subcategories,
+              category.id,
+            ),
           }
         : category,
     );
+};
 
 // Лёгкая версия товара — то, что нужно для поиска, подсказок И каталога
 // (каталог теперь тоже строится по этому списку).
@@ -42,6 +58,9 @@ const toSearchItem = (p) => ({
   category: p.category,
   is_available: p.is_available,
   image: p.existing_images?.[0]?.image || null,
+  // Характеристики для фильтров каталога (когда бэк начнёт их отдавать):
+  // { resolution: "4mp", connection: ["wifi", "poe"] }
+  attributes: p.attributes,
 });
 
 const SEARCH_POOL_URL = "products/products/search/";
@@ -136,6 +155,22 @@ export const productApi = {
     }
 
     return all.map(toSearchItem);
+  },
+
+  // Фильтры категории: { attributes: [{ slug, name, values: [{ slug, name }] }] }.
+  // Пока на бэке нет эндпоинта — возвращаем null, и каталог использует
+  // встроенный список характеристик (catalogFilterLogic.js).
+  getCategoryFilters: async (categoryId) => {
+    try {
+      const { data } = await apiClient.get(
+        `products/categories/${categoryId}/filters/`,
+      );
+      return data && Array.isArray(data.attributes) ? data : null;
+    } catch (error) {
+      if (error?.response?.status === 404) return null;
+      console.warn("Фильтры категории недоступны:", error?.message);
+      return null;
+    }
   },
 
   getSimilar: async (productId) => {

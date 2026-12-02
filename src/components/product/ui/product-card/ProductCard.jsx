@@ -87,7 +87,11 @@ const ProductCard = ({ productId }) => {
   const increment = () => setCount((c) => c + 1);
   const decrement = () => count > 1 && setCount((c) => c - 1);
   const productName = product?.name || t("productCard.notFound");
-  const productDescription = product?.description || "";
+  // Описание без слова «Описание» в начале
+  const productDescription = String(product?.description || "").replace(
+    /^\s*(описание|description|сүрөттөмө)\s*[:\-–—]?\s*/i,
+    "",
+  );
   const shortDescription =
     productDescription.length > 150
       ? `${productDescription.slice(0, 150)}...`
@@ -96,10 +100,17 @@ const ProductCard = ({ productId }) => {
   const formattedPrice = Number.isFinite(parsedPrice)
     ? parsedPrice.toLocaleString()
     : product?.price || "0";
+  const bonusPrice = Number(product?.bonus_price) || 0;
+  const hasPrice = parsedPrice > 0;
+  // За баллы — только если цены нет, а баллы указаны (bonus_price > 0)
+  const isBonusOnly = !hasPrice && bonusPrice > 0;
+  // «Свяжитесь с нами насчёт цены» + WhatsApp:
+  // дорогой товар ИЛИ у товара нет ни цены, ни баллов (как у Delta)
   const isHighPrice =
-    Number.isFinite(parsedPrice) && parsedPrice >= HIGH_PRICE_LIMIT;
-  // Товар без цены (или с ценой 0) продаётся только за бонусные баллы
-  const isBonusOnly = !(parsedPrice > 0);
+    (Number.isFinite(parsedPrice) && parsedPrice >= HIGH_PRICE_LIMIT) ||
+    (!hasPrice && !isBonusOnly);
+  // «N бонусов» показываем, только если бонусы больше 0
+  const bonusAmount = Number(product?.bonus) || 0;
   const whatsappMessage = isHighPrice
     ? `Здравствуйте! Интересует товар: ${product?.name || "-"}, артикул: ${product?.article || "-"}.`
     : `Здравствуйте! Интересует товар: ${product?.name || "-"}, артикул: ${product?.article || "-"}, цена: ${formattedPrice} сом.`;
@@ -157,7 +168,9 @@ const ProductCard = ({ productId }) => {
           </div>
         </div>
 
-        <div className="product__info">
+        <div
+          className={`product__info ${isHighPrice || !isAvailable ? "product__info--compact" : ""}`}
+        >
           <h1>
             {t("productCard.article")}: {product.article || "-"}
           </h1>
@@ -169,68 +182,79 @@ const ProductCard = ({ productId }) => {
             {shortDescription}
           </p>
           {isHighPrice ? (
-            <div className="product__contact-title">
-              {t("card.contactForPrice")}
+            // Как у Delta: текст, сразу под ним кнопка WhatsApp
+            <div className="product__contact">
+              <div className="product__contact-title">
+                {t("card.contactForPrice")}
+              </div>
+              {whatsappLink && (
+                <a
+                  href={whatsappLink}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="product__contact-btn"
+                >
+                  <FaWhatsapp size={18} />
+                  {t("card.writeToWhatsApp")}
+                </a>
+              )}
+              <p className="product__contact-note">
+                {t("card.checkAvailabilityInStore", {
+                  defaultValue: "Уточняйте наличие товара в магазине",
+                })}
+              </p>
             </div>
           ) : isBonusOnly ? (
             <div className="product__price product__price--bonus">
-              {product.bonus_price || 0}{" "}
-              {t("productCard.bonusPoints", t("ball"))}
+              {bonusPrice} {t("productCard.bonusPoints", t("ball"))}
             </div>
           ) : (
             <>
               <div className="product__price">
                 {formattedPrice} {t("productCard.currency")}
               </div>
-              <div className="product__bonus">
-                {product.bonus || 0} {t("productCard.bonuses")}
-              </div>
+              {bonusAmount > 0 && (
+                <div className="product__bonus">
+                  {bonusAmount} {t("productCard.bonuses")}
+                </div>
+              )}
             </>
           )}
 
-          <div className="product__actions">
-            {isHighPrice ? (
-              whatsappLink ? (
-                <a
-                  href={whatsappLink}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="product-card__whatsapp"
-                >
-                  <FaWhatsapp size={16} />
-                  {t("card.writeToWhatsApp")}
-                </a>
-              ) : null
-            ) : isAvailable ? (
-              <>
-                <div className="counter">
-                  <button onClick={decrement} type="button">
-                    -
-                  </button>
-                  <span>{count}</span>
-                  <button onClick={increment} type="button">
-                    +
-                  </button>
-                </div>
-
-                <button
-                  className="add-to-cart"
-                  onClick={handleCartClick}
-                  disabled={isAdding || isDeleting}
-                  style={{
-                    backgroundColor: isInCart ? "#0E2E5B" : "",
-                    color: isInCart ? "#FFFFFF" : "",
-                  }}
-                >
-                  {isInCart ? (
-                    <IoCart size={20} />
-                  ) : (
-                    <IoCartOutline size={20} />
-                  )}
-                  {t("productCard.addToCart")}
+          {/* В наличии — счётчик и корзина */}
+          {!isHighPrice && isAvailable && (
+            <div className="product__actions">
+              <div className="counter">
+                <button onClick={decrement} type="button">
+                  -
                 </button>
-              </>
-            ) : (
+                <span>{count}</span>
+                <button onClick={increment} type="button">
+                  +
+                </button>
+              </div>
+
+              <button
+                className="add-to-cart"
+                onClick={handleCartClick}
+                disabled={isAdding || isDeleting}
+                style={{
+                  backgroundColor: isInCart ? "#0E2E5B" : "",
+                  color: isInCart ? "#FFFFFF" : "",
+                }}
+              >
+                {isInCart ? <IoCart size={20} /> : <IoCartOutline size={20} />}
+                {t("productCard.addToCart")}
+              </button>
+            </div>
+          )}
+
+          {/* Цена есть, но нет в наличии — тот же дизайн, что и «Свяжитесь с нами» */}
+          {!isHighPrice && !isAvailable && (
+            <div className="product__contact">
+              <div className="product__contact-title">
+                {t("card.checkAvailability")}
+              </div>
               <a
                 href={
                   whatsappLink ??
@@ -239,27 +263,17 @@ const ProductCard = ({ productId }) => {
                 }
                 target="_blank"
                 rel="noreferrer"
-                className="product-card__availability-btn"
+                className="product__contact-btn"
               >
-                {t("card.checkAvailability")}
+                <FaWhatsapp size={18} />
+                {t("card.writeToWhatsApp")}
               </a>
-            )}
-          </div>
-
-          {!isAvailable && !isHighPrice && (
-            <a
-              href={
-                whatsappLink ??
-                settings?.whatsapp ??
-                `tel:${settings?.phone ?? ""}`
-              }
-              target="_blank"
-              rel="noreferrer"
-              className="product-card__whatsapp"
-            >
-              <FaWhatsapp size={16} />
-              {t("card.whatsapp")}
-            </a>
+              <p className="product__contact-note">
+                {t("card.checkAvailabilityInStore", {
+                  defaultValue: "Уточняйте наличие товара в магазине",
+                })}
+              </p>
+            </div>
           )}
         </div>
       </div>
