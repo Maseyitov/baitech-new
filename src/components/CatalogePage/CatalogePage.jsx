@@ -1830,7 +1830,7 @@ export default function CatalogPage() {
           {/* Сначала общая категория, под ней — её подкатегории */}
           {SHOW_ROOT_CATEGORIES_FILTER &&
             (categories || []).some((c) => c.parent === null) && (
-              <FilterSection title={tr.category}>
+              <FilterSection title={tr.category} storageKey="category">
                 <LinkList
                   options={(categories || [])
                     .filter((c) => c.parent === null && isNotEmpty(c))
@@ -1853,6 +1853,7 @@ export default function CatalogPage() {
           {SHOW_SUBCATEGORIES_FILTER && subcategories.length > 0 && (
             <FilterSection
               title={tr.subcategories}
+              storageKey="subcategories"
               // На последнем уровне (плиток нет) — открыт, иначе свёрнут:
               // те же подкатегории уже показаны плитками справа
               defaultOpen={
@@ -1876,6 +1877,7 @@ export default function CatalogPage() {
           {(brandOptions.length > 0 || brandSearch) && (
             <FilterSection
               title={tr.brand}
+              storageKey="brand"
               selectedCount={(selected[BRAND_SLUG] || []).length}
               onClear={() => clearFilter(BRAND_SLUG)}
               clearLabel={tr.clearFilter}
@@ -1926,6 +1928,7 @@ export default function CatalogPage() {
             <FilterSection
               key={group.slug}
               title={group.title}
+              storageKey={`attr_${group.slug}`}
               selectedCount={(selected[group.slug] || []).length}
               onClear={() => clearFilter(group.slug)}
               clearLabel={tr.clearFilter}
@@ -1942,6 +1945,7 @@ export default function CatalogPage() {
 
           <FilterSection
             title={tr.price}
+            storageKey="price"
             // ✕ появляется, когда цена задана; «(1)» не показываем
             selectedCount={minPriceFilter || maxPriceFilter ? 1 : 0}
             hideCount

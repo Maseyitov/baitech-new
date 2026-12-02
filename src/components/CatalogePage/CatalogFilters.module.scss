@@ -230,3 +230,8 @@
     transition: none;
   }
 }
+
+// Без анимации при загрузке страницы (пока читаем сохранённое открыт/закрыт)
+.noAnim {
+  transition: none !important;
+}
