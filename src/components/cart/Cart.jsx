@@ -43,7 +43,12 @@ const buildRow = (item, articles = {}) => {
   const product = item.product || {};
   const price = toNumber(product.price ?? item.price);
   const quantity = toNumber(item.quantity);
-  const isBonusOnly = !(price > 0);
+  const bonusPrice = toNumber(product.bonus_price);
+  const hasPrice = price > 0;
+  // За баллы — только если цены нет, а баллы указаны
+  const isBonusOnly = !hasPrice && bonusPrice > 0;
+  // Нет ни цены, ни баллов — цена по запросу
+  const isNoPrice = !hasPrice && !isBonusOnly;
   return {
     id: item.id,
     name: product.name || "-",
@@ -51,10 +56,13 @@ const buildRow = (item, articles = {}) => {
     unit: getUnit(product, item),
     quantity,
     isBonusOnly,
-    price: isBonusOnly ? toNumber(product.bonus_price) : price,
-    sum: isBonusOnly
-      ? toNumber(product.bonus_price) * quantity
-      : toNumber(item.total_price ?? price * quantity),
+    isNoPrice,
+    price: isBonusOnly ? bonusPrice : price,
+    sum: isNoPrice
+      ? 0
+      : isBonusOnly
+        ? bonusPrice * quantity
+        : toNumber(item.total_price ?? price * quantity),
   };
 };
 
@@ -129,7 +137,7 @@ export default function Cart() {
 
   const rows = items.map((item) => buildRow(item, articles));
   const moneyTotal = rows
-    .filter((r) => !r.isBonusOnly)
+    .filter((r) => !r.isBonusOnly && !r.isNoPrice)
     .reduce((s, r) => s + r.sum, 0);
   const bonusTotal = rows
     .filter((r) => r.isBonusOnly)
@@ -142,7 +150,7 @@ export default function Cart() {
 
   const selectedRows = selectedItems.map((item) => buildRow(item, articles));
   const selectedMoney = selectedRows
-    .filter((r) => !r.isBonusOnly)
+    .filter((r) => !r.isBonusOnly && !r.isNoPrice)
     .reduce((s, r) => s + r.sum, 0);
   const selectedBonus = selectedRows
     .filter((r) => r.isBonusOnly)
@@ -173,8 +181,8 @@ export default function Cart() {
           <td class="c">${escapeHtml(r.article || "—")}</td>
           <td class="c">${escapeHtml(r.unit || unit)}</td>
           <td class="c">${r.quantity}</td>
-          <td class="c">${fmt(r.price)}${r.isBonusOnly ? ` ${escapeHtml(ballLabel)}` : ""}</td>
-          <td class="c">${fmt(r.sum)}${r.isBonusOnly ? ` ${escapeHtml(ballLabel)}` : ""}</td>
+          <td class="c">${r.isNoPrice ? "—" : `${fmt(r.price)}${r.isBonusOnly ? ` ${escapeHtml(ballLabel)}` : ""}`}</td>
+          <td class="c">${r.isNoPrice ? "—" : `${fmt(r.sum)}${r.isBonusOnly ? ` ${escapeHtml(ballLabel)}` : ""}`}</td>
         </tr>`,
       )
       .join("");
@@ -615,8 +623,9 @@ export default function Cart() {
                           defaultValue: "Цена",
                         })}
                       >
-                        {r.price.toLocaleString("ru-RU")}{" "}
-                        {r.isBonusOnly ? ballLabel : currency}
+                        {r.isNoPrice
+                          ? "—"
+                          : `${r.price.toLocaleString("ru-RU")} ${r.isBonusOnly ? ballLabel : currency}`}
                       </td>
                       <td
                         className={`${styles.right} ${styles.cellSum}`}
@@ -624,8 +633,9 @@ export default function Cart() {
                           defaultValue: "Сумма",
                         })}
                       >
-                        {r.sum.toLocaleString("ru-RU")}{" "}
-                        {r.isBonusOnly ? ballLabel : currency}
+                        {r.isNoPrice
+                          ? t("card.contactForPrice")
+                          : `${r.sum.toLocaleString("ru-RU")} ${r.isBonusOnly ? ballLabel : currency}`}
                       </td>
                     </tr>
                   ))}

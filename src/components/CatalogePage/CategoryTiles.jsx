@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
-import { ChevronDown, ChevronUp, LayoutGrid } from "lucide-react";
+import { ChevronDown, ChevronRight, LayoutGrid } from "lucide-react";
+import { getCategoryIcon } from "../catalogmenu/Categoryicons";
 import styles from "./CategoryTiles.module.scss";
 
 // Показ плиток (свёрнуты / развёрнуты) запоминается в браузере
@@ -11,6 +12,11 @@ const MAX_BRAND_TILES = 12;
 
 const label = (category) => category?.displayName || category?.name || "";
 
+// Корневые категории (у них нет родителя) показываем аккуратными карточками
+// с иконкой, а не случайным фото первого товара
+const isRootCategory = (category) =>
+  category?.parent === null || category?.parent === undefined;
+
 /**
  * Плитки подкатегорий «картинка + название», как на Дельте.
  *  items    — подкатегории текущей категории (уже без пустых)
@@ -19,12 +25,17 @@ const label = (category) => category?.displayName || category?.name || "";
  */
 export function CategoryTiles({ items, getImage, onSelect, texts }) {
   const [collapsed, setCollapsed] = useState(false);
+  // Анимацию включаем только после первой отрисовки, чтобы сохранённое
+  // «свёрнуто» не проигрывало анимацию при каждом открытии страницы
+  const [animate, setAnimate] = useState(false);
 
   // localStorage доступен только в браузере — читаем после монтирования
   useEffect(() => {
     try {
       setCollapsed(localStorage.getItem(COLLAPSE_KEY) === "1");
     } catch {}
+    const frame = requestAnimationFrame(() => setAnimate(true));
+    return () => cancelAnimationFrame(frame);
   }, []);
 
   const toggle = () =>
@@ -38,6 +49,8 @@ export function CategoryTiles({ items, getImage, onSelect, texts }) {
 
   if (!items?.length) return null;
 
+  const isRoot = items.every(isRootCategory);
+
   return (
     <section className={styles.section}>
       <div className={styles.head}>
@@ -47,36 +60,67 @@ export function CategoryTiles({ items, getImage, onSelect, texts }) {
           onClick={toggle}
           aria-expanded={!collapsed}
         >
-          {collapsed ? `${texts.expand} (${items.length})` : texts.collapse}
-          {collapsed ? <ChevronDown size={16} /> : <ChevronUp size={16} />}
+          {collapsed ? texts.expand : texts.collapse}
+          <ChevronDown
+            size={16}
+            className={`${styles.chevron} ${collapsed ? "" : styles.chevronOpen}`}
+          />
         </button>
       </div>
 
-      {!collapsed && (
-        <div className={styles.grid}>
-          {items.map((item) => {
-            const image = getImage(item);
-            return (
-              <button
-                key={item.id}
-                type="button"
-                className={styles.tile}
-                onClick={() => onSelect(item)}
-                title={label(item)}
-              >
-                <span className={styles.imageBox}>
-                  {image ? (
-                    <img src={image} alt="" loading="lazy" />
-                  ) : (
-                    <LayoutGrid size={36} className={styles.placeholder} />
-                  )}
-                </span>
-                <span className={styles.name}>{label(item)}</span>
-              </button>
-            );
-          })}
+      {/* Плавное сворачивание: высота анимируется через grid-template-rows */}
+      <div
+        className={`${styles.collapse} ${collapsed ? styles.collapsed : ""} ${animate ? "" : styles.noAnimation}`}
+        aria-hidden={collapsed}
+      >
+        <div className={styles.collapseInner}>
+          {isRoot ? (
+            <div className={styles.rootGrid}>
+              {items.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={styles.rootCard}
+                  onClick={() => onSelect(item)}
+                  title={label(item)}
+                  tabIndex={collapsed ? -1 : undefined}
+                >
+                  <span className={styles.rootIcon}>
+                    {getCategoryIcon(item)}
+                  </span>
+                  <span className={styles.rootName}>{label(item)}</span>
+                  <ChevronRight size={18} className={styles.rootArrow} />
+                </button>
+              ))}
+            </div>
+          ) : (
+            <div className={styles.grid}>
+              {items.map((item) => {
+                const image = getImage(item);
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className={styles.tile}
+                    onClick={() => onSelect(item)}
+                    title={label(item)}
+                    tabIndex={collapsed ? -1 : undefined}
+                  >
+                    <span className={styles.imageBox}>
+                      {image ? (
+                        <img src={image} alt="" loading="lazy" />
+                      ) : (
+                        <LayoutGrid size={36} className={styles.placeholder} />
+                      )}
+                    </span>
+                    <span className={styles.name}>{label(item)}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
-      )}
+      </div>
     </section>
   );
 }

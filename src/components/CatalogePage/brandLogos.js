@@ -94,3 +94,27 @@ export const getBrandLogo = (brand) => {
   const image = key ? LOGOS[key] : null;
   return image?.src ?? image ?? null;
 };
+
+// Логотип по ключу (или null)
+export const getLogoByKey = (key) => {
+  const image = key ? LOGOS[key] : null;
+  return image?.src ?? image ?? null;
+};
+
+// Бренд в названии КАТЕГОРИИ: «IP Dahua» → dahua, «TurboHD Hikvision» → hikvision,
+// «Сетевые видеорегистраторы TP-Link» → tplink, «Wi-Fi камеры» → null
+export const getCategoryBrandKey = (categoryName) => {
+  const words = String(categoryName || "")
+    .toLowerCase()
+    .split(/[^a-z0-9а-яё]+/)
+    .filter(Boolean);
+  const candidates = new Set(words);
+  // «TP-Link» разбивается на «tp» и «link» — склеиваем соседние слова
+  for (let i = 0; i < words.length - 1; i++)
+    candidates.add(words[i] + words[i + 1]);
+  for (const word of candidates) {
+    if (ALIASES[word]) return ALIASES[word];
+    if (LOGOS[word]) return word;
+  }
+  return null;
+};

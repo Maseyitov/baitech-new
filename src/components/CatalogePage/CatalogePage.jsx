@@ -1,7 +1,9 @@
 ﻿"use client";
-import { useState, useMemo, useEffect, useRef } from "react";
+import { useState, useMemo, useEffect, useRef, useCallback } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useSearchParams, useRouter } from "next/navigation";
 import { useProducts } from "@/lib/products/hooks/hooks";
+import { productApi } from "@/lib/products/api/useProducts";
 import styles from "./CatalogPage.module.scss";
 import CatalogSelect from "./CatalogSelect";
 import {
@@ -36,7 +38,19 @@ import ProductCard from "./ProductCard";
 import FullProductCard from "./FullProductCard";
 import Card from "../ui/card/Card";
 import { CategoryTiles, BrandTiles } from "./CategoryTiles";
-import { getBrandLogo, getBrandLogoKey } from "./brandLogos";
+import { getCategoryBrandKey, getLogoByKey } from "./brandLogos";
+import { FilterSection, CheckboxList, LinkList } from "./CatalogFilters";
+import {
+  BRAND_SLUG,
+  ATTR_PARAM_PREFIX,
+  getProductAttributes,
+  parseSelectedFilters,
+  paramNameFor,
+  countSelected,
+  matchesFilters,
+  buildAttributeGroups,
+  countValues,
+} from "./catalogFilterLogic";
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
 import {
@@ -80,9 +94,13 @@ const CATALOG_TEXTS = {
     perPageLabel: "Товаров на странице",
     perPage: "на странице",
     found: "Найдено",
-    collapse: "Свернуть",
+    collapse: "Скрыть категории",
     expand: "Показать категории",
     searchResults: "Результаты поиска",
+    showMore: "Показать ещё",
+    showLess: "Свернуть",
+    clearFilter: "Сбросить фильтр",
+    characteristics: "Характеристики",
   },
   en: {
     home: "Home",
@@ -117,9 +135,13 @@ const CATALOG_TEXTS = {
     perPageLabel: "Items per page",
     perPage: "per page",
     found: "Found",
-    collapse: "Collapse",
+    collapse: "Hide categories",
     expand: "Show categories",
     searchResults: "Search results",
+    showMore: "Show more",
+    showLess: "Show less",
+    clearFilter: "Clear filter",
+    characteristics: "Specifications",
   },
   ky: {
     home: "Башкы бет",
@@ -154,11 +176,24 @@ const CATALOG_TEXTS = {
     perPageLabel: "Бир беттеги товарлар",
     perPage: "бетте",
     found: "Табылды",
-    collapse: "Жыйноо",
+    collapse: "Категорияларды жашыруу",
     expand: "Категорияларды көрсөтүү",
     searchResults: "Издөө натыйжалары",
+    showMore: "Дагы көрсөтүү",
+    showLess: "Жыйноо",
+    clearFilter: "Фильтрди тазалоо",
+    characteristics: "Мүнөздөмөлөр",
   },
 };
+
+// Разделы слева, которых нет на Дельте. Поставь false, чтобы убрать раздел.
+// «Подкатегории» полезны на последнем уровне, где плиток уже нет.
+// «Категория» повторяет кнопку «Каталог» и хлебные крошки.
+const SHOW_SUBCATEGORIES_FILTER = true;
+const SHOW_ROOT_CATEGORIES_FILTER = true;
+
+// Название категории для показа (чистое, если есть)
+const label = (category) => category?.displayName || category?.name || "";
 
 const sanitizePriceParam = (value, fallback) => {
   if (value === null || value === "") return fallback;
@@ -213,7 +248,9 @@ function MobileFilterSheet({
   categorySearch,
   setCategorySearch,
   brandSource,
-  filteredBrands,
+  brandOptions,
+  attributeGroups,
+  selected,
   brandSearch,
   setBrandSearch,
   priceRange,
@@ -233,7 +270,8 @@ function MobileFilterSheet({
 
   // ── Локальный черновик выбора — не меняет URL пока не нажат «Применить»
   const [draftCat, setDraftCat] = useState(cat);
-  const [draftBnd, setDraftBnd] = useState(bnd);
+  // Черновик галочек: { brand: ["1","5"], resolution: ["4mp"], ... }
+  const [draftFilters, setDraftFilters] = useState(selected);
   const [draftPrice, setDraftPrice] = useState({
     min: priceRange.min,
     max: priceRange.max,
@@ -243,7 +281,7 @@ function MobileFilterSheet({
   useEffect(() => {
     if (isOpen) {
       setDraftCat(cat);
-      setDraftBnd(bnd);
+      setDraftFilters(selected);
       setDraftPrice({ min: priceRange.min, max: priceRange.max });
     }
   }, [isOpen]);
@@ -257,9 +295,18 @@ function MobileFilterSheet({
       Math.max(1, sliderMaxPrice - PRICE_MIN_LIMIT)) *
     100;
 
+  const toggleDraft = (slug, value) =>
+    setDraftFilters((prev) => {
+      const list = prev[slug] || [];
+      const next = list.includes(value)
+        ? list.filter((v) => v !== value)
+        : [...list, value];
+      return { ...prev, [slug]: next };
+    });
+
   const hasDraftChanges =
     draftCat !== cat ||
-    draftBnd !== bnd ||
+    JSON.stringify(draftFilters) !== JSON.stringify(selected) ||
     draftPrice.min !== priceRange.min ||
     draftPrice.max !== priceRange.max;
 
@@ -267,8 +314,16 @@ function MobileFilterSheet({
     const params = new URLSearchParams(searchParams.toString());
     if (draftCat) params.set("category", draftCat);
     else params.delete("category");
-    if (draftBnd) params.set("brand", draftBnd);
-    else params.delete("brand");
+    // Галочки: сначала убираем старые, потом ставим из черновика.
+    // Сменили категорию — характеристики другой категории не переносим.
+    [...params.keys()]
+      .filter((key) => key.startsWith(ATTR_PARAM_PREFIX) || key === BRAND_SLUG)
+      .forEach((key) => params.delete(key));
+    Object.entries(draftFilters).forEach(([slug, values]) => {
+      if (!values?.length) return;
+      if (draftCat !== cat && slug !== BRAND_SLUG) return;
+      params.set(paramNameFor(slug), values.join(","));
+    });
     if (draftPrice.min > PRICE_MIN_LIMIT)
       params.set("min_price", String(draftPrice.min));
     else params.delete("min_price");
@@ -286,13 +341,13 @@ function MobileFilterSheet({
 
   const handleDraftReset = () => {
     setDraftCat(null);
-    setDraftBnd(null);
+    setDraftFilters({});
     setDraftPrice({ min: PRICE_MIN_LIMIT, max: sliderMaxPrice });
   };
 
   const hasDraftActive =
     draftCat ||
-    draftBnd ||
+    countSelected(draftFilters) > 0 ||
     draftPrice.min > PRICE_MIN_LIMIT ||
     draftPrice.max < sliderMaxPrice;
 
@@ -322,9 +377,14 @@ function MobileFilterSheet({
   }, [isOpen]);
 
   const sections = [
-    subcategories.length > 0 && { key: "sub", label: tr.subcategories },
-    { key: "cat", label: tr.category },
+    SHOW_SUBCATEGORIES_FILTER &&
+      subcategories.length > 0 && { key: "sub", label: tr.subcategories },
+    SHOW_ROOT_CATEGORIES_FILTER && { key: "cat", label: tr.category },
     { key: "brand", label: tr.brand },
+    attributeGroups.length > 0 && {
+      key: "attrs",
+      label: tr.characteristics,
+    },
     { key: "price", label: tr.price },
   ].filter(Boolean);
 
@@ -481,6 +541,7 @@ function MobileFilterSheet({
         >
           {/* Subcategories */}
           {(activeSection === "sub" || activeSection === null) &&
+            SHOW_SUBCATEGORIES_FILTER &&
             subcategories.length > 0 && (
               <div style={{ marginBottom: 24 }}>
                 {activeSection === null && (
@@ -531,122 +592,123 @@ function MobileFilterSheet({
             )}
 
           {/* Category */}
-          {(activeSection === "cat" || activeSection === null) && (
-            <div style={{ marginBottom: 24 }}>
-              {activeSection === null && (
-                <div
-                  style={{
-                    fontSize: 13,
-                    fontWeight: 600,
-                    color: "#9CA3AF",
-                    textTransform: "uppercase",
-                    letterSpacing: "0.06em",
-                    marginBottom: 10,
-                  }}
-                >
-                  {tr.category}
-                </div>
-              )}
-              <div style={{ position: "relative", marginBottom: 10 }}>
-                <input
-                  type="text"
-                  placeholder={tr.categorySearch}
-                  value={categorySearch}
-                  onChange={(e) => setCategorySearch(e.target.value)}
-                  style={{
-                    width: "100%",
-                    padding: "10px 36px 10px 14px",
-                    border: "1.5px solid #E5E7EB",
-                    borderRadius: 10,
-                    fontSize: 14,
-                    outline: "none",
-                    boxSizing: "border-box",
-                    background: "#F9FAFB",
-                  }}
-                />
-                <Search
-                  size={16}
-                  style={{
-                    position: "absolute",
-                    right: 12,
-                    top: "50%",
-                    transform: "translateY(-50%)",
-                    color: "#9CA3AF",
-                    pointerEvents: "none",
-                  }}
-                />
-              </div>
-              <div
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: 2,
-                  maxHeight: 220,
-                  overflowY: "auto",
-                }}
-              >
-                {filteredCategories.length > 0 ? (
-                  filteredCategories.map((category) => {
-                    const selected = draftCat === category.name;
-                    return (
-                      <label
-                        key={category.id}
-                        onClick={() =>
-                          setDraftCat(selected ? null : category.name)
-                        }
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "space-between",
-                          padding: "12px 14px",
-                          borderRadius: 10,
-                          cursor: "pointer",
-                          background: selected ? "#EFF6FF" : "transparent",
-                          transition: "background 0.12s",
-                        }}
-                      >
-                        <span
-                          style={{
-                            fontSize: 15,
-                            color: selected ? "#2563EB" : "#111",
-                            fontWeight: selected ? 600 : 400,
-                          }}
-                        >
-                          {category.name}
-                        </span>
-                        <div
-                          style={{
-                            width: 22,
-                            height: 22,
-                            borderRadius: 11,
-                            border: selected ? "none" : "1.5px solid #D1D5DB",
-                            background: selected ? "#2563EB" : "transparent",
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            flexShrink: 0,
-                          }}
-                        >
-                          {selected && <Check size={13} color="#fff" />}
-                        </div>
-                      </label>
-                    );
-                  })
-                ) : (
+          {(activeSection === "cat" || activeSection === null) &&
+            SHOW_ROOT_CATEGORIES_FILTER && (
+              <div style={{ marginBottom: 24 }}>
+                {activeSection === null && (
                   <div
                     style={{
-                      padding: "16px 0",
+                      fontSize: 13,
+                      fontWeight: 600,
                       color: "#9CA3AF",
-                      fontSize: 14,
-                      textAlign: "center",
+                      textTransform: "uppercase",
+                      letterSpacing: "0.06em",
+                      marginBottom: 10,
                     }}
                   >
-                    {tr.notMatched}
+                    {tr.category}
                   </div>
                 )}
+                <div style={{ position: "relative", marginBottom: 10 }}>
+                  <input
+                    type="text"
+                    placeholder={tr.categorySearch}
+                    value={categorySearch}
+                    onChange={(e) => setCategorySearch(e.target.value)}
+                    style={{
+                      width: "100%",
+                      padding: "10px 36px 10px 14px",
+                      border: "1.5px solid #E5E7EB",
+                      borderRadius: 10,
+                      fontSize: 14,
+                      outline: "none",
+                      boxSizing: "border-box",
+                      background: "#F9FAFB",
+                    }}
+                  />
+                  <Search
+                    size={16}
+                    style={{
+                      position: "absolute",
+                      right: 12,
+                      top: "50%",
+                      transform: "translateY(-50%)",
+                      color: "#9CA3AF",
+                      pointerEvents: "none",
+                    }}
+                  />
+                </div>
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: 2,
+                    maxHeight: 220,
+                    overflowY: "auto",
+                  }}
+                >
+                  {filteredCategories.length > 0 ? (
+                    filteredCategories.map((category) => {
+                      const selected = draftCat === category.name;
+                      return (
+                        <label
+                          key={category.id}
+                          onClick={() =>
+                            setDraftCat(selected ? null : category.name)
+                          }
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "space-between",
+                            padding: "12px 14px",
+                            borderRadius: 10,
+                            cursor: "pointer",
+                            background: selected ? "#EFF6FF" : "transparent",
+                            transition: "background 0.12s",
+                          }}
+                        >
+                          <span
+                            style={{
+                              fontSize: 15,
+                              color: selected ? "#2563EB" : "#111",
+                              fontWeight: selected ? 600 : 400,
+                            }}
+                          >
+                            {category.name}
+                          </span>
+                          <div
+                            style={{
+                              width: 22,
+                              height: 22,
+                              borderRadius: 11,
+                              border: selected ? "none" : "1.5px solid #D1D5DB",
+                              background: selected ? "#2563EB" : "transparent",
+                              display: "flex",
+                              alignItems: "center",
+                              justifyContent: "center",
+                              flexShrink: 0,
+                            }}
+                          >
+                            {selected && <Check size={13} color="#fff" />}
+                          </div>
+                        </label>
+                      );
+                    })
+                  ) : (
+                    <div
+                      style={{
+                        padding: "16px 0",
+                        color: "#9CA3AF",
+                        fontSize: 14,
+                        textAlign: "center",
+                      }}
+                    >
+                      {tr.notMatched}
+                    </div>
+                  )}
+                </div>
               </div>
-            </div>
-          )}
+            )}
 
           {/* Brand */}
           {(activeSection === "brand" || activeSection === null) &&
@@ -695,77 +757,45 @@ function MobileFilterSheet({
                     }}
                   />
                 </div>
-                <div
-                  style={{
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: 2,
-                    maxHeight: 220,
-                    overflowY: "auto",
-                  }}
-                >
-                  {filteredBrands.length > 0 ? (
-                    filteredBrands.map((brand) => {
-                      const selected = draftBnd === String(brand.id);
-                      return (
-                        <label
-                          key={brand.id}
-                          onClick={() =>
-                            setDraftBnd(selected ? null : String(brand.id))
-                          }
-                          style={{
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "space-between",
-                            padding: "12px 14px",
-                            borderRadius: 10,
-                            cursor: "pointer",
-                            background: selected ? "#EFF6FF" : "transparent",
-                            transition: "background 0.12s",
-                          }}
-                        >
-                          <span
-                            style={{
-                              fontSize: 15,
-                              color: selected ? "#2563EB" : "#111",
-                              fontWeight: selected ? 600 : 400,
-                            }}
-                          >
-                            {brand.name}
-                          </span>
-                          <div
-                            style={{
-                              width: 22,
-                              height: 22,
-                              borderRadius: 11,
-                              border: selected ? "none" : "1.5px solid #D1D5DB",
-                              background: selected ? "#2563EB" : "transparent",
-                              display: "flex",
-                              alignItems: "center",
-                              justifyContent: "center",
-                              flexShrink: 0,
-                            }}
-                          >
-                            {selected && <Check size={13} color="#fff" />}
-                          </div>
-                        </label>
-                      );
-                    })
-                  ) : (
-                    <div
-                      style={{
-                        padding: "16px 0",
-                        color: "#9CA3AF",
-                        fontSize: 14,
-                        textAlign: "center",
-                      }}
-                    >
-                      {tr.notMatched}
-                    </div>
-                  )}
+                <div style={{ maxHeight: 260, overflowY: "auto" }}>
+                  <CheckboxList
+                    options={brandOptions.filter((o) =>
+                      o.label.toLowerCase().includes(brandSearch.toLowerCase()),
+                    )}
+                    selected={draftFilters[BRAND_SLUG] || []}
+                    onToggle={(value) => toggleDraft(BRAND_SLUG, value)}
+                    maxVisible={50}
+                    texts={tr}
+                  />
                 </div>
               </div>
             )}
+
+          {/* Характеристики */}
+          {(activeSection === "attrs" || activeSection === null) &&
+            attributeGroups.map((group) => (
+              <div key={group.slug} style={{ marginBottom: 20 }}>
+                <div
+                  style={{
+                    fontSize: 13,
+                    fontWeight: 600,
+                    color: "#9CA3AF",
+                    textTransform: "uppercase",
+                    letterSpacing: "0.06em",
+                    marginBottom: 8,
+                  }}
+                >
+                  {group.title}
+                </div>
+                <CheckboxList
+                  options={group.options}
+                  selected={draftFilters[group.slug] || []}
+                  onToggle={(value) => toggleDraft(group.slug, value)}
+                  maxVisible={8}
+                  texts={tr}
+                />
+              </div>
+            ))}
 
           {/* Price */}
           {(activeSection === "price" || activeSection === null) && (
@@ -991,6 +1021,38 @@ export default function CatalogPage() {
   const getId = (value) =>
     value && typeof value === "object" ? value.id : value;
 
+  // ─── Фильтры по характеристикам ─────────────────────────────────────────
+  // Выбранные галочки из адреса: { brand: ["1","5"], resolution: ["4mp"] }
+  const selected = useMemo(
+    () => parseSelectedFilters(searchParams),
+    [searchParams],
+  );
+
+  // Характеристики каждого товара считаем один раз (с бэка или из названия)
+  const attrsCache = useMemo(() => new Map(), [poolProducts]);
+  const attrsOf = useCallback(
+    (product) => {
+      let attrs = attrsCache.get(product);
+      if (!attrs) {
+        attrs = getProductAttributes(product);
+        attrsCache.set(product, attrs);
+      }
+      return attrs;
+    },
+    [attrsCache],
+  );
+
+  // Список фильтров категории с бэка. Пока эндпоинта нет — null,
+  // и используются встроенные описания (catalogFilterLogic.js)
+  const { data: categoryFilters } = useQuery({
+    queryKey: ["category-filters", activeNode?.id],
+    queryFn: () => productApi.getCategoryFilters(activeNode.id),
+    enabled: Boolean(activeNode?.id),
+    retry: false,
+    staleTime: 10 * 60 * 1000,
+  });
+  const backendFilterDefs = categoryFilters?.attributes ?? null;
+
   // Товары выбранной категории (ещё без фильтра бренда)
   const categoryProducts = useMemo(() => {
     if (categoryNotFound) return [];
@@ -1000,13 +1062,13 @@ export default function CatalogPage() {
     );
   }, [poolProducts, categoryIds, categoryNotFound]);
 
-  // + фильтр бренда
+  // + фильтры: бренды и характеристики (галочки)
   const filteredPool = useMemo(
     () =>
-      bnd
-        ? categoryProducts.filter((p) => String(getId(p.brand)) === String(bnd))
-        : categoryProducts,
-    [categoryProducts, bnd],
+      countSelected(selected) === 0
+        ? categoryProducts
+        : categoryProducts.filter((p) => matchesFilters(attrsOf(p), selected)),
+    [categoryProducts, selected, attrsOf],
   );
 
   // В пуле фото приходит в поле `image`, а карточки ждут `existing_images`
@@ -1075,6 +1137,50 @@ export default function CatalogPage() {
     return (allBrands || []).filter((b) => brandIds.has(String(b.id)));
   }, [cat, categoryProducts, allBrands]);
 
+  // Товары для подсчёта количества у галочек (с учётом цены)
+  const facetProducts = useMemo(
+    () => filterByPrice(categoryProducts, minParam, maxParam),
+    [categoryProducts, minParam, maxParam],
+  );
+
+  // Бренды с количеством товаров
+  const brandOptions = useMemo(() => {
+    const counts = countValues(facetProducts, attrsOf, selected, BRAND_SLUG);
+    return (cat ? categoryBrands : allBrands || []).map((b) => ({
+      value: String(b.id),
+      label: b.name,
+      count: counts.get(String(b.id)) || 0,
+    }));
+  }, [cat, categoryBrands, allBrands, facetProducts, attrsOf, selected]);
+
+  // Характеристики — только внутри категории (как на Дельте)
+  const attributeGroups = useMemo(() => {
+    if (!activeNode) return [];
+    return buildAttributeGroups(
+      categoryProducts,
+      attrsOf,
+      backendFilterDefs,
+      localeKey,
+    ).map((group) => {
+      const counts = countValues(facetProducts, attrsOf, selected, group.slug);
+      return {
+        ...group,
+        options: group.values.map((v) => ({
+          ...v,
+          count: counts.get(v.value) || 0,
+        })),
+      };
+    });
+  }, [
+    activeNode,
+    categoryProducts,
+    facetProducts,
+    attrsOf,
+    backendFilterDefs,
+    localeKey,
+    selected,
+  ]);
+
   // ─── Плитки (как на Дельте) ───────────────────────────────────────────────
   // Скрываем пустые категории (product_count отдаёт бэк). Если поля нет — показываем.
   const isNotEmpty = (category) =>
@@ -1119,38 +1225,35 @@ export default function CatalogPage() {
     return null;
   };
 
-  // Бренды категории для плиток: по числу товаров, больше — левее
-  const brandTiles = useMemo(() => {
-    if (!cat) return [];
-    const counts = new Map();
-    categoryProducts.forEach((p) => {
-      const id = String(getId(p.brand));
-      counts.set(id, (counts.get(id) || 0) + 1);
+  // Как на Дельте: подкатегории-бренды («IP Dahua», «HiLook», «TurboHD Hikvision»)
+  // показываем логотипами, остальные — картинками. Клик по логотипу открывает
+  // подкатегорию бренда. На верхнем уровне («Видеонаблюдение») логотипов нет —
+  // там подкатегории не бренды. Внутри бренда («IP Dahua») дети с тем же
+  // брендом («Купольная … Dahua») остаются картинками.
+  const { brandSubcats, pictureSubcats } = useMemo(() => {
+    const plain = { brandSubcats: [], pictureSubcats: tileItems };
+    if (!activeNode) return plain;
+    const parentKey = getCategoryBrandKey(activeNode.name);
+    const withKeys = tileItems.map((category) => {
+      const key = getCategoryBrandKey(category.name);
+      return { category, key: key && key !== parentKey ? key : null };
     });
-    const sorted = categoryBrands
-      .map((b) => ({
-        ...b,
-        count: counts.get(String(b.id)) || 0,
-        logo: getBrandLogo(b),
-      }))
-      .sort((a, b) => b.count - a.count);
-    // Если на бэке остались дубли брендов («Dahua» и «DAHUA») —
-    // показываем один логотип (тот, у которого больше товаров)
-    const seen = new Set();
-    // Плитками — только бренды с логотипом (как на Дельте).
-    // Остальные бренды доступны в фильтре «Бренд» слева.
-    return sorted.filter((b) => {
-      if (!b.logo) return false;
-      const key =
-        getBrandLogoKey(b.name) ||
-        String(b.name || "")
-          .toLowerCase()
-          .replace(/[^a-z0-9а-яё]/g, "");
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
+    const brands = [];
+    const pictures = [];
+    const usedKeys = new Set();
+    withKeys.forEach(({ category, key }) => {
+      const logo = getLogoByKey(key);
+      if (key && logo && !usedKeys.has(key)) {
+        usedKeys.add(key);
+        brands.push({ id: category.id, name: label(category), logo, category });
+      } else {
+        pictures.push(category);
+      }
     });
-  }, [cat, categoryProducts, categoryBrands]);
+    // Один бренд среди картинок — не «выбор бренда», показываем картинкой
+    if (brands.length < 2) return plain;
+    return { brandSubcats: brands, pictureSubcats: pictures };
+  }, [activeNode, tileItems]);
 
   // Заголовок над товарами
   const pageTitle = query
@@ -1234,18 +1337,16 @@ export default function CatalogPage() {
     [cat, categoryBrands, allBrands],
   );
 
-  const filteredBrands = useMemo(
-    () =>
-      brandSource.filter((b) =>
-        b.name.toLowerCase().includes(brandSearch.toLowerCase()),
-      ),
-    [brandSource, brandSearch],
-  );
-
   // Любое изменение фильтров/сортировки возвращает на 1-ю страницу,
   // если только сама страница не меняется в этом же вызове
   const updateParams = (newParams, { replace = false } = {}) => {
     const params = new URLSearchParams(searchParams.toString());
+    // Другая категория — свои характеристики, старые галочки убираем
+    if ("category" in newParams) {
+      [...params.keys()]
+        .filter((key) => key.startsWith(ATTR_PARAM_PREFIX))
+        .forEach((key) => params.delete(key));
+    }
     Object.entries(newParams).forEach(([key, value]) => {
       if (value) params.set(key, String(value));
       else params.delete(key);
@@ -1256,6 +1357,17 @@ export default function CatalogPage() {
     if (replace) router.replace(url, { scroll: false });
     else router.push(url, { scroll: false });
   };
+
+  // Галочка: добавить или убрать значение
+  const toggleFilter = (slug, value) => {
+    const list = selected[slug] || [];
+    const next = list.includes(value)
+      ? list.filter((v) => v !== value)
+      : [...list, value];
+    updateParams({ [paramNameFor(slug)]: next.join(",") || null });
+  };
+
+  const clearFilter = (slug) => updateParams({ [paramNameFor(slug)]: null });
 
   const handleSortChange = (value) => {
     // «По релевантности» — только для текущего поиска, не запоминаем
@@ -1384,11 +1496,7 @@ export default function CatalogPage() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const handleBrandTileSelect = (brand) => {
-    updateParams({
-      brand: String(brand.id) === String(bnd) ? null : brand.id,
-    });
-  };
+  const handleBrandTileSelect = (brand) => handleTileSelect(brand.category);
 
   const handlePageChange = (page) => {
     if (page < 1 || page > totalPages || page === currentPage) return;
@@ -1396,20 +1504,22 @@ export default function CatalogPage() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  const selectedCount = countSelected(selected);
+
   const hasActiveFilters =
     cat ||
-    bnd ||
+    selectedCount > 0 ||
     query ||
     searchParams.get("min_price") ||
     searchParams.get("max_price");
 
   // Count active filters for badge
-  const activeFilterCount = [
-    cat,
-    bnd,
-    searchParams.get("min_price") || searchParams.get("max_price"),
-    query,
-  ].filter(Boolean).length;
+  const activeFilterCount =
+    [
+      cat,
+      searchParams.get("min_price") || searchParams.get("max_price"),
+      query,
+    ].filter(Boolean).length + selectedCount;
 
   const priceProgressLeft =
     ((priceRange.min - PRICE_MIN_LIMIT) /
@@ -1430,7 +1540,9 @@ export default function CatalogPage() {
     categorySearch,
     setCategorySearch,
     brandSource,
-    filteredBrands,
+    brandOptions,
+    attributeGroups,
+    selected,
     brandSearch,
     setBrandSearch,
     priceRange,
@@ -1604,9 +1716,13 @@ export default function CatalogPage() {
                 whiteSpace: "nowrap",
               }}
             >
-              {bnd
-                ? brandSource.find((b) => String(b.id) === bnd)?.name || bnd
-                : tr.brand}
+              {(selected[BRAND_SLUG] || []).length === 1
+                ? brandSource.find(
+                    (b) => String(b.id) === selected[BRAND_SLUG][0],
+                  )?.name || tr.brand
+                : (selected[BRAND_SLUG] || []).length > 1
+                  ? `${tr.brand}: ${selected[BRAND_SLUG].length}`
+                  : tr.brand}
             </span>
             {bnd ? (
               <X
@@ -1711,157 +1827,127 @@ export default function CatalogPage() {
             {tr.filterTitle}
           </div>
 
-          {subcategories.length > 0 && (
-            <div className={styles.filterSection}>
-              <div className={styles.filterGroup}>
-                {tr.subcategories} <ChevronDown size={14} />
-              </div>
-              <div className={styles.subcategoryList}>
-                {subcategories.map((sub) => (
-                  <button
-                    key={sub.id}
-                    className={`${styles.subcategoryItem} ${cat === sub.name ? styles.subcategoryActive : ""}`}
-                    onClick={() =>
-                      updateParams({ category: sub.name, brand: null })
-                    }
-                  >
-                    {sub.name}
-                  </button>
-                ))}
-              </div>
-            </div>
+          {SHOW_SUBCATEGORIES_FILTER && subcategories.length > 0 && (
+            <FilterSection
+              title={tr.subcategories}
+              // На последнем уровне (плиток нет) — открыт, иначе свёрнут:
+              // те же подкатегории уже показаны плитками справа
+              defaultOpen={
+                pictureSubcats.length === 0 && brandSubcats.length === 0
+              }
+            >
+              <LinkList
+                options={subcategories.map((sub) => ({
+                  value: sub.name,
+                  label: label(sub),
+                  active: cat === sub.name,
+                }))}
+                onSelect={(name) =>
+                  updateParams({ category: name, brand: null })
+                }
+                texts={tr}
+              />
+            </FilterSection>
           )}
 
-          {((categories?.length || 0) > 0 || categorySearch) && (
-            <div className={styles.filterSection}>
-              <div className={styles.filterGroup}>
-                {tr.category} <ChevronDown size={14} />
-              </div>
-              <div
-                style={{
-                  position: "relative",
-                  marginTop: "10px",
-                  marginBottom: "10px",
-                }}
-              >
-                <input
-                  type="text"
-                  placeholder={tr.categorySearch}
-                  value={categorySearch}
-                  onChange={(e) => setCategorySearch(e.target.value)}
-                  style={{
-                    width: "100%",
-                    padding: "8px 32px 8px 12px",
-                    border: "1px solid #ddd",
-                    borderRadius: "4px",
-                    fontSize: "13px",
-                    outline: "none",
-                  }}
+          {SHOW_ROOT_CATEGORIES_FILTER &&
+            (categories || []).some((c) => c.parent === null) && (
+              <FilterSection title={tr.category}>
+                <LinkList
+                  options={(categories || [])
+                    .filter((c) => c.parent === null && isNotEmpty(c))
+                    .map((c) => ({
+                      value: c.name,
+                      label: label(c),
+                      active: categoryTrail?.[0]?.name === c.name,
+                    }))}
+                  onSelect={(name) =>
+                    updateParams({
+                      category: categoryTrail?.[0]?.name === name ? null : name,
+                      brand: null,
+                    })
+                  }
+                  texts={tr}
                 />
-                <Search
-                  size={16}
-                  style={{
-                    position: "absolute",
-                    right: "10px",
-                    top: "50%",
-                    transform: "translateY(-50%)",
-                    color: "#999",
-                    pointerEvents: "none",
-                  }}
-                />
-              </div>
-              <div className={styles.scrollArea}>
-                {filteredCategories.length > 0 ? (
-                  filteredCategories.map((category) => (
-                    <label key={category.id} className={styles.checkbox}>
-                      <input
-                        type="radio"
-                        name="category"
-                        checked={cat === category.name}
-                        onChange={() =>
-                          updateParams({
-                            category:
-                              cat === category.name ? null : category.name,
-                            brand: null,
-                          })
-                        }
-                      />
-                      <span>{category.name}</span>
-                    </label>
-                  ))
-                ) : (
-                  <div className={styles.emptySearch}>{tr.notMatched}</div>
+              </FilterSection>
+            )}
+
+          {(brandOptions.length > 0 || brandSearch) && (
+            <FilterSection
+              title={tr.brand}
+              selectedCount={(selected[BRAND_SLUG] || []).length}
+              onClear={() => clearFilter(BRAND_SLUG)}
+              clearLabel={tr.clearFilter}
+              defaultOpen
+            >
+              {brandOptions.length > 8 && (
+                <div style={{ position: "relative", marginBottom: 8 }}>
+                  <input
+                    type="text"
+                    placeholder={tr.brandSearch}
+                    value={brandSearch}
+                    onChange={(e) => setBrandSearch(e.target.value)}
+                    style={{
+                      width: "100%",
+                      padding: "8px 32px 8px 12px",
+                      border: "1px solid #ddd",
+                      borderRadius: "4px",
+                      fontSize: "13px",
+                      outline: "none",
+                    }}
+                  />
+                  <Search
+                    size={16}
+                    style={{
+                      position: "absolute",
+                      right: "10px",
+                      top: "50%",
+                      transform: "translateY(-50%)",
+                      color: "#999",
+                      pointerEvents: "none",
+                    }}
+                  />
+                </div>
+              )}
+              <CheckboxList
+                options={brandOptions.filter((o) =>
+                  o.label.toLowerCase().includes(brandSearch.toLowerCase()),
                 )}
-              </div>
-            </div>
+                selected={selected[BRAND_SLUG] || []}
+                onToggle={(value) => toggleFilter(BRAND_SLUG, value)}
+                texts={tr}
+              />
+            </FilterSection>
           )}
 
-          {((brandSource.length || 0) > 0 || brandSearch) && (
-            <div className={styles.filterSection}>
-              <div className={styles.filterGroup}>
-                {tr.brand} <ChevronDown size={14} />
-              </div>
-              <div
-                style={{
-                  position: "relative",
-                  marginTop: "10px",
-                  marginBottom: "10px",
-                }}
-              >
-                <input
-                  type="text"
-                  placeholder={tr.brandSearch}
-                  value={brandSearch}
-                  onChange={(e) => setBrandSearch(e.target.value)}
-                  style={{
-                    width: "100%",
-                    padding: "8px 32px 8px 12px",
-                    border: "1px solid #ddd",
-                    borderRadius: "4px",
-                    fontSize: "13px",
-                    outline: "none",
-                  }}
-                />
-                <Search
-                  size={16}
-                  style={{
-                    position: "absolute",
-                    right: "10px",
-                    top: "50%",
-                    transform: "translateY(-50%)",
-                    color: "#999",
-                    pointerEvents: "none",
-                  }}
-                />
-              </div>
-              <div className={styles.scrollArea}>
-                {filteredBrands.length > 0 ? (
-                  filteredBrands.map((brand) => (
-                    <label key={brand.id} className={styles.checkbox}>
-                      <input
-                        type="radio"
-                        name="brand"
-                        checked={bnd === String(brand.id)}
-                        onChange={() =>
-                          updateParams({
-                            brand: bnd === String(brand.id) ? null : brand.id,
-                          })
-                        }
-                      />
-                      <span>{brand.name}</span>
-                    </label>
-                  ))
-                ) : (
-                  <div className={styles.emptySearch}>{tr.notMatched}</div>
-                )}
-              </div>
-            </div>
-          )}
+          {/* Характеристики категории (как на Дельте) */}
+          {attributeGroups.map((group, index) => (
+            <FilterSection
+              key={group.slug}
+              title={group.title}
+              selectedCount={(selected[group.slug] || []).length}
+              onClear={() => clearFilter(group.slug)}
+              clearLabel={tr.clearFilter}
+              defaultOpen={index < 3}
+            >
+              <CheckboxList
+                options={group.options}
+                selected={selected[group.slug] || []}
+                onToggle={(value) => toggleFilter(group.slug, value)}
+                texts={tr}
+              />
+            </FilterSection>
+          ))}
 
-          <div className={styles.filterSection}>
-            <div className={styles.filterGroup}>
-              {tr.price} <ChevronDown size={14} />
-            </div>
+          <FilterSection
+            title={tr.price}
+            // ✕ появляется, когда цена задана; «(1)» не показываем
+            selectedCount={minPriceFilter || maxPriceFilter ? 1 : 0}
+            hideCount
+            onClear={() => updateParams({ min_price: null, max_price: null })}
+            clearLabel={tr.clearFilter}
+            defaultOpen
+          >
             <div className={styles.priceInputs}>
               <input
                 type="number"
@@ -1924,7 +2010,7 @@ export default function CatalogPage() {
                 aria-label={tr.to}
               />
             </div>
-          </div>
+          </FilterSection>
 
           {hasActiveFilters && (
             <button className={styles.resetBtn} onClick={handleReset}>
@@ -1937,13 +2023,13 @@ export default function CatalogPage() {
           <h1 className={styles.pageTitle}>{pageTitle}</h1>
 
           <BrandTiles
-            brands={brandTiles}
-            activeId={bnd}
+            brands={brandSubcats}
+            activeId={null}
             onSelect={handleBrandTileSelect}
           />
 
           <CategoryTiles
-            items={tileItems}
+            items={pictureSubcats}
             getImage={getTileImage}
             onSelect={handleTileSelect}
             texts={tr}

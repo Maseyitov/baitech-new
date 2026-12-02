@@ -36,7 +36,12 @@ export default function CartItem({ item, checked, onToggle, index = 0 }) {
     rawPrice === null || rawPrice === undefined || rawPrice === ""
       ? null
       : Number(rawPrice);
-  const isBonusOnly = !(numericPrice > 0);
+  const bonusPrice = Number(product?.bonus_price) || 0;
+  const hasPrice = numericPrice > 0;
+  // За баллы — только если цены нет, а баллы указаны
+  const isBonusOnly = !hasPrice && bonusPrice > 0;
+  // Нет ни цены, ни баллов — цена по запросу
+  const isNoPrice = !hasPrice && !isBonusOnly;
   const lineTotal = Number(
     item.total_price ?? (numericPrice || 0) * item.quantity,
   );
@@ -126,18 +131,20 @@ export default function CartItem({ item, checked, onToggle, index = 0 }) {
           </div>
 
           <div className={styles.priceRow}>
-            {product.bonus !== undefined && !isBonusOnly && (
+            {hasPrice && Number(product.bonus) > 0 && (
               <div className={styles.bonus}>
                 +{Number((product.bonus || 0) * item.quantity).toLocaleString()}{" "}
                 {t("cartItem.bonuses")}
               </div>
             )}
             <div className={styles.price} key={lineTotal}>
-              {isBonusOnly
-                ? `${Number((product.bonus_price || 0) * item.quantity).toLocaleString()} ${t("ball")}`
-                : `${lineTotal.toLocaleString()} ${t("cartItem.currency")}`}
+              {isNoPrice
+                ? t("card.contactForPrice")
+                : isBonusOnly
+                  ? `${Number(bonusPrice * item.quantity).toLocaleString()} ${t("ball")}`
+                  : `${lineTotal.toLocaleString()} ${t("cartItem.currency")}`}
             </div>
-            {!isBonusOnly && item.quantity > 1 && (
+            {hasPrice && item.quantity > 1 && (
               <div className={styles.unitPrice}>
                 {Number(numericPrice).toLocaleString()} {t("cartItem.currency")}{" "}
                 × {item.quantity}

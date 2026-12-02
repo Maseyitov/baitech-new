@@ -219,6 +219,9 @@
     "noProducts": "No recommendations available",
     "all": "View all"
   },
+  "similarProducts": {
+    "title": "Similar products"
+  },
   "news": {
     "news": "News"
   },
