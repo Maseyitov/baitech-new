@@ -18,7 +18,7 @@ import {
   Printer,
   Wifi,
   LayoutGrid,
-  PanelTop,
+  Presentation,
   Volume2,
   Cable,
   Network,
@@ -37,7 +37,7 @@ export const CATEGORY_ICONS = {
   209: <Camera size={SIZE} />, // Видеонаблюдение
   58: <Home size={SIZE} />, // Гаджеты для дома
   155: <Volume2 size={SIZE} />, // Звуковое оборудование для магазинов и помещений
-  67: <PanelTop size={SIZE} />, // Интерактивная панель
+  67: <Presentation size={SIZE} />, // Интерактивная панель (доска на стойке)
   59: <Zap size={SIZE} />, // Источники питания
   153: <Cable size={SIZE} />, // Кабели и шнуры
   353: <Cpu size={SIZE} />, // Комплектующие ПК
@@ -63,7 +63,7 @@ const CATEGORY_ICONS_BY_NAME = [
   ["видеонаблюд", <Camera size={SIZE} key="n4" />],
   ["гаджет", <Home size={SIZE} key="n5" />],
   ["звуков", <Volume2 size={SIZE} key="n6" />],
-  ["интерактивн", <PanelTop size={SIZE} key="n7" />],
+  ["интерактивн", <Presentation size={SIZE} key="n7" />],
   ["источник", <Zap size={SIZE} key="n8" />],
   ["кабел", <Cable size={SIZE} key="n9" />],
   ["комплектующ", <Cpu size={SIZE} key="n10" />],

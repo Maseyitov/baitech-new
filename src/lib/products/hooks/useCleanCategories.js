@@ -6,6 +6,7 @@ import {
   buildCleanCategoryTree,
   countProductsByCategory,
 } from "../categoryTree";
+import { sortCategoriesByCompanyOrder } from "../categoryOrder";
 
 // Скрывать пустые категории (без товаров ни в ней, ни в подкатегориях).
 // ВАЖНО: работает правильно, только если useSearchProductsPool грузит ВСЕ товары.
@@ -33,7 +34,11 @@ export const useCleanCategories = () => {
   }, [pool, isPoolLoading]);
 
   const cleanCategories = useMemo(
-    () => buildCleanCategoryTree(categories, { productCounts }),
+    () =>
+      // После чистки ещё раз ставим порядок компании (categoryOrder.js)
+      sortCategoriesByCompanyOrder(
+        buildCleanCategoryTree(categories, { productCounts }),
+      ),
     [categories, productCounts],
   );
 

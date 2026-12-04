@@ -34,9 +34,12 @@ export default function FloatingCalculator({ href = CALCULATOR_URL }) {
   return createPortal(
     <>
       <style>{`
+        /* Высота — ровно как у кнопки WhatsApp.
+           Раньше тут прибавлялся env(safe-area-inset-bottom): на iPhone
+           (полоска внизу экрана) кнопка из-за этого поднималась выше WhatsApp. */
         .calc-root {
           position: fixed;
-          bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+          bottom: 24px;
           right: 90px;
           z-index: 9997;
           pointer-events: none;
@@ -44,7 +47,7 @@ export default function FloatingCalculator({ href = CALCULATOR_URL }) {
 
         @media (min-width: 480px) {
           .calc-root {
-            bottom: calc(32px + env(safe-area-inset-bottom, 0px));
+            bottom: 32px;
             right: 106px;
           }
         }

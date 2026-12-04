@@ -34,8 +34,7 @@ import {
   X,
   Check,
 } from "lucide-react";
-import ProductCard from "./ProductCard";
-import FullProductCard from "./FullProductCard";
+import CatalogRowCard from "./CatalogRowCard";
 import Card from "../ui/card/Card";
 import { CategoryTiles, BrandTiles } from "./CategoryTiles";
 import { getCategoryBrandKey, getLogoByKey } from "./brandLogos";
@@ -2092,9 +2091,21 @@ export default function CatalogPage() {
                   viewMode === "grid" ? (
                     <Card key={p.id} product={p} />
                   ) : viewMode === "list" ? (
-                    <ProductCard key={p.id} product={p} viewMode={viewMode} />
+                    // Как у Delta: большое фото, справа название, количество, цена
+                    <CatalogRowCard
+                      key={p.id}
+                      product={p}
+                      variant="big"
+                      brandName={brandsById?.[getId(p.brand)]}
+                    />
                   ) : (
-                    <FullProductCard key={p.id} product={p} />
+                    // Как у Delta: компактный список
+                    <CatalogRowCard
+                      key={p.id}
+                      product={p}
+                      variant="compact"
+                      brandName={brandsById?.[getId(p.brand)]}
+                    />
                   ),
                 )
               ) : (
