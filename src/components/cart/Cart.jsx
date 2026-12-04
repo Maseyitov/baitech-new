@@ -3,6 +3,7 @@ import styles from "./Cart.module.scss";
 import {
   ShoppingCart,
   Printer,
+  Download,
   Trash2,
   ClipboardCheck,
   Receipt,
@@ -17,7 +18,6 @@ import { useTranslation } from "react-i18next";
 import { useState, useEffect, useMemo } from "react";
 import CheckoutModal from "./CheckoutModal.jsx";
 import PageBreadcrumbs from "@/components/ui/pageBreadcrumbs/PageBreadcrumbs";
-import { SMETA_LOGO } from "./smetaLogo";
 import { useMyProfile } from "@/lib/auth/hooks/hooks";
 import { useSearchProductsPool } from "@/lib/products/hooks/useSearchProductsPool";
 import {
@@ -64,14 +64,6 @@ const buildRow = (item, articles = {}) => {
         ? bonusPrice * quantity
         : toNumber(item.total_price ?? price * quantity),
   };
-};
-
-// Реквизиты для сметы — при необходимости поменяйте здесь
-const COMPANY = {
-  phones: ["+996 (558) 000-222", "+996 (505) 406-805"],
-  email: "baitech.kg@gmail.com",
-  inn: "01807202310018",
-  account: "1091612555130152",
 };
 
 // Сколько пустых строк в разделе «Услуги» (заполняются вручную)
@@ -166,11 +158,17 @@ export default function Cart() {
     { label: t("cart.card") },
   ];
 
-  // Печать сметы в фирменном виде БайТех (как в Excel-образце)
-  const handlePrint = () => {
+  // ─── Смета: общий HTML для печати и для PDF ───
+  // Сверху пусто (место под фирменный бланк), внизу — подпись, что смета
+  // сделана на сайте. Все стили внутри .smeta-doc, чтобы не задеть сайт.
+  const buildSmeta = () => {
     const unit = t("checkoutModal.form.pcs");
     // Числа как в Excel-образце: без пробелов (5270, 21080)
     const fmt = (n) => String(Math.round(Number(n || 0) * 100) / 100);
+    const priceCell = (r, value) =>
+      r.isNoPrice
+        ? "—"
+        : `${fmt(value)}${r.isBonusOnly ? ` ${escapeHtml(ballLabel)}` : ""}`;
 
     const tableRows = rows
       .map(
@@ -181,8 +179,8 @@ export default function Cart() {
           <td class="c">${escapeHtml(r.article || "—")}</td>
           <td class="c">${escapeHtml(r.unit || unit)}</td>
           <td class="c">${r.quantity}</td>
-          <td class="c">${r.isNoPrice ? "—" : `${fmt(r.price)}${r.isBonusOnly ? ` ${escapeHtml(ballLabel)}` : ""}`}</td>
-          <td class="c">${r.isNoPrice ? "—" : `${fmt(r.sum)}${r.isBonusOnly ? ` ${escapeHtml(ballLabel)}` : ""}`}</td>
+          <td class="c">${priceCell(r, r.price)}</td>
+          <td class="c">${priceCell(r, r.sum)}</td>
         </tr>`,
       )
       .join("");
@@ -203,90 +201,120 @@ export default function Cart() {
     const docTitle = t("cart.smeta.docTitle", {
       defaultValue: "Смета на поставку и установку оборудования",
     });
-    const contactsHtml = `
-      ${COMPANY.phones.map((p) => `${escapeHtml(t("cart.smeta.phone", { defaultValue: "Тел" }))}: ${escapeHtml(p)}`).join("<br/>")}<br/>
-      E-mail: ${escapeHtml(COMPANY.email)}<br/>
-      ${escapeHtml(t("cart.smeta.inn", { defaultValue: "ИНН" }))} ${escapeHtml(COMPANY.inn)}<br/>
-      ${escapeHtml(t("cart.smeta.account", { defaultValue: "Р/с" }))}: ${escapeHtml(COMPANY.account)}`;
+    const siteNote = t("cart.smeta.siteNote", {
+      defaultValue: "Смета сформирована с помощью сайта БайТех — baitech.kg",
+    });
 
+    // Водяной знак: 5 крупных надписей по диагонали на весь лист
+    const watermark = Array.from(
+      { length: 5 },
+      () => "<span>baitech.kg · БайТех</span>",
+    ).join("");
+
+    const css = `
+      .smeta-doc, .smeta-doc * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .smeta-doc { position: relative; font-family: Calibri, Carlito, Arial, sans-serif; color: #000; font-size: 14px; background: #fff; width: 100%; }
+      .smeta-doc > *:not(.wm-wrap) { position: relative; z-index: 1; }
+      /* Сверху пусто (место под бланк), дата — слева, прямо над таблицей */
+      .smeta-doc .top-space { height: 30mm; display: flex; align-items: flex-end; padding-bottom: 8px; }
+      .smeta-doc .date { font-weight: bold; font-family: 'Times New Roman', serif; font-size: 16px; }
+      /* Водяной знак: 5 крупных «baitech.kg · БайТех» по диагонали на весь лист */
+      .smeta-doc .wm-wrap { position: absolute; inset: 0; overflow: hidden; z-index: 0; pointer-events: none; }
+      .smeta-doc .wm { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; font-family: Arial, sans-serif; font-size: 46px; font-weight: 700; letter-spacing: 2px; color: rgba(14, 46, 91, 0.08); white-space: nowrap; }
+      .smeta-doc .wm span { display: block; transform: rotate(-30deg); }
+      .smeta-doc table { width: 100%; border-collapse: collapse; }
+      .smeta-doc td, .smeta-doc th { border: 1px solid #000; padding: 4px 6px; vertical-align: middle; font-weight: normal; }
+      .smeta-doc .blue { background: #b4c6e7; }
+      .smeta-doc .title td { text-align: center; font-weight: bold; font-size: 18px; padding: 5px; }
+      .smeta-doc .cols th { font-weight: bold; text-align: left; font-size: 14px; white-space: nowrap; }
+      .smeta-doc .cols th.c { text-align: center; }
+      .smeta-doc .scols th { font-weight: bold; text-align: center; font-family: 'Times New Roman', serif; font-size: 15px; white-space: nowrap; }
+      .smeta-doc .c { text-align: center; }
+      .smeta-doc .sum td { font-weight: bold; text-align: right; font-family: 'Times New Roman', serif; font-size: 15px; }
+      .smeta-doc .sum td.v { text-align: center; font-size: 17px; }
+      .smeta-doc .note { margin-top: 8px; font-size: 13px; color: #444; }
+      .smeta-doc .sign { margin-top: 40px; display: flex; justify-content: flex-start; align-items: flex-end; font-weight: bold; font-family: 'Times New Roman', serif; font-size: 16px; }
+      .smeta-doc .sign .line { display: inline-block; min-width: 200px; border-bottom: 1px solid #000; margin-left: 6px; font-weight: normal; }
+      .smeta-doc .site-note { margin-top: 40px; text-align: center; font-size: 12px; color: #666; }
+      .smeta-doc col.n { width: 8%; } .smeta-doc col.a { width: 11%; } .smeta-doc col.u { width: 8%; }
+      .smeta-doc col.q { width: 8%; } .smeta-doc col.p { width: 10%; } .smeta-doc col.s { width: 10%; }
+    `;
+
+    const body = `
+      <div class="smeta-doc">
+        <div class="wm-wrap"><div class="wm">${watermark}</div></div>
+        <div class="top-space">
+          <span class="date">${escapeHtml(t("cart.smeta.date", { defaultValue: "Дата" }))}: ${escapeHtml(today)} г.</span>
+        </div>
+        <table>
+          <colgroup><col class="n"/><col/><col class="a"/><col class="u"/><col class="q"/><col class="p"/><col class="s"/></colgroup>
+          <tr class="title blue"><td colspan="7">${escapeHtml(docTitle)}</td></tr>
+          <tr class="cols blue">
+            <th>${escapeHtml(t("cart.smeta.number", { defaultValue: "№ П/П" }))}</th>
+            <th>${escapeHtml(t("cart.smeta.equipment", { defaultValue: "Наименование оборудования" }))}</th>
+            <th class="c">${escapeHtml(t("cartItem.article"))}</th>
+            <th>${escapeHtml(t("cart.smeta.unit", { defaultValue: "Ед.изм" }))}</th>
+            <th class="c">${escapeHtml(t("cart.smeta.quantity", { defaultValue: "Кол-во" }))}</th>
+            <th class="c">${escapeHtml(t("cart.smeta.price", { defaultValue: "Цена" }))}</th>
+            <th class="c">${escapeHtml(t("cart.smeta.sum", { defaultValue: "Сумма" }))}</th>
+          </tr>
+          ${tableRows}
+          <tr class="sum"><td colspan="6">${escapeHtml(t("cart.smeta.materialsTotal", { defaultValue: "Итого стоимость материалов" }))}:</td><td class="v">${fmt(moneyTotal)}</td></tr>
+          <tr class="scols blue">
+            <th>${escapeHtml(t("cart.smeta.number", { defaultValue: "№ П/П" }))}</th>
+            <th>${escapeHtml(t("cart.smeta.service", { defaultValue: "Наименование услуги" }))}</th>
+            <th></th>
+            <th>${escapeHtml(t("cart.smeta.unit", { defaultValue: "Ед.изм" }))}</th>
+            <th>${escapeHtml(t("cart.smeta.quantity", { defaultValue: "Кол-во" }))}</th>
+            <th>${escapeHtml(t("cart.smeta.price", { defaultValue: "Цена" }))}</th>
+            <th>${escapeHtml(t("cart.smeta.sum", { defaultValue: "Сумма" }))}</th>
+          </tr>
+          ${serviceRows}
+          <tr class="sum"><td></td><td colspan="5">${escapeHtml(t("cart.smeta.servicesTotal", { defaultValue: "Итого стоимость услуг" }))}:</td><td class="v"></td></tr>
+          <tr class="sum"><td colspan="6">${escapeHtml(t("cart.smeta.grandTotal", { defaultValue: "Итого стоимость по смете" }))}:</td><td class="v">${fmt(grandTotal)}</td></tr>
+        </table>
+        ${bonusTotal > 0 ? `<div class="note">${escapeHtml(t("cart.smeta.bonusTotal", { defaultValue: "За баллы" }))}: ${fmt(bonusTotal)} ${escapeHtml(ballLabel)}</div>` : ""}
+        <div class="sign">
+          <span>${escapeHtml(t("cart.smeta.customer", { defaultValue: "Заказчик" }))}:${
+            customerName.trim()
+              ? ` ${escapeHtml(customerName.trim())}`
+              : '<span class="line">&nbsp;</span>'
+          }</span>
+        </div>
+        <div class="site-note">${escapeHtml(siteNote)}</div>
+      </div>`;
+
+    return { css, body, docTitle };
+  };
+
+  // Печать: окно печати браузера
+  const handlePrint = () => {
+    const { css, body, docTitle } = buildSmeta();
     const html = `<!DOCTYPE html><html><head><meta charset="utf-8" />
-      <title>${escapeHtml(docTitle)} — БайТех</title>
+      <title>${escapeHtml(docTitle)}</title>
       <style>
         /* margin: 0 — браузер не печатает свою строку с датой и адресом сверху */
         @page { size: A4; margin: 0; }
-        * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-        body { font-family: Calibri, Carlito, Arial, sans-serif; color: #000; margin: 0; padding: 12mm 12mm; font-size: 14px; }
-        .head { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; margin-bottom: 6px; }
-        .contacts { font-size: 13px; line-height: 1.4; color: #000; white-space: nowrap; }
-        .contacts.left { justify-self: start; }
-        .contacts.right { justify-self: end; }
-        .logo { height: 88px; display: block; justify-self: center; }
-        table { width: 100%; border-collapse: collapse; }
-        td, th { border: 1px solid #000; padding: 4px 6px; vertical-align: middle; font-weight: normal; }
-        .blue { background: #b4c6e7; }
-        .title td { text-align: center; font-weight: bold; font-size: 18px; padding: 5px; }
-        .cols th { font-weight: bold; text-align: left; font-size: 14px; }
-        .cols th.c { text-align: center; }
-        .scols th { font-weight: bold; text-align: center; font-family: 'Times New Roman', serif; font-size: 15px; }
-        .c { text-align: center; }
-        .sum td { font-weight: bold; text-align: right; font-family: 'Times New Roman', serif; font-size: 15px; }
-        .sum td.v { text-align: center; font-size: 17px; }
-        .note { margin-top: 8px; font-size: 13px; color: #444; }
-        .sign { margin-top: 40px; display: flex; justify-content: space-between; align-items: flex-end; font-weight: bold; font-family: 'Times New Roman', serif; font-size: 16px; }
-        .sign .line { display: inline-block; min-width: 200px; border-bottom: 1px solid #000; margin-left: 6px; font-weight: normal; }
-        th { white-space: nowrap; }
-        col.n { width: 8%; } col.a { width: 11%; } col.u { width: 8%; } col.q { width: 8%; } col.p { width: 10%; } col.s { width: 10%; }
-      </style></head><body>
-      <div class="head">
-        <div class="contacts left">${contactsHtml}</div>
-        <img class="logo" src="${SMETA_LOGO}" alt="БайТех" />
-        <div class="contacts right">${contactsHtml}</div>
-      </div>
-      <table>
-        <colgroup><col class="n"/><col/><col class="a"/><col class="u"/><col class="q"/><col class="p"/><col class="s"/></colgroup>
-        <tr class="title blue"><td colspan="7">${escapeHtml(docTitle)}</td></tr>
-        <tr class="cols blue">
-          <th>${escapeHtml(t("cart.smeta.number", { defaultValue: "№ П/П" }))}</th>
-          <th>${escapeHtml(t("cart.smeta.equipment", { defaultValue: "Наименование оборудования" }))}</th>
-          <th class="c">${escapeHtml(t("cartItem.article"))}</th>
-          <th>${escapeHtml(t("cart.smeta.unit", { defaultValue: "Ед.изм" }))}</th>
-          <th class="c">${escapeHtml(t("cart.smeta.quantity", { defaultValue: "Кол-во" }))}</th>
-          <th class="c">${escapeHtml(t("cart.smeta.price", { defaultValue: "Цена" }))}</th>
-          <th class="c">${escapeHtml(t("cart.smeta.sum", { defaultValue: "Сумма" }))}</th>
-        </tr>
-        ${tableRows}
-        <tr class="sum"><td colspan="6">${escapeHtml(t("cart.smeta.materialsTotal", { defaultValue: "Итого стоимость материалов" }))}:</td><td class="v">${fmt(moneyTotal)}</td></tr>
-        <tr class="scols blue">
-          <th>${escapeHtml(t("cart.smeta.number", { defaultValue: "№ П/П" }))}</th>
-          <th>${escapeHtml(t("cart.smeta.service", { defaultValue: "Наименование услуги" }))}</th>
-          <th></th>
-          <th>${escapeHtml(t("cart.smeta.unit", { defaultValue: "Ед.изм" }))}</th>
-          <th>${escapeHtml(t("cart.smeta.quantity", { defaultValue: "Кол-во" }))}</th>
-          <th>${escapeHtml(t("cart.smeta.price", { defaultValue: "Цена" }))}</th>
-          <th>${escapeHtml(t("cart.smeta.sum", { defaultValue: "Сумма" }))}</th>
-        </tr>
-        ${serviceRows}
-        <tr class="sum"><td></td><td colspan="5">${escapeHtml(t("cart.smeta.servicesTotal", { defaultValue: "Итого стоимость услуг" }))}:</td><td class="v"></td></tr>
-        <tr class="sum"><td colspan="6">${escapeHtml(t("cart.smeta.grandTotal", { defaultValue: "Итого стоимость по смете" }))}:</td><td class="v">${fmt(grandTotal)}</td></tr>
-      </table>
-      ${bonusTotal > 0 ? `<div class="note">${escapeHtml(t("cart.smeta.bonusTotal", { defaultValue: "За баллы" }))}: ${fmt(bonusTotal)} ${escapeHtml(ballLabel)}</div>` : ""}
-      <div class="sign">
-        <span>${escapeHtml(t("cart.smeta.customer", { defaultValue: "Заказчик" }))}:${
-          customerName.trim()
-            ? ` ${escapeHtml(customerName.trim())}`
-            : '<span class="line">&nbsp;</span>'
-        }</span>
-        <span>${escapeHtml(t("cart.smeta.date", { defaultValue: "Дата" }))}: ${escapeHtml(today)} г.</span>
-      </div>
-      </body></html>`;
+        body { margin: 0; padding: 12mm; }
+        ${css}
+        /* при печати подпись сайта — в самом низу листа */
+        @media print {
+          /* водяной знак — на весь лист (и на каждый лист, если их несколько) */
+          .smeta-doc .wm-wrap { position: fixed; inset: 0; }
+          /* подпись сайта — в самом низу листа */
+          .smeta-doc .site-note { position: fixed; left: 0; right: 0; bottom: 5mm; margin: 0; }
+        }
+      </style></head><body>${body}</body></html>`;
 
     const iframe = document.createElement("iframe");
-    iframe.style.position = "fixed";
-    iframe.style.right = "0";
-    iframe.style.bottom = "0";
-    iframe.style.width = "0";
-    iframe.style.height = "0";
-    iframe.style.border = "0";
+    Object.assign(iframe.style, {
+      position: "fixed",
+      right: "0",
+      bottom: "0",
+      width: "0",
+      height: "0",
+      border: "0",
+    });
     document.body.appendChild(iframe);
 
     const doc = iframe.contentWindow.document;
@@ -294,23 +322,82 @@ export default function Cart() {
     doc.write(html);
     doc.close();
 
-    let printed = false;
-    const doPrint = () => {
-      if (printed) return;
-      printed = true;
+    setTimeout(() => {
       iframe.contentWindow.focus();
       iframe.contentWindow.print();
       setTimeout(() => iframe.remove(), 1000);
-    };
+    }, 250);
+  };
 
-    // Ждём, пока загрузится логотип, иначе он не попадёт в PDF
-    const logo = doc.querySelector("img");
-    if (logo && !logo.complete) {
-      logo.onload = doPrint;
-      logo.onerror = doPrint;
-      setTimeout(doPrint, 2000);
-    } else {
-      setTimeout(doPrint, 250);
+  // Скачать PDF: файл сразу сохраняется, без окна печати
+  const [isPdfLoading, setIsPdfLoading] = useState(false);
+  const handleDownloadPdf = async () => {
+    if (isPdfLoading) return;
+    setIsPdfLoading(true);
+
+    const { css, body } = buildSmeta();
+    // Временный блок шириной с лист A4. Стоит за страницей, его не видно
+    const holder = document.createElement("div");
+    Object.assign(holder.style, {
+      position: "fixed",
+      left: "0",
+      top: "0",
+      width: "210mm", // ровно лист A4 — как при печати
+      padding: "0",
+      background: "#fff",
+      zIndex: "-9999",
+      pointerEvents: "none",
+    });
+    // PDF = точная копия печати: лист A4, поля 12 мм, водяной знак на весь
+    // лист, подпись сайта в 5 мм от нижнего края
+    holder.innerHTML = `<style>${css}
+      .smeta-doc { padding: 12mm; min-height: 296.5mm; }
+      .smeta-doc .site-note { position: absolute; left: 0; right: 0; bottom: 5mm; margin: 0; }
+      /* Линии в PDF как при печати. Программа для PDF рисует общую линию
+         двух соседних ячеек дважды — поэтому каждая ячейка рисует только
+         правую и нижнюю линию, а таблица — верхнюю и левую */
+      .smeta-doc table { border-collapse: separate; border-spacing: 0; border-top: 1px solid #000; border-left: 1px solid #000; }
+      .smeta-doc td, .smeta-doc th { border: 0; border-right: 1px solid #000; border-bottom: 1px solid #000; }
+    </style>${body}`;
+    document.body.appendChild(holder);
+
+    // Tailwind делает у всех <img> display: block — из-за этого html2canvas
+    // неправильно считает высоту строки и сдвигает весь текст вниз.
+    // На время создания PDF возвращаем inline-block, потом убираем.
+    const textFix = document.createElement("style");
+    textFix.innerHTML = "img { display: inline-block !important; }";
+    document.head.appendChild(textFix);
+
+    try {
+      // Библиотека грузится только по нажатию кнопки
+      const html2pdf = (await import("html2pdf.js")).default;
+      const fileDate = new Date().toISOString().slice(0, 10);
+      await html2pdf()
+        .set({
+          margin: 0, // поля уже внутри листа (padding 12 мм), как при печати
+          filename: `smeta-baitech-${fileDate}.pdf`,
+          // Лист сохраняется картинкой: водяной знак «впечатан»,
+          // его нельзя выделить, удалить или отредактировать в PDF
+          image: { type: "jpeg", quality: 0.98 },
+          // scale 3 — чётче текст и тонкие линии
+          html2canvas: { scale: 3, useCORS: true, backgroundColor: "#ffffff" },
+          jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+          pagebreak: { mode: ["css", "legacy"] },
+        })
+        .from(holder.querySelector(".smeta-doc"))
+        .save();
+    } catch (err) {
+      console.error("Не удалось создать PDF:", err);
+      alert(
+        t("cart.smeta.pdfError", {
+          defaultValue:
+            "Не удалось скачать PDF. Попробуйте «Печать» → «Сохранить как PDF».",
+        }),
+      );
+    } finally {
+      textFix.remove();
+      holder.remove();
+      setIsPdfLoading(false);
     }
   };
 
@@ -548,16 +635,31 @@ export default function Cart() {
                     })}
                   />
                 </label>
-                <button
-                  type="button"
-                  className={styles.btnOutline}
-                  onClick={handlePrint}
-                >
-                  <Printer size={16} />
-                  {t("cart.smeta.print", {
-                    defaultValue: "Распечатать / Сохранить PDF",
-                  })}
-                </button>
+                <div className={styles.smetaButtons}>
+                  <button
+                    type="button"
+                    className={styles.btnOutline}
+                    onClick={handlePrint}
+                  >
+                    <Printer size={16} />
+                    {t("cart.smeta.printOnly", { defaultValue: "Печать" })}
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.btnPrimary}
+                    onClick={handleDownloadPdf}
+                    disabled={isPdfLoading}
+                  >
+                    <Download size={16} />
+                    {isPdfLoading
+                      ? t("cart.smeta.pdfLoading", {
+                          defaultValue: "Создаём PDF…",
+                        })
+                      : t("cart.smeta.downloadPdf", {
+                          defaultValue: "Скачать PDF",
+                        })}
+                  </button>
+                </div>
               </div>
             </div>
 
