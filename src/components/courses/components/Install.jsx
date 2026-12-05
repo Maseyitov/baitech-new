@@ -3,6 +3,27 @@ import { useEffect, useRef, useState } from "react";
 import { useIsoLayoutEffect, motionAllowed, pad } from "../utils";
 import { useCourseText } from "../i18n";
 
+/* Подпись-«таблетка» в SVG: ширина подстраивается под текст, чтобы он не вылезал за рамку
+   (длина текста разная на ru / en / ky). cx — центр, minW — ширина до замера. */
+function Pill({ cx, y, minW, fill, color, children }) {
+  const textRef = useRef(null);
+  const [w, setW] = useState(minW);
+  useIsoLayoutEffect(() => {
+    const t = textRef.current;
+    if (!t || typeof t.getComputedTextLength !== "function") return;
+    const measure = () => setW(Math.max(minW, Math.ceil(t.getComputedTextLength()) + 32));
+    measure();
+    if (document.fonts?.ready) document.fonts.ready.then(measure).catch(() => {});
+  }, [children, minW]);
+  const x = Math.max(8, cx - w / 2); // не уходить за левый край сцены
+  return (
+    <>
+      <rect x={x} y={y} width={w} height="28" rx="14" fill={fill} />
+      <text ref={textRef} x={x + w / 2} y={y + 19} textAnchor="middle" fill={color}>{children}</text>
+    </>
+  );
+}
+
 export default function Install() {
   const T = useCourseText();
   const secRef = useRef(null);
@@ -170,10 +191,10 @@ export default function Install() {
                 </g>
                 {/* подписи шагов */}
                 <g fontFamily={font} fontSize="14" fontWeight="600">
-                  <g style={{ opacity: "calc(var(--p1) - var(--p2) * .6)" }}><rect x="730" y="150" width="180" height="28" rx="14" fill="#fff" /><text x="820" y="169" textAnchor="middle" fill="#10305E">{T.install.labels.box}</text></g>
-                  <g style={{ opacity: "calc(var(--p2) - var(--p3) * .6)" }}><rect x="300" y="100" width="210" height="28" rx="14" fill="#fff" /><text x="405" y="119" textAnchor="middle" fill="#10305E">{T.install.labels.camera}</text></g>
-                  <g style={{ opacity: "calc(var(--p3) - var(--p4) * .6)" }}><rect x="670" y="420" width="170" height="28" rx="14" fill="#fff" /><text x="755" y="439" textAnchor="middle" fill="#10305E">{T.install.labels.cable}</text></g>
-                  <g style={{ opacity: "calc(var(--p4) - var(--p5) * .6)" }}><rect x="60" y="120" width="190" height="28" rx="14" fill="#00A651" /><text x="155" y="139" textAnchor="middle" fill="#fff">{T.install.labels.fov}</text></g>
+                  <g style={{ opacity: "calc(var(--p1) - var(--p2) * .6)" }}><Pill cx={820} y={150} minW={180} fill="#fff" color="#10305E">{T.install.labels.box}</Pill></g>
+                  <g style={{ opacity: "calc(var(--p2) - var(--p3) * .6)" }}><Pill cx={405} y={100} minW={210} fill="#fff" color="#10305E">{T.install.labels.camera}</Pill></g>
+                  <g style={{ opacity: "calc(var(--p3) - var(--p4) * .6)" }}><Pill cx={755} y={420} minW={170} fill="#fff" color="#10305E">{T.install.labels.cable}</Pill></g>
+                  <g style={{ opacity: "calc(var(--p4) - var(--p5) * .6)" }}><Pill cx={155} y={120} minW={190} fill="#00A651" color="#fff">{T.install.labels.fov}</Pill></g>
                 </g>
               </g>
             </svg>

@@ -22,6 +22,14 @@ export const WATERMARK = {
   sizeMin: 54,
   sizeMax: 74,
 
+  // Большие экраны: логотипы крупнее и их больше. На телефоне и ноутбуке — как выше.
+  // minWidth — с какой ширины экрана, scale — во сколько раз крупнее, perLogo — сколько штук каждого
+  largeScreens: [
+    { minWidth: 1280, scale: 1.35, perLogo: 9 },
+    { minWidth: 1600, scale: 1.6, perLogo: 10 },
+    { minWidth: 1920, scale: 1.85, perLogo: 11 },
+  ],
+
   // Скорость спокойного полёта, px в секунду (0 — висят на месте, но их можно бросать)
   speed: 30,
 

@@ -65,7 +65,7 @@ export default function Reviews() {
         <p style={{ textAlign: "center", marginTop: 32 }}>
           <a
             className="btn btn-ghost"
-            href="https://www.youtube.com/@baitech-1565"
+            href="https://youtube.com/shorts/3E3NnsUxyGA?si=KuOEkdIrc0-p7qdx"
             target="_blank"
             rel="noopener noreferrer"
           >

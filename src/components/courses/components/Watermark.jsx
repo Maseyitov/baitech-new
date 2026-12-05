@@ -50,7 +50,9 @@ export default function Watermark({ area }) {
     const rnd = seeded(hashStr(area || "wm"));
     const min = W.sizeMin ?? 34;
     const max = Math.max(min, W.sizeMax ?? 64);
-    const total = logos.length * (W.perLogo ?? 6);
+    // создаём с запасом под самый большой экран; лишние скрываются в startSpace
+    const maxPer = Math.max(W.perLogo ?? 6, ...(W.largeScreens || []).map((l) => l.perLogo || 0));
+    const total = logos.length * maxPer;
     return Array.from({ length: total }, (_, i) => ({
       src: logos[i % logos.length],
       size: Math.round(min + rnd() * (max - min)),
@@ -108,10 +110,17 @@ function startSpace(layer, nodes, specs, logoCount) {
 
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const mobile = window.matchMedia("(max-width: 720px)").matches;
-  const activeCount = mobile
-    ? Math.min(specs.length, logoCount * (W.perLogoMobile ?? 4))
-    : specs.length;
-  const sizeK = mobile ? 0.85 : 1;
+  // самый крупный подходящий вариант для большого экрана (или null)
+  const large = mobile
+    ? null
+    : [...(W.largeScreens || [])]
+        .sort((a, b) => b.minWidth - a.minWidth)
+        .find((l) => window.matchMedia(`(min-width: ${l.minWidth}px)`).matches) || null;
+  const perLogo = mobile
+    ? (W.perLogoMobile ?? 4)
+    : (large?.perLogo ?? W.perLogo ?? 6);
+  const activeCount = Math.min(specs.length, logoCount * perLogo);
+  const sizeK = mobile ? 0.85 : (large?.scale ?? 1);
 
   const SPEED = reduce ? 0 : (W.speed ?? 35);
   const SPIN = reduce ? 0 : (W.spin ?? 25);

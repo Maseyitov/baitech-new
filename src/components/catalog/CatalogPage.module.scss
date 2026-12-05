@@ -1,5 +1,8 @@
 .catalogPage {
   padding: 30px 0px;
+  // Тень плиток категорий (запас 4px) не должна давать горизонтальную прокрутку страницы.
+  // clip, а не hidden — не ломает position: sticky у фильтров
+  overflow-x: clip;
   @media (max-width: 1200px) {
     padding: 20px 20px;
   }

@@ -152,6 +152,7 @@ export default function Header() {
       <div className="header__container">
         <div className="header__logo">
           <div>
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- логотип: полная загрузка главной, как было */}
             <a href="/" aria-label="Байтех — на главную">
               <Image src={logo} alt="Байтех" width={150} height={50} priority />
             </a>

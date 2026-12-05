@@ -100,6 +100,7 @@ function Footer() {
       <div className="footer__container">
         {/* Контакты */}
         <div className="footer__col footer__col--contacts">
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- логотип: полная загрузка главной, как было */}
           <a
             className="footer__logo-link"
             href="/"

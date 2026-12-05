@@ -371,7 +371,7 @@ export default function SidebarApp() {
     }
   };
 
-  const MenuContent = () => (
+  const menuContent = (
     <nav className="py-1">
       {menuItems.map((item) => {
         const Icon = item.icon;
@@ -444,7 +444,7 @@ export default function SidebarApp() {
                 >
                 </button>
               </div> */}
-              <MenuContent />
+              {menuContent}
             </div>
           </>
         )}

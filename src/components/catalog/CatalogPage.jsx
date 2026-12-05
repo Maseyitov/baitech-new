@@ -1,5 +1,5 @@
 ﻿"use client";
-import { useState, useMemo, useEffect, useRef, useCallback } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams, useRouter } from "next/navigation";
 import { useProducts } from "@/lib/products/hooks/hooks";
@@ -1028,18 +1028,19 @@ export default function CatalogPage() {
   );
 
   // Характеристики каждого товара считаем один раз (с бэка или из названия)
-  const attrsCache = useMemo(() => new Map(), [poolProducts]);
-  const attrsOf = useCallback(
-    (product) => {
-      let attrs = attrsCache.get(product);
+  // Кэш сбрасывается при смене списка товаров
+  const attrsOf = useMemo(() => {
+    const cache = new Map();
+    return (product) => {
+      let attrs = cache.get(product);
       if (!attrs) {
         attrs = getProductAttributes(product);
-        attrsCache.set(product, attrs);
+        cache.set(product, attrs);
       }
       return attrs;
-    },
-    [attrsCache],
-  );
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [poolProducts]);
 
   // Список фильтров категории с бэка. Пока эндпоинта нет — null,
   // и используются встроенные описания (catalogFilterLogic.js)

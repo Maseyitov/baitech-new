@@ -359,7 +359,7 @@ useEffect(() => {
             <div className="modal-body">
               <p>
                 Вы точно уверены, что хотите удалить товар{" "}
-                <strong>"{selectedProduct.name}"?</strong>
+                <strong>&quot;{selectedProduct.name}&quot;?</strong>
               </p>
               <div className="delete-actions">
                 <button className="cancel-btn" onClick={closeDeleteModal}>

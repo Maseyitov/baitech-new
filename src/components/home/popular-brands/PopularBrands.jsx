@@ -122,7 +122,6 @@ export default function PopularBrands({ brands = popularBrands }) {
               draggable={false}
             >
               {brand.logo ? (
-                // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={brand.logo.src ?? brand.logo}
                   alt={brand.name}
