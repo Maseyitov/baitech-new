@@ -24,7 +24,6 @@
     overflow: hidden;
 
     &:hover {
-      // background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
       transform: translateY(-1px);
     }
 
@@ -161,7 +160,6 @@
   }
 }
 
-/* 📱 Адаптивка */
 @media (max-width: 768px) {
   .specs {
     width: 100%;

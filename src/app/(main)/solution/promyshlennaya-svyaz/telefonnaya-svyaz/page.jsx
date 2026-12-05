@@ -1,5 +1,4 @@
-// /solution/promyshlennaya-svyaz/telefonnaya-svyaz  ←  ZIP: 04. Телефонная связь
-import TelephoneComm from "@/components/solution-v2/pages/TelephoneComm";
+import TelephoneComm from "@/components/solution/pages/TelephoneComm";
 
 export const metadata = {
   title: "Телефонная связь — Байтех",

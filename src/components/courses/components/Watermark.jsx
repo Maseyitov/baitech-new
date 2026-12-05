@@ -50,7 +50,9 @@ export default function Watermark({ area }) {
     const rnd = seeded(hashStr(area || "wm"));
     const min = W.sizeMin ?? 34;
     const max = Math.max(min, W.sizeMax ?? 64);
-    const total = logos.length * (W.perLogo ?? 6);
+    // создаём с запасом под самый большой экран; лишние скрываются в startSpace
+    const maxPer = Math.max(W.perLogo ?? 6, ...(W.largeScreens || []).map((l) => l.perLogo || 0));
+    const total = logos.length * maxPer;
     return Array.from({ length: total }, (_, i) => ({
       src: logos[i % logos.length],
       size: Math.round(min + rnd() * (max - min)),
@@ -99,7 +101,6 @@ export default function Watermark({ area }) {
   );
 }
 
-/* ----------------------------- ФИЗИКА ----------------------------- */
 function startSpace(layer, nodes, specs, logoCount) {
   const host = layer.parentElement;
   if (getComputedStyle(host).position === "static")
@@ -108,10 +109,17 @@ function startSpace(layer, nodes, specs, logoCount) {
 
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const mobile = window.matchMedia("(max-width: 720px)").matches;
-  const activeCount = mobile
-    ? Math.min(specs.length, logoCount * (W.perLogoMobile ?? 4))
-    : specs.length;
-  const sizeK = mobile ? 0.85 : 1;
+  // самый крупный подходящий вариант для большого экрана (или null)
+  const large = mobile
+    ? null
+    : [...(W.largeScreens || [])]
+        .sort((a, b) => b.minWidth - a.minWidth)
+        .find((l) => window.matchMedia(`(min-width: ${l.minWidth}px)`).matches) || null;
+  const perLogo = mobile
+    ? (W.perLogoMobile ?? 4)
+    : (large?.perLogo ?? W.perLogo ?? 6);
+  const activeCount = Math.min(specs.length, logoCount * perLogo);
+  const sizeK = mobile ? 0.85 : (large?.scale ?? 1);
 
   const SPEED = reduce ? 0 : (W.speed ?? 35);
   const SPIN = reduce ? 0 : (W.spin ?? 25);
@@ -129,7 +137,6 @@ function startSpace(layer, nodes, specs, logoCount) {
   let gy = 0;
   const ptr = { cx: 0, cy: 0, has: false };
 
-  /* --- тела --- */
   const bodies = [];
   const cleanups = [];
   const cloneNodes = [];
@@ -176,7 +183,7 @@ function startSpace(layer, nodes, specs, logoCount) {
     if (img && img.complete) setAspect();
     else if (img) img.addEventListener("load", setAspect, { once: true });
 
-    /* --- поймать / тащить / бросить --- */
+    /* поймать / тащить / бросить */
     const down = (e) => {
       if (e.button > 0) return;
       e.preventDefault();
@@ -281,7 +288,7 @@ function startSpace(layer, nodes, specs, logoCount) {
     makeBody(el, s.size * sizeK, s.depth, false);
   });
 
-  /* --- «твёрдые» места: текст, кнопки, карточки --- */
+  /* «твёрдые» места: текст, кнопки, карточки */
   const measure = () => {
     const hr = host.getBoundingClientRect();
     width = hr.width;
@@ -331,7 +338,7 @@ function startSpace(layer, nodes, specs, logoCount) {
     };
   };
 
-  /* --- появление: вылетают из-за краёв блока --- */
+  /* появление: вылетают из-за краёв блока */
   const launch = () => {
     measure();
     const placed = [];
@@ -346,7 +353,6 @@ function startSpace(layer, nodes, specs, logoCount) {
         b.el.classList.add("is-live");
         return;
       }
-      // старт за ближайшим краем
       const dl = t.x,
         dr = width - t.x,
         dtp = t.y,
@@ -376,7 +382,6 @@ function startSpace(layer, nodes, specs, logoCount) {
     });
   };
 
-  /* --- столкновения --- */
   const hitObstacle = (b, o) => {
     const cx = clamp(b.x, o.l, o.r);
     const cy = clamp(b.y, o.t, o.b);
@@ -477,7 +482,6 @@ function startSpace(layer, nodes, specs, logoCount) {
     q.va += rv * 0.08;
   };
 
-  /* --- один кадр --- */
   const step = (dt, now) => {
     const hr = host.getBoundingClientRect();
     width = hr.width;
@@ -508,7 +512,6 @@ function startSpace(layer, nodes, specs, logoCount) {
         continue;
       }
       if (gathered) {
-        // все летят к курсору как рой
         b.vx += ((gx - b.x) * 7 - b.vx * 2.6) * dt;
         b.vy += ((gy - b.y) * 7 - b.vy * 2.6) * dt;
       } else {
@@ -530,7 +533,6 @@ function startSpace(layer, nodes, specs, logoCount) {
           b.vx *= ns / s;
           b.vy *= ns / s;
         }
-        // разбегаются от курсора
         if (W.mouseRepel !== false && inside && !anyDrag && !b.entering) {
           const dx = b.x - px,
             dy = b.y - py;
@@ -560,7 +562,6 @@ function startSpace(layer, nodes, specs, logoCount) {
       }
     }
 
-    // столкновения друг с другом
     if (W.collide !== false) {
       for (let i = 0; i < bodies.length; i++) {
         const p = bodies[i];
@@ -571,7 +572,6 @@ function startSpace(layer, nodes, specs, logoCount) {
         }
       }
     }
-    // стенки и текст
     for (const b of bodies) {
       if (!b.live || b.entering) continue;
       if (!gathered) for (const o of obstacles) hitObstacle(b, o); // рой летит за курсором прямо над текстом
@@ -608,7 +608,7 @@ function startSpace(layer, nodes, specs, logoCount) {
     }
   };
 
-  /* --- курсор и двойной клик --- */
+  /* курсор и двойной клик */
   const onPointer = (e) => {
     ptr.cx = e.clientX;
     ptr.cy = e.clientY;
@@ -651,7 +651,7 @@ function startSpace(layer, nodes, specs, logoCount) {
   };
   host.addEventListener("dblclick", onDbl);
 
-  /* --- запуск только когда блок виден --- */
+  /* запуск только когда блок виден */
   let raf = 0,
     last = 0,
     visible = false,

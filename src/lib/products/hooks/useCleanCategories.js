@@ -23,7 +23,7 @@ const HIDE_EMPTY_CATEGORIES = true;
  *   productCount — товаров с учётом подкатегорий (null, пока товары не загрузились)
  */
 export const useCleanCategories = () => {
-  const { categories, isInitialLoading } = useProducts();
+  const { categories, isInitialLoading } = useProducts({ withProducts: false });
   const { data: pool = [], isLoading: isPoolLoading } = useSearchProductsPool();
 
   const productCounts = useMemo(() => {

@@ -1,0 +1,246 @@
+.catalogWrapper {
+  position: relative;
+  display: none;
+  width: 100%;
+  margin-bottom: 10px;
+
+  @media (max-width: 768px) {
+    padding: 0px 15px;
+    display: block;
+  }
+}
+
+.catalogButton {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 20px;
+  background: #2c3e50;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+
+  .arrow {
+    margin-left: auto;
+    transition: transform 0.3s;
+    &.rotate { transform: rotate(180deg); }
+  }
+}
+
+.catalogDropdown {
+  width: 100%;
+  background: white;
+  border-radius: 8px;
+  margin-top: 8px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  border: 1px solid #eee;
+  overflow: hidden;
+}
+
+.loader {
+  padding: 20px;
+  text-align: center;
+  font-size: 14px;
+  color: #999;
+}
+
+.categoryList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.categoryWrapper {
+  border-bottom: 1px solid #f9f9f9;
+  &:last-child { border-bottom: none; }
+}
+
+.categoryItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0;
+  cursor: pointer;
+
+  &.active {
+    background: #f8f9fa;
+    .subArrow { transform: rotate(90deg); color: #2c3e50; }
+    .itemTitle { color: #2c3e50; font-weight: 600; }
+    .icon { color: #2c3e50; }
+  }
+}
+
+// Левая часть — иконка + название
+.itemLeft {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  padding: 14px 20px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+}
+
+.icon {
+  display: flex;
+  align-items: center;
+  color: #005bff;
+  flex-shrink: 0;
+}
+
+.itemTitle {
+  font-size: 14px;
+  color: #333;
+  font-weight: 500;
+}
+
+.toggleBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.subArrow {
+  color: #ccc;
+  transition: transform 0.2s, color 0.2s;
+
+  &.subArrowOpen {
+    transform: rotate(90deg);
+    color: #2c3e50;
+  }
+}
+
+.subDrawer {
+  background: #fcfcfc;
+  padding: 10px 20px 20px 48px;
+  border-bottom: 1px solid #eee;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.subGroup {
+  margin-top: 15px;
+}
+
+.subTitle {
+  font-size: 13px;
+  text-transform: uppercase;
+  color: #999;
+  letter-spacing: 0.5px;
+  margin-bottom: 8px;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+  font-weight: 500;
+  transition: color 0.15s;
+
+  &:hover { color: #2c3e50; }
+}
+
+// Строка с названием (подкатегория/под-подкатегория) + кнопкой раскрытия брендов
+.subRow {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+// Разделитель только у строк третьего уровня (под-подкатегории) — как раньше был на subItem
+.subList .subRow {
+  border-bottom: 1px solid #f0f0f0;
+  padding: 8px 0;
+}
+
+.subList li:last-child .subRow {
+  border-bottom: none;
+}
+
+// Кнопка-стрелка "показать бренды"
+.brandToggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.brandArrow {
+  color: #ccc;
+  transition: transform 0.2s, color 0.2s;
+
+  &.brandArrowOpen {
+    transform: rotate(90deg);
+    color: #005bff;
+  }
+}
+
+// Список брендов, раскрытых inline под подкатегорией/под-подкатегорией
+.brandsInline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 0 4px;
+}
+
+.brandChip {
+  padding: 5px 12px;
+  font-size: 12px;
+  color: #444;
+  background: #f5f5f5;
+  border: 1px solid #eee;
+  border-radius: 16px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+
+  &:hover {
+    background: #f0f7ff;
+    color: #005bff;
+    border-color: #cfe3ff;
+  }
+}
+
+.spinner {
+  animation: catalogButtonSpin 0.8s linear infinite;
+  color: #005bff;
+}
+
+@keyframes catalogButtonSpin {
+  to { transform: rotate(360deg); }
+}
+
+.subList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.subItem {
+  padding: 0;
+  font-size: 14px;
+  color: #444;
+  background: none;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.15s;
+
+  &:hover { color: #005bff; }
+}

@@ -1,4 +1,4 @@
-import { $api } from "../../../../API/api";
+import { $api } from "@/lib/api/client";
 import { sortCategoriesByCompanyOrder } from "../categoryOrder";
 const apiClient = $api;
 
@@ -76,7 +76,6 @@ export const productApi = {
       ? Math.ceil(firstPage.count / pageSize)
       : 1;
 
-    // 2. Все остальные страницы одновременно
     const pageNumbers = Array.from({ length: totalPages - 1 }, (_, i) => i + 2);
     const otherPages = await Promise.all(
       pageNumbers.map((page) =>

@@ -70,9 +70,7 @@ export default function CameraCatalog() {
   return (
     <div className="catalog-admin">
       <div className="catalog__container">
-        {/* Header */}
         <div className="catalog-admin__header">
-          {/* Search */}
           <div className="catalog-admin__search">
             <div className="search">
               <input
@@ -85,43 +83,34 @@ export default function CameraCatalog() {
               <Search className="search__icon" size={20} />
             </div>
 
-            {/* Categories */}
             <button className="categories-btn">
               <span>Категории</span>
               <ChevronDown size={20} />
             </button>
           </div>
 
-          {/* Add Product Button */} 
           <button className="add-btn">Добавить товар +</button>
         </div>
 
-        {/* Title */} 
         <h1 className="catalog__title">Камеры</h1>
 
-        {/* Product List */}
         <div className="product-list">
           {cameras.map((camera) => (
             <div key={camera.id} className="product-card">
               <div className="product-card__content">
-                {/* Image Placeholder */}
                 <div className="product-card__image"></div>
 
-                {/* Product Info */}
                 <div className="product-card__info">
-                  {/* Name */}
                   <div className="product-card__section">
                     <h3 className="product-card__label">Название</h3>
                     <p className="product-card__text">{camera.name}</p>
                   </div>
 
-                  {/* Price */}
                   <div className="product-card__section">
                     <h3 className="product-card__label">Цена</h3>
                     <p className="product-card__text">{camera.price}</p>
                   </div>
 
-                  {/* Status */}
                   <div className="product-card__section product-card__section--status">
                     <div>
                       <h3 className="product-card__label">Статус :</h3>
@@ -166,7 +155,6 @@ export default function CameraCatalog() {
         </div>
       </div>
 
-      {/* Edit Modal */}
       {showEditModal && (
         <div className="modal-overlay" onClick={() => setShowEditModal(false)}>
           <div className="modal" onClick={(e) => e.stopPropagation()}>
@@ -200,7 +188,6 @@ export default function CameraCatalog() {
         </div>
       )}
 
-      {/* Delete Modal */}
       {showDeleteModal && (
         <div
           className="modal-overlay"

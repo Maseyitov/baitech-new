@@ -1,11 +1,10 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { $api } from "../../../API/api";
+import { $api } from "@/lib/api/client";
 import toast from "react-hot-toast";
 
 export const useSiteSettings = () => {
   const queryClient = useQueryClient();
 
-  // Получение данных
   const settingsQuery = useQuery({
     queryKey: ["site-settings"],
     queryFn: async () => {
@@ -14,7 +13,6 @@ export const useSiteSettings = () => {
     },
   });
 
-  // Обновление данных
   const updateSettingsMutation = useMutation({
     mutationFn: async (payload) => {
       const { data } = await $api.patch("/site-settings/", payload);

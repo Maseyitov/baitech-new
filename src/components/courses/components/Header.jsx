@@ -69,7 +69,6 @@ export default function Header() {
         <a className="btn btn-brand" href="#apply" onClick={close}>{T.nav.cta}</a>
       </div>
 
-      {/* Выпадающее меню для телефона */}
       <nav id="mobile-menu" className="m-menu" aria-label={T.nav.label} hidden={!open}>
         {LINKS.map(([href, text]) => (
           <a key={href} href={href} onClick={close} className={active === href ? "active" : undefined}>{text}</a>

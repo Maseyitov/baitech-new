@@ -1,8 +1,8 @@
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Sora } from "next/font/google";
 import "./globals.css";
-import QueryProvider from "../../QueryProvider";
-import I18nProvider from "../provider/I18nProvider/I18nProvider";
-import ToastProvider from "../provider/toastProvider/ToastProvider";
+import QueryProvider from "../providers/QueryProvider";
+import I18nProvider from "../providers/I18nProvider";
+import ToastProvider from "../providers/ToastProvider";
 
 
 const geistSans = Geist({
@@ -13,6 +13,17 @@ const geistSans = Geist({
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+});
+
+// Основной шрифт сайта. Отдаётся с нашего домена: без запроса к Google, блокирующего отрисовку.
+// У Sora нет кириллицы, поэтому запасной шрифт — обычный sans-serif без подгонки размеров.
+const sora = Sora({
+  variable: "--font-sora",
+  subsets: ["latin", "latin-ext"],
+  weight: ["400", "500", "600"],
+  display: "swap",
+  fallback: ["sans-serif"],
+  adjustFontFallback: false,
 });
 
 export const metadata = {
@@ -57,7 +68,6 @@ export const metadata = {
     description: "Байтех — это современный магазин и шоурум, где вы можете купить системы безопасности, видеонаблюдение, СКУД, умные замки и оборудование для бизнеса с профессиональной установкой. У нас есть всё: от готовых комплектов до сложных решений под ключ, включая кибербезопасность для бизнеса.",
     images: ["/og-image.jpg"],
   },
-  alternates: { canonical: "https://baitech.kg" },
   robots: { index: true, follow: true },
 };
 
@@ -78,11 +88,6 @@ const localBusinessJsonLd = {
   areaServed: {
     "@type": "Country",
     name: "Кыргызстан",
-  },
-  aggregateRating: {
-    "@type": "AggregateRating",
-    ratingValue: "4.9",
-    reviewCount: "120",
   },
   makesOffer: [
     {
@@ -105,7 +110,7 @@ const localBusinessJsonLd = {
 export default function RootLayout({ children }) {
   return (
     <html lang="ru" suppressHydrationWarning>
-      <body className={`${geistSans.variable} ${geistMono.variable}`}>
+      <body className={`${geistSans.variable} ${geistMono.variable} ${sora.variable}`}>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessJsonLd) }}

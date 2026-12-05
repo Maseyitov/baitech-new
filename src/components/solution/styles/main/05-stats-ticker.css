@@ -1,0 +1,84 @@
+.bts .facts {
+  position: relative;
+  z-index: 2;
+  margin-top: -1px;
+  background: var(--deep);
+  padding: 0 0 72px;
+}
+
+.bts .facts__in {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: var(--r);
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.bts .fact {
+  padding: 30px 28px;
+  background: var(--deep);
+  color: #fff;
+  display: flex;
+  gap: 18px;
+  align-items: center;
+}
+
+.bts .fact b {
+  font-size: clamp(40px, 4.6vw, 64px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  background: linear-gradient(180deg, #fff, #8fb4ee);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  min-width: 1.2ch;
+}
+
+.bts .fact span {
+  font-size: 14px;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.bts .ticker {
+  overflow: hidden;
+  background: var(--green);
+  color: #fff;
+  padding: 16px 0;
+}
+
+.bts .ticker__row {
+  display: flex;
+  gap: 0;
+  width: max-content;
+  animation: bts-marq 38s linear infinite;
+}
+
+.bts .ticker span {
+  display: flex;
+  align-items: center;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.bts .ticker span::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.7);
+  margin: 0 28px;
+}
+
+@keyframes bts-marq {
+  to {
+    transform: translateX(-50%);
+  }
+}
+

@@ -6,7 +6,7 @@ import { getNewsImages } from "@/lib/news/utils/getNewsImages";
 import Image from "next/image";
 import { ArrowLeft, ZoomIn } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import Lightbox from "@/components/Lightbox/Lightbox";
+import Lightbox from "@/components/ui/lightbox/Lightbox";
 
 // Фото в своих пропорциях, без фона и обрезки, с ограничением высоты
 const PhotoBox = ({ src, alt, priority = false, onOpen }) => (

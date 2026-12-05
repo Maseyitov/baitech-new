@@ -19,7 +19,6 @@ export const useDeleteUser = () => {
     mutationFn: (id) => users.deleteUser(id), 
     
     onSuccess: () => {
-      // Обновляем список пользователей после удаления
       queryClient.invalidateQueries({ queryKey: ['users'] });
       toast.success('Пользователь удален!');
     },

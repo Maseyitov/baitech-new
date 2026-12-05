@@ -1,4 +1,3 @@
-/* Кыргызча */
 const ky = {
   nav: {
     links: [

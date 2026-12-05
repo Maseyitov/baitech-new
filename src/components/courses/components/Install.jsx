@@ -3,6 +3,27 @@ import { useEffect, useRef, useState } from "react";
 import { useIsoLayoutEffect, motionAllowed, pad } from "../utils";
 import { useCourseText } from "../i18n";
 
+/* Подпись-«таблетка» в SVG: ширина подстраивается под текст, чтобы он не вылезал за рамку
+   (длина текста разная на ru / en / ky). cx — центр, minW — ширина до замера. */
+function Pill({ cx, y, minW, fill, color, children }) {
+  const textRef = useRef(null);
+  const [w, setW] = useState(minW);
+  useIsoLayoutEffect(() => {
+    const t = textRef.current;
+    if (!t || typeof t.getComputedTextLength !== "function") return;
+    const measure = () => setW(Math.max(minW, Math.ceil(t.getComputedTextLength()) + 32));
+    measure();
+    if (document.fonts?.ready) document.fonts.ready.then(measure).catch(() => {});
+  }, [children, minW]);
+  const x = Math.max(8, cx - w / 2); // не уходить за левый край сцены
+  return (
+    <>
+      <rect x={x} y={y} width={w} height="28" rx="14" fill={fill} />
+      <text ref={textRef} x={x + w / 2} y={y + 19} textAnchor="middle" fill={color}>{children}</text>
+    </>
+  );
+}
+
 export default function Install() {
   const T = useCourseText();
   const secRef = useRef(null);
@@ -130,13 +151,11 @@ export default function Install() {
                   <rect x="424" y="0" width="10" height="620" fill="#B3BCC9" />
                 </g>
 
-                {/* ШАГ 1: монтажная коробка */}
                 <g style={{ opacity: "var(--p1)", transform: "translateX(calc((1 - var(--p1)) * 60px))" }}>
                   <circle cx="650" cy="240" r="66" fill="#F4F6F9" stroke="#AEB7C3" strokeWidth="2" />
                   <circle cx="650" cy="240" r="48" fill="none" stroke="#D3D9E1" strokeWidth="2" />
                   <g fill="#8A94A3"><circle cx="650" cy="186" r="4" /><circle cx="650" cy="294" r="4" /><circle cx="596" cy="240" r="4" /><circle cx="704" cy="240" r="4" /></g>
                 </g>
-                {/* ШАГ 2 + 4: камера ColorVu */}
                 <g
                   style={{
                     transformBox: "view-box",
@@ -150,7 +169,6 @@ export default function Install() {
                   <use href="#im-colorvu" transform="translate(383 170) scale(.3908)" style={{ filter: "drop-shadow(0 14px 14px rgba(10,31,68,.35))" }} />
                   <circle cx="431" cy="279" r="6" fill="#FFF6D5" className="ir" style={{ opacity: "var(--p5)" }} />
                 </g>
-                {/* ШАГ 3: кабель к PoE-коммутатору */}
                 <path
                   id="cable"
                   ref={cableRef}
@@ -168,17 +186,15 @@ export default function Install() {
                   <g fill="#2B3446"><rect x="884" y="554" width="16" height="12" rx="2" /><rect x="904" y="554" width="16" height="12" rx="2" /><rect x="924" y="554" width="16" height="12" rx="2" /><rect x="944" y="554" width="16" height="12" rx="2" /></g>
                   <text x="925" y="586" textAnchor="middle" fontFamily={font} fontSize="11" fontWeight="600" fill="#A9BCE0">{T.install.labels.poe}</text>
                 </g>
-                {/* подписи шагов */}
                 <g fontFamily={font} fontSize="14" fontWeight="600">
-                  <g style={{ opacity: "calc(var(--p1) - var(--p2) * .6)" }}><rect x="730" y="150" width="180" height="28" rx="14" fill="#fff" /><text x="820" y="169" textAnchor="middle" fill="#10305E">{T.install.labels.box}</text></g>
-                  <g style={{ opacity: "calc(var(--p2) - var(--p3) * .6)" }}><rect x="300" y="100" width="210" height="28" rx="14" fill="#fff" /><text x="405" y="119" textAnchor="middle" fill="#10305E">{T.install.labels.camera}</text></g>
-                  <g style={{ opacity: "calc(var(--p3) - var(--p4) * .6)" }}><rect x="670" y="420" width="170" height="28" rx="14" fill="#fff" /><text x="755" y="439" textAnchor="middle" fill="#10305E">{T.install.labels.cable}</text></g>
-                  <g style={{ opacity: "calc(var(--p4) - var(--p5) * .6)" }}><rect x="60" y="120" width="190" height="28" rx="14" fill="#00A651" /><text x="155" y="139" textAnchor="middle" fill="#fff">{T.install.labels.fov}</text></g>
+                  <g style={{ opacity: "calc(var(--p1) - var(--p2) * .6)" }}><Pill cx={820} y={150} minW={180} fill="#fff" color="#10305E">{T.install.labels.box}</Pill></g>
+                  <g style={{ opacity: "calc(var(--p2) - var(--p3) * .6)" }}><Pill cx={405} y={100} minW={210} fill="#fff" color="#10305E">{T.install.labels.camera}</Pill></g>
+                  <g style={{ opacity: "calc(var(--p3) - var(--p4) * .6)" }}><Pill cx={755} y={420} minW={170} fill="#fff" color="#10305E">{T.install.labels.cable}</Pill></g>
+                  <g style={{ opacity: "calc(var(--p4) - var(--p5) * .6)" }}><Pill cx={155} y={120} minW={190} fill="#00A651" color="#fff">{T.install.labels.fov}</Pill></g>
                 </g>
               </g>
             </svg>
 
-            {/* ШАГ 5: изображение с камеры */}
             <div className="feed" aria-hidden="true">
               <div className="feed-top"><span><i></i>{T.install.feedCam}</span><span style={{ color: "#FF5A5F" }}>● REC</span></div>
               <svg viewBox="0 0 320 180">

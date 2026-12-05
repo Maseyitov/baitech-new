@@ -1,0 +1,367 @@
+// Плитки подкатегорий и брендов над товарами — в стиле остальной страницы
+// (белые блоки, рамка #e0e0e0, тёмно-синий #1e3a8a)
+
+.section {
+  margin-bottom: 20px;
+}
+
+.head {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 14px;
+}
+
+// Кнопка «Свернуть / Показать категории» — в стиле кнопки «Каталог»
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 18px;
+  border: none;
+  border-radius: 8px;
+  background: #0e2e5b;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(14, 46, 91, 0.25);
+  transition:
+    background-color 0.15s,
+    box-shadow 0.15s;
+
+  &:hover {
+    background: #16407d;
+    box-shadow: 0 6px 16px rgba(14, 46, 91, 0.3);
+  }
+
+  &:focus-visible {
+    outline: 3px solid rgba(14, 46, 91, 0.35);
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 576px) {
+    height: 38px;
+    padding: 0 14px;
+    font-size: 13px;
+  }
+}
+
+.chevron {
+  transition: transform 0.3s ease;
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
+}
+
+.collapse {
+  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition:
+    grid-template-rows 0.35s ease,
+    opacity 0.25s ease;
+}
+
+.collapsed {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+
+.collapseInner {
+  min-height: 0;
+  overflow: hidden;
+  // Запас, чтобы тень плитки при наведении не обрезалась
+  padding: 4px;
+  margin: -4px;
+}
+
+// Свёрнутые плитки не должны ловить клики и фокус
+.collapsed .collapseInner {
+  visibility: hidden;
+  transition: visibility 0s linear 0.35s;
+}
+
+// Без анимации при первой загрузке страницы
+.noAnimation,
+.noAnimation .collapseInner {
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .collapse,
+  .collapseInner,
+  .chevron {
+    transition: none !important;
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+
+  @media (max-width: 1100px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  @media (max-width: 576px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  text-align: center;
+  cursor: pointer;
+
+  &:hover .imageBox {
+    border-color: #1e3a8a;
+    box-shadow: 0 4px 14px rgba(30, 58, 138, 0.12);
+  }
+
+  &:hover .name {
+    color: #1e3a8a;
+  }
+
+  &:focus-visible {
+    outline: none;
+
+    .imageBox {
+      border-color: #1e3a8a;
+      box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.2);
+    }
+  }
+}
+
+.imageBox {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  max-height: 150px;
+  padding: 14px;
+  background: #fff;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  overflow: hidden;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+
+  img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+
+  @media (max-width: 576px) {
+    max-height: 120px;
+    padding: 10px;
+  }
+}
+
+.placeholder {
+  color: #c3cad6;
+}
+
+.name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #333;
+  word-break: break-word;
+  transition: color 0.15s;
+}
+
+.brands {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  padding-bottom: 20px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+// Плитка как на Дельте: крупная, а логотип внутри небольшой и по центру
+.brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 136px;
+  height: 72px;
+  padding: 0;
+  background: #fff;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  overflow: hidden;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+
+  img {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 72%;
+    max-height: 30px;
+    object-fit: contain;
+  }
+
+  &:hover {
+    border-color: #1e3a8a;
+    box-shadow: 0 4px 12px rgba(30, 58, 138, 0.1);
+  }
+
+  @media (max-width: 576px) {
+    width: calc(50% - 6px);
+    height: 64px;
+
+    img {
+      max-height: 26px;
+    }
+  }
+}
+
+.brandActive {
+  border: 2px solid #1e3a8a;
+  box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.12);
+}
+
+// Корневые категории: карточки с иконкой
+
+.rootGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+
+  @media (max-width: 1100px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (max-width: 576px) {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+}
+
+.rootCard {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  min-height: 76px;
+  padding: 14px 16px;
+  background: #fff;
+  border: 1px solid #e3e8f0;
+  border-radius: 12px;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s,
+    transform 0.2s;
+
+  &:hover {
+    border-color: #0e2e5b;
+    box-shadow: 0 8px 20px rgba(14, 46, 91, 0.1);
+    transform: translateY(-2px);
+
+    .rootIcon {
+      background: #0e2e5b;
+      color: #fff;
+    }
+
+    .rootArrow {
+      color: #0e2e5b;
+      transform: translateX(3px);
+    }
+  }
+
+  &:focus-visible {
+    outline: none;
+    border-color: #0e2e5b;
+    box-shadow: 0 0 0 3px rgba(14, 46, 91, 0.2);
+  }
+
+  @media (max-width: 576px) {
+    min-height: 64px;
+    padding: 12px 14px;
+  }
+}
+
+.rootIcon {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: #eef3fb;
+  color: #0e2e5b;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+
+  svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  @media (max-width: 576px) {
+    width: 42px;
+    height: 42px;
+
+    svg {
+      width: 22px;
+      height: 22px;
+    }
+  }
+}
+
+.rootName {
+  flex: 1;
+  min-width: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #1d2433;
+  word-break: break-word;
+}
+
+.rootArrow {
+  flex-shrink: 0;
+  color: #b4bccb;
+  transition:
+    color 0.2s,
+    transform 0.2s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rootCard,
+  .rootIcon,
+  .rootArrow {
+    transition: none;
+  }
+}

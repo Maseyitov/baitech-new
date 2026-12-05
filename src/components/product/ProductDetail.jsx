@@ -1,4 +1,3 @@
-// src/components/product/ProductDetail.jsx
 "use client";
 import React, { useMemo } from "react";
 import { useParams } from "next/navigation";
@@ -9,8 +8,8 @@ import ProductCard from "./ui/product-card/ProductCard.jsx";
 import ProductDescription from "./ui/description/ProductDescription.jsx";
 // import ProductSpecs from "./ui/ProductSpecs/ProductSpecs.jsx"; // старые характеристики
 import ProductSpecsBlock from "./ui/description/ProductSpecsBlock.jsx";
-// import { PopularCard } from "../popularcard/PopularCard.jsx"; // старый блок «Похожие товары»
-import SimilarProducts from "@/components/similar-products/SimilarProducts";
+// import { PopularCard } from "./popular-card/PopularCard.jsx"; // старый блок «Похожие товары»
+import SimilarProducts from "@/components/product/similar-products/SimilarProducts";
 import { useTranslation } from "react-i18next";
 import { useProducts } from "@/lib/products/hooks/hooks";
 import { productApi } from "@/lib/products/api/useProducts";
@@ -29,7 +28,7 @@ function findCategoryPath(tree, matcher, trail = []) {
 function ProductDetail() {
   const { t } = useTranslation();
   const { id } = useParams();
-  const { categories } = useProducts();
+  const { categories } = useProducts({ withProducts: false });
 
   // ВАЖНО: ключ и функция должны совпадать с теми, что использует ProductCard,
   // тогда react-query возьмёт данные из кэша без второго запроса
@@ -66,7 +65,7 @@ function ProductDetail() {
   const items = useMemo(() => {
     const crumbs = [
       { label: t("aboutCompany.breadcrumbs.home"), path: "/" },
-      { label: t("navbar.catalog"), path: "/catalog" },
+      { label: t("navbar.catalog"), path: "/catalog/" },
     ];
 
     if (!product) return crumbs;
@@ -74,7 +73,7 @@ function ProductDetail() {
     (categoryTrail || []).forEach((c) => {
       crumbs.push({
         label: c.name,
-        path: `/catalog?category=${encodeURIComponent(c.name)}`,
+        path: `/catalog/?category=${encodeURIComponent(c.name)}`,
       });
     });
 
@@ -103,7 +102,6 @@ function ProductDetail() {
         </>
       )}
 
-      {/* <PopularCard productId={id} /> */}
       <SimilarProducts categoryName={categoryName} currentProductId={id} />
     </div>
   );

@@ -1,4 +1,4 @@
-import { $api } from "../../../../API/api";
+import { $api } from "@/lib/api/client";
 
 export const users = {
   getUsers: async () => {

@@ -14,7 +14,7 @@ const normalizeText = (value) =>
 
 export default function CameraCatalogRedirectClient() {
   const router = useRouter();
-  const { categories, isInitialLoading } = useProducts();
+  const { categories, isInitialLoading } = useProducts({ withProducts: false });
 
   useEffect(() => {
     if (isInitialLoading) return;

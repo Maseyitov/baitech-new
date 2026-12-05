@@ -10,7 +10,7 @@ import { NextResponse } from "next/server";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/* --- защита от спама: не больше 5 заявок с одного IP за 10 минут --- */
+/* защита от спама: не больше 5 заявок с одного IP за 10 минут */
 const LIMIT = 5;
 const WINDOW_MS = 10 * 60 * 1000;
 const hits = new Map();
@@ -32,7 +32,7 @@ const clean = (v, max) =>
     .trim()
     .slice(0, max);
 
-/* --- WhatsApp через Green API --- */
+/* WhatsApp через Green API */
 async function sendWhatsApp(text) {
   const url = (
     process.env.GREEN_API_URL || "https://api.green-api.com"
@@ -59,7 +59,7 @@ async function sendWhatsApp(text) {
   return "sent";
 }
 
-/* --- Telegram-бот (запасной канал) --- */
+/* Telegram-бот (запасной канал) */
 async function sendTelegram(text) {
   const token = process.env.TELEGRAM_BOT_TOKEN;
   const chatId = process.env.TELEGRAM_CHAT_ID;

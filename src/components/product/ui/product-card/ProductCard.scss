@@ -80,7 +80,7 @@
     @media (max-width: 780px) {
       gap: 5px;
     }
-    h1 {
+    .product__article {
       font-size: 18px;
       font-weight: 500;
       color: #555;
@@ -216,23 +216,19 @@
   color: red;
 }
 
-/* 📱 Адаптивка */
 @media (max-width: 900px) {
   .product {
-    // flex-direction: column;
     max-height: none;
     height: auto;
     padding: 0;
     gap: 15px;
 
     &__gallery {
-      // flex-direction: column-reverse;
       height: auto;
       width: 100%;
     }
 
     &__thumbs {
-      // flex-direction: row;
     }
 
     &__image {
@@ -258,14 +254,12 @@
     padding: 0;
 
     &__gallery {
-      // flex-direction: column-reverse;
       align-items: center;
       height: auto;
       width: 100%;
     }
 
     &__thumbs {
-      // flex-direction: row;
     }
 
     &__image {
@@ -332,7 +326,7 @@
       transition: all 0.3s ease;
       justify-content: space-between;
 
-      h1 {
+      .product__article {
         font-size: 14px;
         font-weight: 500;
         color: #2b2929;
@@ -407,7 +401,7 @@
   }
 }
 
-// ===== «Свяжитесь с нами насчёт цены» (как у Delta) =====
+// «Свяжитесь с нами насчёт цены» (как у Delta)
 
 // Без больших пустых промежутков: артикул, название, описание, «Свяжитесь…»
 // идут сразу друг под другом сверху

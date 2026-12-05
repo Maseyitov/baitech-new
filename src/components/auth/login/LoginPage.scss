@@ -31,7 +31,6 @@ $desktop: 1024px;
     max-width: 420px;
     background-color: $background-white;
     border-radius: $border-radius;
-    // box-shadow: $shadow;
     padding: 40px;
 
     @media (max-width: $mobile) {
@@ -68,7 +67,6 @@ $desktop: 1024px;
     margin-top: 16px;
     font-size: 14px;
     color: $text-muted;
-    // text-align: center;
     display: flex;
     width: 389px;
   }
@@ -134,10 +132,7 @@ $desktop: 1024px;
   &__activation {
     margin-top: 32px;
   }
-  // LoginPage.scss (добавить)
 .login-form1 {
-  // ... существующие стили
-
   &__description {
     text-align: center;
     margin-bottom: 24px;

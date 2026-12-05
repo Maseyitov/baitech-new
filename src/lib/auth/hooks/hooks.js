@@ -20,7 +20,6 @@ const clearAuthStorage = () => {
   localStorage.removeItem("user");
 };
 
-// Регистрация
 export const useRegister = () => {
   return useMutation({
     mutationKey: ['register'],
@@ -56,7 +55,6 @@ export const useVerifyRegistration = () => {
   });
 };
 
-// Повторная отправка кода активации
 export const useResendActivationCode = () => {
   return useMutation({
     mutationKey: ['resend-activation-code'],
@@ -73,7 +71,6 @@ export const useResendActivationCode = () => {
   });
 };
 
-// Логин
 export const useLogin = () => {
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -84,11 +81,9 @@ export const useLogin = () => {
     onSuccess: (data) => {
       console.log('Login data:', data);
       
-      // ✅ СНАЧАЛА очищаем все старые данные
       queryClient.clear();
       clearAuthStorage();
       
-      // Обновляем кеш пользователя
       if (data.user) {
         queryClient.setQueryData(['auth', 'user'], data.user);
         queryClient.setQueryData(['profile', 'me'], data.user);
@@ -140,7 +135,6 @@ export const useLogin = () => {
   });
 };
 
-// Логаут
 export const useLogout = () => {
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -149,13 +143,11 @@ export const useLogout = () => {
     mutationKey: ['logout'],
     mutationFn: authService.logout,
     onSuccess: () => {
-      // ✅ Полная очистка
       queryClient.clear();
       clearAuthStorage();
       Cookies.remove('access');
       Cookies.remove('refresh');
       
-      // Уведомляем об изменении авторизации
       window.dispatchEvent(new Event('authChange'));
       
       toast.success('Вы вышли из системы');
@@ -168,7 +160,6 @@ export const useLogout = () => {
       Cookies.remove('access');
       Cookies.remove('refresh');
       
-      // Уведомляем об изменении авторизации
       window.dispatchEvent(new Event('authChange'));
       
       router.push('/login');
@@ -176,7 +167,6 @@ export const useLogout = () => {
   });
 };
 
-// Запрос на сброс пароля
 export const usePasswordResetRequest = () => {
   return useMutation({
     mutationKey: ['password-reset-request'],
@@ -194,7 +184,6 @@ export const usePasswordResetRequest = () => {
   });
 };
 
-// Подтверждение кода сброса пароля
 export const usePasswordResetVerify = () => {
   return useMutation({
     mutationKey: ['password-reset-verify'],
@@ -211,7 +200,6 @@ export const usePasswordResetVerify = () => {
   });
 };
 
-// Завершение сброса пароля
 export const usePasswordResetComplete = () => {
   const router = useRouter();
   
@@ -239,7 +227,6 @@ export const useAllProfiles = () => {
   });
 };
 
-// ✅ Получить профиль текущего пользователя
 export const useMyProfile = (options = {}) => {
   return useQuery({
     queryKey: ['profile', 'me'],

@@ -1,5 +1,5 @@
 .bt-course {
-  /* ===== Вопросы и форма ===== */
+  /* Вопросы и форма */
   .ff { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 28px; align-items: start; }
   /* Каждый вопрос — отдельная карточка, чтобы вопросы не сливались между собой */
   .faq { display: grid; gap: 10px; }

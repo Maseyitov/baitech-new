@@ -1,5 +1,5 @@
 
-import { $api } from "../../../../API/api";
+import { $api } from "@/lib/api/client";
 
 export const bannerService = {
   getBanners: async (category) => {
@@ -8,14 +8,12 @@ export const bannerService = {
     return data;
   },
 
-  // Создать баннер
   createBanner: async (bannerData) => {
     const formData = new FormData();
     formData.append('title', bannerData.title);
     formData.append('description', bannerData.description || '');
     formData.append('category', bannerData.category);
 
-    // Добавляем все изображения
     bannerData.images.forEach((image) => {
       formData.append('images', image);
     });
@@ -28,7 +26,6 @@ export const bannerService = {
     return data;
   },
 
-  // Получить один баннер
   getBanner: async (id) => {
     const { data } = await $api.get(`/banners/banners/${id}/`);
     return data;
@@ -52,7 +49,6 @@ export const bannerService = {
     return response.data;
   },
 
-  // Частичное обновление баннера
   partialUpdateBanner: async (id, updates) => {
     const formData = new FormData();
 
@@ -76,7 +72,6 @@ export const bannerService = {
     return data;
   },
 
-  // Удалить баннер
   deleteBanner: async (id) => {
     await $api.delete(`/banners/banners/${id}/`);
     return id;

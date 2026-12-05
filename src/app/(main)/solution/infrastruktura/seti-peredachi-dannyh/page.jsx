@@ -1,5 +1,4 @@
-// /solution/infrastruktura/seti-peredachi-dannyh  ←  ZIP: 15. Сети и системы передачи данных
-import DataNetworks from "@/components/solution-v2/pages/DataNetworks";
+import DataNetworks from "@/components/solution/pages/DataNetworks";
 
 export const metadata = {
   title: "Сети и системы передачи данных — Байтех",

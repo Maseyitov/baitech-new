@@ -1,0 +1,136 @@
+.bts .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--navy-2);
+}
+
+.bts .eyebrow--light {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.bts .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 0 0 rgba(0, 166, 81, 0.6);
+  animation: bts-pulse 2.2s infinite;
+}
+
+@keyframes bts-pulse {
+  70% {
+    box-shadow: 0 0 0 10px rgba(0, 166, 81, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(0, 166, 81, 0);
+  }
+}
+
+.bts .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 54px;
+  padding: 0 26px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 15px;
+  white-space: nowrap;
+  transition:
+    transform 0.3s var(--ease),
+    box-shadow 0.3s,
+    background 0.3s,
+    border-color 0.3s;
+}
+
+.bts .btn svg {
+  width: 18px;
+  height: 18px;
+  transition: transform 0.3s var(--ease);
+}
+
+.bts .btn--green {
+  background: var(--green);
+  color: #fff;
+  box-shadow: 0 14px 30px -12px rgba(0, 166, 81, 0.7);
+}
+
+.bts .btn--green:hover {
+  background: var(--green-2);
+  transform: translateY(-2px);
+}
+
+.bts .btn--green:hover svg {
+  transform: translateX(4px);
+}
+
+.bts .btn--ghost {
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(10px);
+}
+
+.bts .btn--ghost:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.6);
+  transform: translateY(-2px);
+}
+
+.bts .shead {
+  max-width: 760px;
+  margin-bottom: 56px;
+}
+
+.bts .shead h2 {
+  margin-top: 16px;
+  font-size: clamp(30px, 4.2vw, 52px);
+  line-height: 1.08;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--navy);
+  text-wrap: balance;
+}
+
+.bts .shead p:not(.eyebrow) {
+  margin-top: 18px;
+  font-size: 18px;
+  line-height: 1.6;
+  color: var(--mute);
+}
+
+.bts .shead--light h2 {
+  color: #fff;
+}
+
+.bts .shead--light p:not(.eyebrow) {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.bts.js .rv {
+  opacity: 0;
+  transform: translateY(34px);
+  transition:
+    opacity 0.9s var(--ease),
+    transform 0.9s var(--ease);
+  transition-delay: var(--d, 0s);
+}
+
+.bts.js .rv--l {
+  transform: translateX(-50px);
+}
+
+.bts.js .rv--r {
+  transform: translateX(50px);
+}
+
+.bts.js .rv.is-in {
+  opacity: 1;
+  transform: none;
+}
+

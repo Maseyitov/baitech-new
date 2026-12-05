@@ -1,6 +1,5 @@
 import Fuse from "fuse.js";
 
-// ─── Синонимы ────────────────────────────────────────────────────────────────
 // Каждое слово группы находит товары по любому другому слову этой группы.
 
 const SEARCH_SYNONYMS = {
@@ -82,7 +81,7 @@ Object.values(SEARCH_SYNONYMS).forEach((group) => {
 
 const getVariants = (token) => SYNONYM_LOOKUP.get(token) || [token];
 
-// ─── Модели оборудования: DS-2CD1023G2-I, VIGI C440, DH-IPC-HFW1430DS1-SAW ──
+// Модели оборудования: DS-2CD1023G2-I, VIGI C440, DH-IPC-HFW1430DS1-SAW
 // Модель сравнивается в «сжатом» виде: без дефисов, пробелов, слэшей и точек,
 // русские буквы-двойники заменены латинскими. DS-2CD1023G2-I → ds2cd1023g2i.
 // Поэтому «ds2cd1023», «DS 2CD1023» и «DS-2СD1023» (с русской С) находят одно и то же.
@@ -223,7 +222,7 @@ const parseModelQuery = (keywords) => {
   };
 };
 
-// ─── Разбор цены: «до 5000», «от 2к до 10к», «дешевле 3 тыс» ────────────────
+// Разбор цены: «до 5000», «от 2к до 10к», «дешевле 3 тыс»
 
 const NUMBER_TOKEN = "[\\d]+(?:[.,]\\d+)?\\s*(?:к|k|тыс\\.?)?";
 
@@ -305,7 +304,7 @@ export const parsePriceIntent = (rawQuery) => {
   return { keywords: text, minPrice, maxPrice };
 };
 
-// ─── Разбор сортировки: «самый дешёвый», «подороже» ─────────────────────────
+// Разбор сортировки: «самый дешёвый», «подороже»
 
 // \w в JavaScript не понимает кириллицу, поэтому окончания слов — через [а-яё]
 const W = "[а-яёa-z]*";
@@ -364,7 +363,7 @@ export const getSearchIntent = (query) => {
   return { keywords, minPrice, maxPrice, sort };
 };
 
-// ─── Неправильная раскладка: «rfvthf» → «камера» ────────────────────────────
+// Неправильная раскладка: «rfvthf» → «камера»
 
 const EN_KEYS = "`qwertyuiop[]asdfghjkl;'zxcvbnm,.";
 const RU_KEYS = "ёйцукенгшщзхъфывапролджэячсмитьбю";
@@ -383,7 +382,7 @@ export const switchKeyboardLayout = (text) => {
   return [...lower].map((ch) => map[ch] ?? ch).join("");
 };
 
-// ─── Карты id → название ─────────────────────────────────────────────────────
+// Карты id → название
 
 export const buildCategoryNameMap = (categories) => {
   const map = {};
@@ -419,7 +418,6 @@ const getCategoryName = (product, categoriesById) => {
   return categoriesById[product?.category] || "";
 };
 
-// ─── Индекс ──────────────────────────────────────────────────────────────────
 // Строится один раз на массив товаров (кэш по ссылке на массив),
 // поэтому при каждом нажатии клавиши ничего не пересобирается.
 
@@ -507,7 +505,6 @@ const getIndex = (products, categoriesById, brandsById) => {
   return index;
 };
 
-// ─── Поиск ───────────────────────────────────────────────────────────────────
 // Каждое слово запроса оценивается отдельно (меньше — лучше):
 //   -1    точное совпадение артикула
 //    0    слово найдено с начала слова в товаре
@@ -581,7 +578,7 @@ const runSearch = (index, tokens) => {
   return ranked.map((item) => item.doc.product);
 };
 
-// ─── Поиск по модели ─────────────────────────────────────────────────────────
+// Поиск по модели
 // Оценки сильно меньше обычных, поэтому совпадение модели всегда выше:
 //   -30  модель совпала целиком
 //   -20  модель начинается с запроса    (ds2cd1023  → DS-2CD1023G2-I)
@@ -684,7 +681,7 @@ const searchAll = (index, keywords) => {
   return [...strict, ...loose.filter((product) => !seen.has(product))];
 };
 
-// ─── «Возможно, вы имели в виду» ────────────────────────────────────────────
+// «Возможно, вы имели в виду»
 
 const getVocabulary = (index) => {
   if (!index.vocabulary) {
@@ -727,7 +724,7 @@ const correctTokens = (index, tokens) => {
   return changed ? corrected : null;
 };
 
-// ─── Цена и сортировка поверх результатов ───────────────────────────────────
+// Цена и сортировка поверх результатов
 
 const matchesPriceRange = (product, minPrice, maxPrice) => {
   if (minPrice === null && maxPrice === null) return true;
@@ -763,8 +760,6 @@ const applyIntent = (products, intent) => {
   return result;
 };
 
-// ─── Публичное API ───────────────────────────────────────────────────────────
-
 /**
  * Умный поиск. Возвращает:
  *  - results: товары по релевантности
@@ -791,7 +786,6 @@ export const searchProductsSmart = (products, query, options = EMPTY_MAP) => {
   let correction = null;
 
   if (results.length === 0 && tokens.length > 0) {
-    // 1. Возможно, забыли переключить раскладку
     const switched = splitTokens(switchKeyboardLayout(intent.keywords));
     const byLayout = searchAll(index, switched.join(" "));
 
@@ -800,7 +794,6 @@ export const searchProductsSmart = (products, query, options = EMPTY_MAP) => {
       correctedQuery = switched.join(" ");
       correction = "layout";
     } else {
-      // 2. Возможно, сильная опечатка
       const fixed = correctTokens(index, tokens);
       if (fixed) {
         const byTypo = searchAll(index, fixed.join(" "));
@@ -828,7 +821,7 @@ export const searchProducts = (products, query, options = EMPTY_MAP) =>
 export const productMatchesSearch = (product, query, options = EMPTY_MAP) =>
   searchProducts([product], query, options).length > 0;
 
-// ─── Подсказки запросов, как в Google ───────────────────────────────────────
+// Подсказки запросов, как в Google
 // Фразы собираются из категорий, брендов и начала названий товаров
 // («турникет hikvision», «шлагбаум dahua»). Чем чаще фраза встречается,
 // тем выше она в подсказках.
@@ -927,7 +920,7 @@ export const getQuerySuggestions = (
   ];
 };
 
-// ─── Подсветка найденных слов ───────────────────────────────────────────────
+// Подсветка найденных слов
 // Возвращает отрезки [start, end] в исходном тексте, которые надо выделить.
 
 export const getHighlightRanges = (text, query) => {

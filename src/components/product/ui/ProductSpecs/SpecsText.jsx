@@ -15,7 +15,6 @@ export default function SpecsText({ text }) {
   return (
     <>
       {lines.map((line, i) => {
-        // Ручная разметка из админки: **Модель**: FF-Q24A
         const md = line.match(/^\s*\*\*(.+?)\*\*\s*:?\s*(.*)$/);
         const parts = md
           ? { label: md[1], value: ` ${md[2]}` }

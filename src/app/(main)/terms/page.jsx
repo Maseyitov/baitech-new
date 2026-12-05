@@ -1,4 +1,4 @@
-import TermsOfUse from '@/components/termofuse/TermOfUse'
+import TermsOfUse from '@/components/info/terms/TermsOfUse'
 import React from 'react'
 
 export const metadata = {

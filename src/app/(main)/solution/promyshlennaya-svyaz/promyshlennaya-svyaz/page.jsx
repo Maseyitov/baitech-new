@@ -1,5 +1,4 @@
-// /solution/promyshlennaya-svyaz/promyshlennaya-svyaz  ←  ZIP: 02. Промышленная связь
-import IndustrialComm from "@/components/solution-v2/pages/IndustrialComm";
+import IndustrialComm from "@/components/solution/pages/IndustrialComm";
 
 export const metadata = {
   title: "Промышленная связь — Байтех",

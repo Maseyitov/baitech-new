@@ -1,0 +1,576 @@
+.bts:where(.bts--sub) .phero--video .phero__bg {
+  background-image: none;
+}
+
+.bts:where(.bts--sub) .phero--video h1 {
+  font-size: clamp(32px, 4.4vw, 62px);
+  line-height: 1.05;
+}
+
+.bts:where(.bts--sub) .phero--video .phero__glass img {
+  width: 62%;
+}
+
+.bts:where(.bts--sub) .intro--solo {
+  padding-bottom: 70px;
+}
+
+.bts:where(.bts--sub) .intro--solo h2 {
+  max-width: 900px;
+}
+
+.bts:where(.bts--sub) .cond--ai .detect {
+  left: 22%;
+  top: 12%;
+  width: 56%;
+  height: 76%;
+  animation: none;
+  z-index: 3;
+}
+
+.bts:where(.bts--sub) .cond--ai .detect b {
+  position: absolute;
+  inset: 0;
+  font-size: 0;
+}
+
+.bts:where(.bts--sub) .cond--ai .detect mark {
+  position: absolute;
+  left: 50%;
+  bottom: -11px;
+  translate: -50% 0;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: var(--green);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.bts:where(.bts--sub) .cond--ai .scan {
+  z-index: 3;
+}
+
+.bts:where(.bts--sub) .cond--ai .cond__fx {
+  background: linear-gradient(160deg, #0d3878, #061a44);
+}
+
+.bts:where(.bts--sub) .comp__grid--5 {
+  grid-template-columns: repeat(6, 1fr);
+}
+
+.bts:where(.bts--sub) .comp__grid--5 > * {
+  grid-column: span 2;
+}
+
+.bts:where(.bts--sub) .comp__grid--5 > :nth-child(n + 4) {
+  grid-column: span 3;
+}
+
+@media (max-width: 1080px) {
+  .bts:where(.bts--sub) .comp__grid--5 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .bts:where(.bts--sub) .comp__grid--5 > *,
+  .bts:where(.bts--sub) .comp__grid--5 > :nth-child(n + 4) {
+    grid-column: auto;
+  }
+  .bts:where(.bts--sub) .comp__grid--5 > :last-child {
+    grid-column: 1/-1;
+  }
+}
+
+@media (max-width: 640px) {
+  .bts:where(.bts--sub) .comp__grid--5 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bts:where(.bts--sub) .comp__grid--5 > :last-child {
+    grid-column: auto;
+  }
+}
+
+.bts:where(.bts--sub) .phero--alarm .phero__bg {
+  background-image: none;
+}
+
+.bts:where(.bts--sub) .phero--alarm .phero__glass img {
+  width: 46%;
+}
+
+.bts:where(.bts--sub) .feat h2 {
+  margin-top: 14px;
+  font-size: clamp(28px, 3.4vw, 44px);
+  line-height: 1.1;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--navy);
+  text-wrap: balance;
+}
+
+.bts:where(.bts--sub) .comp__note {
+  margin-top: 10px;
+  font-size: 15px;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.74);
+}
+
+.bts:where(.bts--sub) .comp__note::first-letter {
+  text-transform: uppercase;
+}
+
+.bts:where(.bts--sub) .comp__note + ul {
+  margin-top: 10px;
+}
+
+.bts:where(.bts--sub) .hud--armed {
+  align-items: center;
+  gap: 8px;
+}
+
+.bts:where(.bts--sub) .hud--armed svg {
+  width: 20px;
+  height: 20px;
+  stroke: var(--green-2);
+  stroke-width: 2;
+}
+
+.bts:where(.bts--sub) .hud--armed span {
+  margin-left: 0;
+}
+
+.bts:where(.bts--sub) .feat .hud {
+  left: 20px;
+  right: auto;
+}
+
+.bts:where(.bts--sub) .phero--skud .phero__bg {
+  background-image: none;
+}
+
+.bts:where(.bts--sub) .phero--skud h1 {
+  font-size: clamp(32px, 4.4vw, 62px);
+  line-height: 1.05;
+}
+
+.bts:where(.bts--sub) .phero--skud .phero__glass img {
+  width: 36%;
+  border-radius: 10px;
+}
+
+.bts:where(.bts--sub) .cond__grid--4 {
+  margin-top: 0;
+}
+
+.bts:where(.bts--sub) .cond__grid--4 .cond__card p {
+  font-size: 24px;
+  letter-spacing: -0.01em;
+}
+
+.bts:where(.bts--sub) .cond--pass .cond__fx u {
+  left: 6%;
+  right: 6%;
+}
+
+.bts:where(.bts--sub) .cond--pass .cond__fx i {
+  animation-name: bts-pass;
+}
+
+@keyframes bts-pass {
+  from {
+    left: 6%;
+  }
+  to {
+    left: 94%;
+  }
+}
+
+.bts:where(.bts--sub) .cond--ring .cond__fx i {
+  left: 50%;
+  top: 50%;
+  width: 100px;
+  height: 100px;
+  margin: -50px;
+  border-radius: 50%;
+  border: 2px solid var(--green-2);
+  animation: bts-ring 3.6s linear infinite;
+}
+
+.bts:where(.bts--sub) .cond--ring .cond__fx i:nth-child(2) {
+  animation-delay: -1.2s;
+}
+
+.bts:where(.bts--sub) .cond--ring .cond__fx i:nth-child(3) {
+  animation-delay: -2.4s;
+}
+
+.bts:where(.bts--sub) .biz {
+  padding: 100px 0 110px;
+}
+
+.bts:where(.bts--sub) .biz__photo {
+  aspect-ratio: 21/8;
+  margin-bottom: 22px;
+}
+
+.bts:where(.bts--sub) .biz__photo .detect {
+  left: 44%;
+  top: 30%;
+  width: 14%;
+  height: 56%;
+}
+
+.bts:where(.bts--sub) .biz__grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 18px;
+}
+
+.bts:where(.bts--sub) .biz__grid > * {
+  grid-column: span 2;
+}
+
+.bts:where(.bts--sub) .biz__grid > :nth-child(-n + 2) {
+  grid-column: span 3;
+}
+
+.bts:where(.bts--sub) .gcard {
+  position: relative;
+  padding: 30px 30px 32px;
+  border-radius: 26px;
+  background: #fff;
+  border: 1px solid var(--line);
+  overflow: hidden;
+  transition:
+    transform 0.45s var(--ease),
+    box-shadow 0.45s,
+    border-color 0.3s;
+}
+
+.bts:where(.bts--sub) .gcard::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 5px;
+  background: linear-gradient(180deg, var(--green), var(--blue));
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 0.5s var(--ease);
+}
+
+.bts:where(.bts--sub).js .gcard.rv.is-in:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 30px 70px -28px rgba(14, 46, 91, 0.4);
+  border-color: rgba(43, 123, 255, 0.3);
+}
+
+.bts:where(.bts--sub) .gcard:hover::before {
+  transform: scaleY(1);
+}
+
+.bts:where(.bts--sub) .gcard em {
+  position: absolute;
+  right: 24px;
+  top: 16px;
+  font-style: normal;
+  font-size: 46px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(14, 46, 91, 0.14);
+}
+
+.bts:where(.bts--sub) .gcard h3 {
+  max-width: 82%;
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--navy);
+}
+
+.bts:where(.bts--sub) .gcard ul {
+  margin-top: 18px;
+  display: grid;
+  gap: 12px;
+}
+
+.bts:where(.bts--sub) .gcard li {
+  position: relative;
+  padding-left: 34px;
+  font-size: 15.5px;
+  line-height: 1.6;
+  color: #33435c;
+}
+
+.bts:where(.bts--sub) .gcard li::first-letter {
+  text-transform: uppercase;
+}
+
+.bts:where(.bts--sub) .gcard li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 2px;
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  background: var(--green)
+    url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%223%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M5 12.5l4.5 4.5L19 7.5%22/%3E%3C/svg%3E")
+    center/13px no-repeat;
+}
+
+.bts:where(.bts--sub) .comp__grid--6 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+@media (max-width: 1080px) {
+  .bts:where(.bts--sub) .biz__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .bts:where(.bts--sub) .biz__grid > *,
+  .bts:where(.bts--sub) .biz__grid > :nth-child(-n + 2) {
+    grid-column: auto;
+  }
+  .bts:where(.bts--sub) .biz__grid > :last-child {
+    grid-column: 1/-1;
+  }
+  .bts:where(.bts--sub) .comp__grid--6 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .bts:where(.bts--sub) .cond__grid--4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .bts:where(.bts--sub) .biz__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bts:where(.bts--sub) .biz__grid > :last-child {
+    grid-column: auto;
+  }
+  .bts:where(.bts--sub) .comp__grid--6 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bts:where(.bts--sub) .biz__photo {
+    aspect-ratio: 16/10;
+  }
+  .bts:where(.bts--sub) .biz {
+    padding-bottom: 72px;
+  }
+  .bts:where(.bts--sub) .cond__grid--4 .cond__card p {
+    font-size: 18px;
+  }
+}
+
+/* «СО при УСТА» */
+.bts:where(.bts--sub) .phero--usta .phero__bg {
+  background-image: none;
+}
+
+.bts:where(.bts--sub) .phero--usta h1 {
+  font-size: clamp(26px, 3.3vw, 46px);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+
+.bts:where(.bts--sub) .phero--usta .phero__sub::first-letter {
+  text-transform: uppercase;
+}
+
+.bts:where(.bts--sub) .phero--usta .phero__glass img {
+  width: 70%;
+}
+
+.bts:where(.bts--sub) .phero--usta .phero__art i {
+  border-color: rgba(255, 138, 61, 0.6);
+}
+
+.bts:where(.bts--sub) .phero--usta .phero__art s {
+  background: #ff8a3d;
+  box-shadow: 0 0 16px #ff8a3d;
+}
+
+.bts:where(.bts--sub) .intro__lead::first-letter {
+  text-transform: uppercase;
+}
+
+.bts:where(.bts--sub) .method {
+  margin-bottom: 16px;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--navy);
+}
+
+.bts:where(.bts--sub) .checks--tight {
+  gap: 10px;
+}
+
+.bts:where(.bts--sub) .checks--tight li {
+  padding-top: 14px;
+  padding-bottom: 14px;
+  font-weight: 600;
+  color: var(--navy);
+}
+
+.bts:where(.bts--sub) .checks--tight li::first-letter {
+  text-transform: uppercase;
+}
+
+.bts:where(.bts--sub) .checks--tight li::before {
+  top: 12px;
+}
+
+.bts:where(.bts--sub) .cond__lead {
+  margin-top: 14px;
+  font-size: 18px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.bts:where(.bts--sub) .cond__lead::first-letter {
+  text-transform: uppercase;
+}
+
+.bts:where(.bts--sub) .biz__grid--2 > *,
+.bts:where(.bts--sub) .biz__grid--2 > :nth-child(-n + 2) {
+  grid-column: span 3;
+}
+
+.bts:where(.bts--sub) .gcard > p {
+  margin-top: 14px;
+  font-size: 16px;
+  line-height: 1.65;
+  color: #33435c;
+}
+
+.bts:where(.bts--sub) .integ {
+  padding: 0 0 100px;
+}
+
+.bts:where(.bts--sub) .tri {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  counter-reset: t;
+}
+
+.bts:where(.bts--sub) .tri::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 27px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--green), var(--blue));
+}
+
+.bts:where(.bts--sub) .tri li {
+  position: relative;
+}
+
+.bts:where(.bts--sub) .tri b {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--green);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 800;
+  box-shadow: 0 10px 24px -8px rgba(0, 166, 81, 0.7);
+}
+
+.bts:where(.bts--sub) .tri p {
+  margin-top: 22px;
+  padding-right: 12px;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--navy);
+}
+
+.bts:where(.bts--sub) .feat__grid--lab {
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+}
+
+.bts:where(.bts--sub) .photo--tall {
+  aspect-ratio: 3/4;
+}
+
+.bts:where(.bts--sub) .arch--flat {
+  padding-top: 0;
+}
+
+.bts:where(.bts--sub) .reg__h {
+  text-transform: none;
+}
+
+.bts:where(.bts--sub) .reg__grid {
+  align-items: stretch;
+}
+
+.bts:where(.bts--sub) .brand--tk {
+  margin-top: 22px;
+}
+
+.bts:where(.bts--sub) .brand--tk p + p {
+  margin-top: 10px;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.bts:where(.bts--sub) .brand--tk p:first-of-type {
+  font-size: 19px;
+  font-weight: 700;
+}
+
+@media (max-width: 1080px) {
+  .bts:where(.bts--sub) .biz__grid--2 > *,
+  .bts:where(.bts--sub) .biz__grid--2 > :nth-child(-n + 2) {
+    grid-column: auto;
+  }
+  .bts:where(.bts--sub) .biz__grid--2 > :last-child {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 900px) {
+  .bts:where(.bts--sub) .tri {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+  }
+  .bts:where(.bts--sub) .tri::before {
+    left: 27px;
+    right: auto;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    height: auto;
+  }
+  .bts:where(.bts--sub) .tri li {
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    gap: 18px;
+    align-items: center;
+  }
+  .bts:where(.bts--sub) .tri p {
+    margin-top: 0;
+  }
+  .bts:where(.bts--sub) .feat__grid--lab {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bts:where(.bts--sub) .photo--tall {
+    aspect-ratio: 4/5;
+    max-width: 420px;
+  }
+  .bts:where(.bts--sub) .integ {
+    padding-bottom: 72px;
+  }
+}
+

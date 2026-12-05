@@ -27,7 +27,6 @@ $status-colors: (
   font-weight: 500;
   transition: background 0.2s;
 
-  // Оформить возврат — красная
   &--make {
     background: #e23a27;
     color: #fff;
@@ -35,7 +34,6 @@ $status-colors: (
     &:disabled { background: #f1a9a0; cursor: not-allowed; }
   }
 
-  // Отменить возврат — оранжевая
   &--cancel {
     background: #f39c12;
     color: #fff;

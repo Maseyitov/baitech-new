@@ -1,4 +1,3 @@
-/* Русский */
 const ru = {
   nav: {
     links: [

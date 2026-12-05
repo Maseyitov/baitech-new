@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Plus } from "lucide-react";
 import dynamic from "next/dynamic";
-import { AdminItem } from "@/components/admin/item/BannreCard";
+import { AdminItem } from "@/components/admin/banner-card/BannerCard";
 import {
   useBanners,
   useCreateBanner,

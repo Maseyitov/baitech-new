@@ -1,4 +1,4 @@
-import ResetPasswordCode, { ResetPasswordCodeContent } from '@/components/auth/resetpassword/ResetPassword'
+import ResetPasswordCode, { ResetPasswordCodeContent } from '@/components/auth/reset-password/ResetPassword'
 import React from 'react'
 import { Suspense } from 'react'
 

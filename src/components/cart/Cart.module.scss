@@ -1,4 +1,3 @@
-// ===== АНИМАЦИИ =====
 @keyframes fadeUp {
   from {
     opacity: 0;
@@ -48,7 +47,6 @@ $border: #e5e9f0;
   }
 }
 
-// ЗАГОЛОВОК
 .pageHead {
   margin-bottom: 20px;
   animation: fadeUp 0.4s ease both;
@@ -89,7 +87,6 @@ $border: #e5e9f0;
   line-height: 1.5;
 }
 
-// ПУСТАЯ КОРЗИНА
 .emptyCart {
   text-align: center;
   padding: 60px 20px;
@@ -190,7 +187,6 @@ $border: #e5e9f0;
   margin-bottom: 4px;
 }
 
-// РАЗМЕТКА
 .cartContent {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 340px;
@@ -264,7 +260,6 @@ $border: #e5e9f0;
   gap: 12px;
 }
 
-// КАРТОЧКА ТОВАРА
 .card {
   display: flex;
   align-items: stretch;
@@ -505,7 +500,6 @@ $border: #e5e9f0;
   }
 }
 
-// ИТОГО СПРАВА
 .summary {
   position: sticky;
   top: 20px;
@@ -605,7 +599,6 @@ $border: #e5e9f0;
   }
 }
 
-// КНОПКИ
 .btnPrimary {
   display: inline-flex;
   align-items: center;
@@ -674,7 +667,6 @@ $border: #e5e9f0;
   }
 }
 
-// СМЕТА
 .smeta {
   margin-top: 30px;
   background: white;
@@ -813,7 +805,6 @@ $border: #e5e9f0;
   }
 }
 
-// Заказчик + кнопка печати
 .smetaActions {
   display: flex;
   align-items: flex-end;
@@ -858,10 +849,6 @@ $border: #e5e9f0;
   }
 }
 
-// =====================================================================
-// АДАПТИВ КОРЗИНЫ
-// =====================================================================
-
 // Защита от «распирания» колонок длинным текстом
 .cartContent > * {
   min-width: 0;
@@ -901,7 +888,7 @@ $border: #e5e9f0;
   gap: 12px;
 }
 
-// ---------- 1245px и меньше: товары во всю ширину, «Ваш заказ» — плашка снизу ----------
+// 1245px и меньше: товары во всю ширину, «Ваш заказ» — плашка снизу
 @media (max-width: 1245px) {
   .cartContent {
     grid-template-columns: 1fr;
@@ -990,14 +977,13 @@ $border: #e5e9f0;
     white-space: nowrap;
   }
 
-  // Карточка товара чуть компактнее
   .imageBlock {
     width: 120px;
     height: 120px;
   }
 }
 
-// ---------- Планшет: 1020px и меньше ----------
+// Планшет: 1020px и меньше
 @media (max-width: 1020px) {
   .summary {
     grid-template-columns: minmax(0, 1fr) minmax(200px, 240px);
@@ -1025,7 +1011,7 @@ $border: #e5e9f0;
   } // на узком экране хватает «Выбрано» в кнопке
 }
 
-// ---------- Телефон: 768px и меньше ----------
+// Телефон: 768px и меньше
 @media (max-width: 768px) {
   .title {
     font-size: 22px;
@@ -1094,7 +1080,6 @@ $border: #e5e9f0;
     font-size: 17px;
   }
 
-  // Смета: таблица превращается в карточки
   .smetaHeader {
     flex-direction: column;
     align-items: stretch;
@@ -1175,7 +1160,7 @@ $border: #e5e9f0;
   }
 }
 
-// ---------- Маленький телефон: 400px и меньше ----------
+// Маленький телефон: 400px и меньше
 @media (max-width: 400px) {
   .imageBlock {
     width: 72px;

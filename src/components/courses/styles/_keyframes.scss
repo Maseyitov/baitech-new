@@ -1,4 +1,3 @@
-/* ===== Анимации ===== */
 @keyframes bt-pulse { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--brand) 60%, transparent); } 50% { box-shadow: 0 0 0 7px transparent; } }
 @keyframes bt-wordUp { from { transform: translateY(110%); } to { transform: none; } }
 @keyframes bt-fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }

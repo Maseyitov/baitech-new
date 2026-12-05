@@ -1,0 +1,233 @@
+// Разделы фильтров слева — как на Дельте: заголовок, «(2) ✕», стрелка, галочки
+
+.section {
+  border-top: 1px solid #f0f0f0;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.headButton {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px 0;
+  border: none;
+  background: none;
+  color: #333;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    color: #1e3a8a;
+  }
+
+  &:focus-visible {
+    outline: 2px solid rgba(30, 58, 138, 0.35);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}
+
+.title {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.badge {
+  color: #1e3a8a;
+  font-weight: 600;
+}
+
+// Кнопка ✕ — сброс только этого раздела
+.clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: #e5e9f0;
+  color: #475569;
+  cursor: pointer;
+
+  &:hover {
+    background: #1e3a8a;
+    color: #fff;
+  }
+}
+
+.chevron {
+  flex-shrink: 0;
+  color: #64748b;
+  transition: transform 0.25s ease;
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
+}
+
+.body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.3s ease;
+}
+
+.bodyOpen {
+  grid-template-rows: 1fr;
+}
+
+.bodyInner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.bodyOpen .bodyInner {
+  padding-bottom: 12px;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 6px;
+  border-radius: 6px;
+  font-size: 13px;
+  color: #374151;
+  cursor: pointer;
+  user-select: none;
+
+  &:hover {
+    background: #f5f7fb;
+  }
+}
+
+.optionChecked {
+  color: #1e3a8a;
+  font-weight: 500;
+}
+
+// Настоящий чекбокс прячем визуально, но оставляем для клавиатуры и экранных читалок
+.nativeCheckbox {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid #c3cad6;
+  border-radius: 4px;
+  background: #fff;
+  color: #fff;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
+}
+
+.optionChecked .box {
+  background: #1e3a8a;
+  border-color: #1e3a8a;
+}
+
+.nativeCheckbox:focus-visible + .box {
+  box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.25);
+}
+
+.label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.more {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  align-self: flex-start;
+  margin-top: 4px;
+  padding: 4px 6px;
+  border: none;
+  background: none;
+  color: #1e3a8a;
+  font-size: 13px;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.link {
+  display: block;
+  width: 100%;
+  padding: 7px 8px;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  color: #444;
+  font-size: 13px;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+
+  &:hover {
+    background: #f0f7ff;
+    color: #1e3a8a;
+  }
+}
+
+.linkActive {
+  background: #f0f7ff;
+  color: #1e3a8a;
+  font-weight: 600;
+}
+
+.empty {
+  padding: 6px;
+  font-size: 13px;
+  color: #8a94a6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .body,
+  .chevron {
+    transition: none;
+  }
+}
+
+// Без анимации при загрузке страницы (пока читаем сохранённое открыт/закрыт)
+.noAnim {
+  transition: none !important;
+}

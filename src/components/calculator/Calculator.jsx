@@ -1,6 +1,6 @@
 'use client';
 import React, { useState } from 'react';
-import { $api } from '../../../API/api';
+import { $api } from '@/lib/api/client';
 import { useTranslation } from 'react-i18next';
 import './Calculator.scss';
 
@@ -94,7 +94,6 @@ export default function Calculator() {
               </div>
             )}
 
-            {/* Шаг 1 */}
             {step === 0 && (
               <div className="calc-step">
                 <h3 className="calc-step__title">{t('calculator.step1Title')}</h3>
@@ -112,7 +111,6 @@ export default function Calculator() {
               </div>
             )}
 
-            {/* Шаг 2 */}
             {step === 1 && (
               <div className="calc-step">
                 <h3 className="calc-step__title">{t('calculator.step2Title')}</h3>
@@ -134,7 +132,6 @@ export default function Calculator() {
               </div>
             )}
 
-            {/* Шаг 3 */}
             {step === 2 && (
               <div className="calc-step">
                 <h3 className="calc-step__title">{t('calculator.step3Title')}</h3>
@@ -166,7 +163,6 @@ export default function Calculator() {
               </div>
             )}
 
-            {/* Шаг 4 */}
             {step === 3 && (
               <div className="calc-step">
                 <h3 className="calc-step__title">{t('calculator.step4Title')}</h3>
@@ -184,7 +180,6 @@ export default function Calculator() {
               </div>
             )}
 
-            {/* Шаг 5 */}
             {step === 4 && (
               <div className="calc-step">
                 <h3 className="calc-step__title">{t('calculator.step5Title')}</h3>
@@ -205,7 +200,6 @@ export default function Calculator() {
               </div>
             )}
 
-            {/* Результат */}
             {step === 5 && result && (
               <div className="calc-step">
                 <h3 className="calc-step__title">{t('calculator.resultTitle')}</h3>
@@ -251,7 +245,6 @@ export default function Calculator() {
             {error && <div className="calculator__error">{error}</div>}
           </div>
 
-          {/* Правая панель */}
           {step > 0 && step < 5 && (
             <div className="calculator__right">
               <h4 className="calc-choice__title">{t('calculator.yourChoice')}</h4>

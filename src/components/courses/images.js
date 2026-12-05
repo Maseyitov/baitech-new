@@ -1,4 +1,3 @@
-/* Картинки страницы курса. */
 import bullet from "./img/cilindricheskaya-kamera-hikvision.png"; // камера слева и в сцене монтажа
 import colorvu from "./img/kamera-hikvision-colorvu.png"; // купольная HiWatch по центру
 import dome from "./img/kupolnaya-kamera-hiwatch.png"; // панорамная камера справа (файл назван неточно, но картинка верная)

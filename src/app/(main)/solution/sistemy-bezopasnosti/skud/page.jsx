@@ -1,5 +1,4 @@
-// /solution/sistemy-bezopasnosti/skud  ←  ZIP: 09. Системы контроля и управления доступом
-import AccessControl from "@/components/solution-v2/pages/AccessControl";
+import AccessControl from "@/components/solution/pages/AccessControl";
 
 export const metadata = {
   title: "СКУД — Байтех",

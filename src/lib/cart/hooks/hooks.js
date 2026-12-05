@@ -34,7 +34,6 @@ export const useCart = () => {
   });
 };
 
-// Добавление товара
 export const useCreateCartItem = () => {
   const applyCart = useApplyCartResponse();
 
@@ -45,7 +44,6 @@ export const useCreateCartItem = () => {
   });
 };
 
-// Изменение количества
 export const useUpdateCartItem = () => {
   const applyCart = useApplyCartResponse();
 
@@ -55,7 +53,6 @@ export const useUpdateCartItem = () => {
   });
 };
 
-// Удаление товара
 export const useDeleteCartItem = () => {
   const applyCart = useApplyCartResponse();
 
@@ -65,7 +62,6 @@ export const useDeleteCartItem = () => {
   });
 };
 
-// Очистка корзины
 export const useClearCart = () => {
   const queryClient = useQueryClient();
 

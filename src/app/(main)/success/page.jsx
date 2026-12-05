@@ -1,4 +1,3 @@
-// src/app/(main)/success/page.jsx
 "use client";
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -6,7 +5,7 @@ import Link from "next/link";
 import { useTranslation } from "react-i18next";
 import { toast } from "react-hot-toast";
 import { Download, Copy, AlertTriangle, Eye } from "lucide-react";
-import styles from "@/components/guestOrder/GuestOrder.module.scss";
+import styles from "@/components/cart/guest-order/GuestOrder.module.scss";
 import PageBreadcrumbs from "@/components/ui/pageBreadcrumbs/PageBreadcrumbs";
 import {
   formatOrderNumber,

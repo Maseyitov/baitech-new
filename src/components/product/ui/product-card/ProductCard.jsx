@@ -171,10 +171,10 @@ const ProductCard = ({ productId }) => {
         <div
           className={`product__info ${isHighPrice || !isAvailable ? "product__info--compact" : ""}`}
         >
-          <h1>
+          <p className="product__article">
             {t("productCard.article")}: {product.article || "-"}
-          </h1>
-          <p className="product__desc">{productName}</p>
+          </p>
+          <h1 className="product__desc">{productName}</h1>
           <p
             className="product__descip line-clamp-3"
             title={productDescription}
@@ -221,7 +221,6 @@ const ProductCard = ({ productId }) => {
             </>
           )}
 
-          {/* В наличии — счётчик и корзина */}
           {!isHighPrice && isAvailable && (
             <div className="product__actions">
               <div className="counter">

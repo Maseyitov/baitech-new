@@ -1,5 +1,4 @@
-// /solution/promyshlennaya-svyaz/opoveshchenie  ←  ZIP: 03. Объектовое и локальное оповещение
-import ObjectNotification from "@/components/solution-v2/pages/ObjectNotification";
+import ObjectNotification from "@/components/solution/pages/ObjectNotification";
 
 export const metadata = {
   title: "Объектовое и локальное оповещение — Байтех",

@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useCreateDiller } from '../../../lib/diler/hook';
+import { useCreateDiller } from '../../../lib/dealer/hook';
 
 export default function Diller() {
   const { t } = useTranslation();

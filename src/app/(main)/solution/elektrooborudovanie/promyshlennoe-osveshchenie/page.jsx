@@ -1,5 +1,4 @@
-// /solution/elektrooborudovanie/promyshlennoe-osveshchenie  ←  ZIP: 13. Современные системы промышленного освещения
-import IndustrialLighting from "@/components/solution-v2/pages/IndustrialLighting";
+import IndustrialLighting from "@/components/solution/pages/IndustrialLighting";
 
 export const metadata = {
   title: "Промышленное освещение — Байтех",

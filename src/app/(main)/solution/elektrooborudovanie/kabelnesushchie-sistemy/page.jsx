@@ -1,5 +1,4 @@
-// /solution/elektrooborudovanie/kabelnesushchie-sistemy  ←  ZIP: 11. Кабеленесущие системы
-import CableSystems from "@/components/solution-v2/pages/CableSystems";
+import CableSystems from "@/components/solution/pages/CableSystems";
 
 export const metadata = {
   title: "Кабеленесущие системы — Байтех",

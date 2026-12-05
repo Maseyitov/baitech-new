@@ -8,7 +8,6 @@ const CATEGORIES = [
   { id: 'certificates_and_licenses', label: 'Сертификаты и лицензии' },
 ];
 
-// Названия категорий товаров для фильтрации баннеров
 const BANNER_TITLES = [
   { id: '', label: 'Без категории (обычный)' },
   { id: 'Комплектующие ПК', label: 'Комплектующие ПК' },
@@ -61,7 +60,6 @@ const ImageCropModal = ({ isOpen, setIsOpen, onSave, category, isUploading, init
       setSelectedCategory(cat);
       setZoom(initialData.zoom || 50);
 
-      // Определяем bannerTitle из title
       const existingTitle = initialData.title || "";
       const matchedTitle = BANNER_TITLES.find(
         (t) => t.id && t.id.toLowerCase() === existingTitle.toLowerCase()
@@ -219,7 +217,6 @@ const ImageCropModal = ({ isOpen, setIsOpen, onSave, category, isUploading, init
             </div>
 
             <div className="px-6 py-4 space-y-4 max-h-[65vh] overflow-y-auto">
-              {/* Категория баннера */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Категория баннера *</label>
                 <select
@@ -271,7 +268,6 @@ const ImageCropModal = ({ isOpen, setIsOpen, onSave, category, isUploading, init
                 </div>
               )}
 
-              {/* Описание */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Описание</label>
                 <textarea
@@ -282,7 +278,6 @@ const ImageCropModal = ({ isOpen, setIsOpen, onSave, category, isUploading, init
                 />
               </div>
 
-              {/* Solution мульти-изображения */}
               {isSolution && (
                 <div>
                   <div className="flex items-center justify-between mb-2">
@@ -339,7 +334,6 @@ const ImageCropModal = ({ isOpen, setIsOpen, onSave, category, isUploading, init
                     </div>
                   )}
 
-                  {/* Дропзон для замены фото */}
                   <Dropzone onDrop={handleDrop} multiple={false} accept={{ 'image/*': [] }}>
                     {({ getRootProps, getInputProps, isDragActive }) => (
                       <div

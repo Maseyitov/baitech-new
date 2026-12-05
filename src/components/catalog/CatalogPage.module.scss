@@ -1,0 +1,775 @@
+.catalogPage {
+  padding: 30px 0px;
+  // Тень плиток категорий (запас 4px) не должна давать горизонтальную прокрутку страницы.
+  // clip, а не hidden — не ломает position: sticky у фильтров
+  overflow-x: clip;
+  @media (max-width: 1200px) {
+    padding: 20px 20px;
+  }
+  @media (max-width: 768px) {
+    padding: 20px 15px;
+  }
+}
+
+.layout {
+  display: flex;
+  gap: 24px;
+}
+.mobileFilterBar {
+  display: none;
+
+  @media (max-width: 768px) {
+    display: block;
+  }
+}
+
+.desktopOnly {
+  @media (max-width: 768px) {
+    display: none !important;
+  }
+}
+.breadcrumbs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 20px;
+  font-size: 13px;
+}
+
+.breadcrumbItem {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.breadcrumbSep {
+  color: #bbb;
+}
+
+.breadcrumbLink {
+  color: #005bff;
+  text-decoration: none;
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.breadcrumbCurrent {
+  color: #333;
+  font-weight: 500;
+}
+
+.subcategoryList {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 8px;
+}
+
+.subcategoryItem {
+  padding: 8px 10px;
+  font-size: 13px;
+  color: #444;
+  background: none;
+  border: none;
+  border-radius: 4px;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.15s;
+
+  &:hover {
+    background: #f0f7ff;
+    color: #005bff;
+  }
+}
+
+.subcategoryActive {
+  background: #f0f7ff;
+  color: #005bff;
+  font-weight: 500;
+}
+.sidebar {
+  width: 310px;
+  flex-shrink: 0;
+  background: white;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  padding: 20px;
+  height: fit-content;
+
+  .filterTitle {
+    font-weight: 700;
+    font-size: 16px;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    color: #333;
+  }
+
+  .filterGroup {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-top: 1px solid #f0f0f0;
+    font-size: 14px;
+    cursor: pointer;
+    color: #444;
+
+    &:hover {
+      color: #1e3a8a;
+    }
+  }
+
+  .applyBtn {
+    width: 100%;
+    background: #1e3a8a; // Темно-синий Delta
+    color: white;
+    border: none;
+    padding: 12px;
+    border-radius: 4px;
+    font-weight: 600;
+    margin-top: 15px;
+    cursor: pointer;
+    transition: background 0.2s;
+
+    &:hover {
+      background: #162d6b;
+    }
+  }
+}
+
+.main {
+  flex-grow: 1;
+}
+
+.toolbar {
+  display: flex;
+  justify-content: flex-end;
+  background: white;
+  padding: 10px 15px;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  margin-bottom: 20px;
+}
+
+.viewToggle {
+  display: flex;
+  gap: 12px;
+
+  svg {
+    cursor: pointer;
+    color: #999;
+    transition: color 0.2s;
+
+    &.active {
+      color: #1e3a8a; // Подсветка активного режима
+    }
+
+    &:hover:not(.active) {
+      color: #666;
+    }
+  }
+}
+
+// ЛОГИКА СЕТКИ И СПИСКА
+
+.grid {
+  display: grid;
+  gap: 16px;
+  transition: all 0.3s ease;
+
+  &.grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  // Режим: Список (1 в ряд, компактно)
+  &.list {
+    grid-template-columns: 1fr;
+  }
+
+  // Режим: Полный (1 в ряд, подробно)
+  &.full {
+    grid-template-columns: 1fr;
+  }
+}
+
+.loadMore {
+  display: block;
+  margin: 30px auto;
+  padding: 10px 40px;
+  background: white;
+  border: 1px solid #1e3a8a;
+  color: #1e3a8a;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: 600;
+
+  &:hover {
+    background: #1e3a8a;
+    color: white;
+  }
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 30px auto 0;
+  flex-wrap: wrap;
+}
+
+.pageBtn {
+  min-width: 38px;
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid #d0d7e2;
+  background: #fff;
+  border-radius: 8px;
+  color: #1e3a8a;
+  cursor: pointer;
+  font-weight: 600;
+
+  &:hover:not(:disabled) {
+    border-color: #1e3a8a;
+    background: #f0f7ff;
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+
+.pageNavBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: 0;
+  white-space: nowrap;
+}
+
+.pageBtnActive {
+  background: #1e3a8a;
+  color: #fff;
+  border-color: #1e3a8a;
+}
+
+.loader {
+  display: flex;
+  justify-content: center;
+  padding: 100px;
+  font-size: 18px;
+  color: #666;
+}
+
+@media (max-width: 1100px) {
+  .grid.grid {
+    grid-template-columns: repeat(2, 1fr);
+    &.list {
+      grid-template-columns: 1fr;
+    }
+
+    // Режим: Полный (1 в ряд, подробно)
+    &.full {
+      grid-template-columns: 1fr;
+    }
+  }
+}
+
+@media (max-width: 900px) {
+  .layout {
+    flex-direction: column;
+  }
+  .sidebar {
+    width: 100%;
+  }
+  .grid.grid {
+    gap: 5px;
+    grid-template-columns: repeat(2, 1fr);
+    &.list {
+      grid-template-columns: 1fr;
+    }
+
+    &.full {
+      grid-template-columns: 1fr;
+    }
+  }
+}
+@media (max-width: 768px) {
+  .layout {
+    flex-direction: column;
+  }
+  .sidebar {
+    width: 100%;
+  }
+  .grid.grid {
+    gap: 5px;
+    grid-template-columns: repeat(1, 1fr);
+    &.list {
+      grid-template-columns: 1fr;
+    }
+
+    &.full {
+      grid-template-columns: 1fr;
+    }
+  }
+}
+.filterSection {
+  margin-bottom: 15px;
+}
+
+.filterOptions {
+  padding: 10px 5px;
+  max-height: 200px;
+  overflow-y: auto; // Если брендов много
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.checkboxLabel {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font-size: 13px;
+  color: #555;
+
+  input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+  }
+
+  &:hover {
+    color: #1a365d;
+  }
+}
+
+.resetBtn {
+  width: 100%;
+  margin-top: 20px;
+  padding: 8px;
+  background: transparent;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 12px;
+  cursor: pointer;
+  &:hover {
+    background: #f5f5f5;
+  }
+}
+.priceInputs {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+
+  input {
+    width: 50%;
+    padding: 8px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 14px;
+    outline: none;
+    &:focus {
+      border-color: #1e3a8a;
+    }
+  }
+
+  .pagination {
+    gap: 6px;
+  }
+
+  .pageBtn {
+    min-width: 34px;
+    height: 34px;
+    padding: 0 10px;
+    font-size: 13px;
+  }
+
+  .pageNavBtn {
+    padding: 0;
+  }
+}
+
+.priceRangeValues {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+  font-size: 13px;
+  color: #475569;
+}
+
+.priceSlider {
+  position: relative;
+  height: 26px;
+  margin-top: 12px;
+}
+
+.priceSliderTrack {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 10px;
+  height: 6px;
+  background: #d9e0ea;
+  border-radius: 999px;
+}
+
+.priceSliderRange {
+  position: absolute;
+  top: 10px;
+  height: 6px;
+  background: #1e3a8a;
+  border-radius: 999px;
+}
+
+.priceThumb {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 26px;
+  margin: 0;
+  background: transparent;
+  pointer-events: none;
+  appearance: none;
+  -webkit-appearance: none;
+
+  &::-webkit-slider-thumb {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 2px solid #1e3a8a;
+    background: #fff;
+    cursor: pointer;
+    pointer-events: auto;
+    -webkit-appearance: none;
+  }
+
+  &::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 2px solid #1e3a8a;
+    background: #fff;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+
+  &::-moz-range-track {
+    background: transparent;
+    border: none;
+  }
+}
+
+.priceThumbMin {
+}
+
+.priceThumbMax {
+}
+
+.scrollArea {
+  max-height: 200px;
+  overflow-y: auto;
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.scrollArea::-webkit-scrollbar {
+  width: 5px;
+  border-radius: 6px;
+  background-color: #0e2e5b;
+}
+
+.checkbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  input {
+    cursor: pointer;
+  }
+}
+
+.clearIcon {
+  cursor: pointer;
+  color: #ff4d4d;
+  &:hover {
+    transform: scale(1.1);
+  }
+}
+
+.emptySearch {
+  color: #8a94a6;
+  font-size: 13px;
+  padding: 6px 0;
+}
+
+.applyBtn {
+  width: 100%;
+  background: #1a365d; // Тёмно-синий
+  color: white;
+  border: none;
+  padding: 12px;
+  border-radius: 4px;
+  font-weight: 600;
+  margin-top: 20px;
+  cursor: pointer;
+  &:hover {
+    background: #132a4a;
+  }
+}
+
+.breadcrumbLink {
+  color: #6b7280;
+  transition: color 0.15s;
+
+  &:hover {
+    color: #005bff;
+  }
+}
+
+.breadcrumbCurrent {
+  color: #005bff;
+  font-weight: 600;
+}
+
+.breadcrumbSep {
+  color: #9ca3af;
+}
+
+.breadcrumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  row-gap: 4px;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.breadcrumbItem {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.breadcrumbLink,
+.breadcrumbCurrent {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.breadcrumbSep {
+  flex-shrink: 0;
+}
+
+@media (max-width: 480px) {
+  .breadcrumbs {
+    font-size: 12px;
+  }
+
+  .breadcrumbLink,
+  .breadcrumbCurrent {
+    max-width: 140px;
+  }
+}
+
+@media (max-width: 350px) {
+  .breadcrumbs {
+    font-size: 11px;
+  }
+
+  .breadcrumbLink,
+  .breadcrumbCurrent {
+    max-width: 100px;
+  }
+}
+
+// Добавить в САМЫЙ КОНЕЦ CatalogPage.module.scss
+// Панель над товарами: слева сортировка, кол-во и «Найдено», справа вид.
+// Селекторы вложены в .toolbar, поэтому перебивают старые стили панели
+// (например justify-content: flex-end), даже если те объявлены ниже.
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  width: 100%;
+
+  .toolbarControls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    min-width: 0;
+    // Прижимает блок к левому краю, а переключатели вида — к правому
+    margin-right: auto;
+  }
+
+  .foundCount {
+    margin-left: 6px;
+    color: #6b7280;
+    font-size: 13px;
+    font-weight: 400;
+    white-space: nowrap;
+  }
+
+  .viewToggle {
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+}
+
+@media (max-width: 576px) {
+  .toolbar {
+    .toolbarControls {
+      width: 100%;
+    }
+
+    .foundCount {
+      width: 100%;
+      order: -1;
+      margin-left: 0;
+    }
+  }
+}
+
+// Добавить в САМЫЙ КОНЕЦ CatalogPage.module.scss
+// Заголовок категории и поля цены «от — до»
+
+.pageTitle {
+  margin: 0 0 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e0e0e0;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #333;
+  word-break: break-word;
+
+  @media (max-width: 768px) {
+    font-size: 20px;
+    margin-top: 8px;
+  }
+}
+
+.sidebar .priceInputs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+
+  input {
+    width: 100%;
+    min-width: 0;
+    padding: 7px 8px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 13px;
+    outline: none;
+    -moz-appearance: textfield;
+
+    &::-webkit-outer-spin-button,
+    &::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    &:focus {
+      border-color: #1e3a8a;
+    }
+  }
+
+  .priceDash,
+  .priceCurrency {
+    flex-shrink: 0;
+    font-size: 13px;
+    color: #6b7280;
+  }
+}
+
+// Цена в фильтре — как у Delta
+
+.priceInputs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+
+  // старое правило «input { width: 50% }» здесь не нужно
+  input {
+    width: 100%;
+  }
+}
+
+.priceField {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 36px;
+  padding: 0 8px;
+  border: 1px solid #d5dbe5;
+  border-radius: 6px;
+  background: #fff;
+  cursor: text;
+  transition: border-color 0.15s;
+
+  &:focus-within {
+    border-color: #0e2e5b;
+  }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: none !important;
+    outline: none;
+    background: transparent;
+    font-size: 14px;
+    color: #1d2433;
+    -moz-appearance: textfield;
+
+    &::-webkit-outer-spin-button,
+    &::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+  }
+}
+
+.priceSuffix {
+  flex-shrink: 0;
+  font-size: 13px;
+  color: #6b7486;
+}
+
+.priceDash {
+  flex-shrink: 0;
+  color: #6b7486;
+}
+
+// Подписи под ползунком: минимальная и максимальная цена (не меняются)
+.priceBounds {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+  font-size: 12px;
+  color: #6b7486;
+}

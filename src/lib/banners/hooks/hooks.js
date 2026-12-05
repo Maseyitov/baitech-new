@@ -4,7 +4,6 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'react-hot-toast';
 import { bannerService } from '../api/api';
 
-// Получить список баннеров
 export const useBanners = (category) => {
   return useQuery({
     queryKey: ['banners', category],
@@ -14,7 +13,6 @@ export const useBanners = (category) => {
   });
 };
 
-// Получить один баннер
 export const useBanner = (id) => {
   return useQuery({
     queryKey: ['banners', id],
@@ -23,7 +21,6 @@ export const useBanner = (id) => {
   });
 };
 
-// Создать баннер
 export const useCreateBanner = () => {
   const queryClient = useQueryClient();
   
@@ -55,7 +52,6 @@ export const useCreateBanner = () => {
   });
 };
 
-// Обновить баннер
 export const useUpdateBanner = () => {
   const queryClient = useQueryClient();
   
@@ -77,7 +73,6 @@ export const useUpdateBanner = () => {
   });
 };
 
-// Частичное обновление баннера
 export const usePartialUpdateBanner = () => {
   const queryClient = useQueryClient();
   
@@ -95,7 +90,6 @@ export const usePartialUpdateBanner = () => {
   });
 };
 
-// Удалить баннер
 export const useDeleteBanner = () => {
   const queryClient = useQueryClient();
   

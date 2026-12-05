@@ -69,7 +69,6 @@ useEffect(() => {
   }
 }, [totalPages, page, isLoading]);
 
-  // --- Модальные окна ---
   const openActionModal = (product) => {
     setSelectedProduct(product);
     setIsActionModalOpen(true);
@@ -270,7 +269,6 @@ useEffect(() => {
         )}
       </div>
 
-      {/* Модал: Действия */}
       {isActionModalOpen && selectedProduct && (
         <div className="modal-overlay" onClick={closeActionModal}>
           <div
@@ -311,7 +309,6 @@ useEffect(() => {
         </div>
       )}
 
-      {/* Модал: Изменить статус */}
       {isStatusModalOpen && selectedProduct && (
         <div className="modal-overlay" onClick={closeStatusModal}>
           <div
@@ -345,7 +342,6 @@ useEffect(() => {
         </div>
       )}
 
-      {/* Модал: Удаление */}
       {isDeleteModalOpen && selectedProduct && (
         <div className="modal-overlay" onClick={closeDeleteModal}>
           <div
@@ -359,7 +355,7 @@ useEffect(() => {
             <div className="modal-body">
               <p>
                 Вы точно уверены, что хотите удалить товар{" "}
-                <strong>"{selectedProduct.name}"?</strong>
+                <strong>&quot;{selectedProduct.name}&quot;?</strong>
               </p>
               <div className="delete-actions">
                 <button className="cancel-btn" onClick={closeDeleteModal}>

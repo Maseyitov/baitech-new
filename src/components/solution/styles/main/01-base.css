@@ -1,0 +1,115 @@
+/* Байтех · Решения — общий стиль (из ZIP, изолирован под .bts) */
+@font-face {
+  font-family: "BTS Manrope";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url(../fonts/manrope-cyrillic-ext-wght-normal.woff2) format("woff2");
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+
+@font-face {
+  font-family: "BTS Manrope";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url(../fonts/manrope-cyrillic-wght-normal.woff2) format("woff2");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+@font-face {
+  font-family: "BTS Manrope";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url(../fonts/manrope-latin-wght-normal.woff2) format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Байтех · Решения */
+.bts {
+  --navy: #0e2e5b;
+  --navy-2: #173b72;
+  --deep: #020d30;
+  --ink: #0b1730;
+  --green: #00a651;
+  --green-2: #00c263;
+  --blue: #2b7bff;
+  --bg: #f5f7fa;
+  --card: #fff;
+  --line: #e3e8f0;
+  --mute: #5b6b82;
+  --r: 22px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --shadow: 0 18px 50px -18px rgba(14, 46, 91, 0.28);
+}
+
+.bts * {
+  box-sizing: border-box;
+}
+
+.bts {
+  scroll-behavior: smooth;
+  scroll-padding-top: 90px;
+  overflow-x: clip;
+}
+
+.bts {
+  margin: 0;
+  font-family:
+    "BTS Manrope",
+    Manrope,
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Arial,
+    sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+.bts img,
+.bts video {
+  display: block;
+  max-width: 100%;
+}
+
+.bts a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.bts h1,
+.bts h2,
+.bts h3,
+.bts h4,
+.bts p,
+.bts ul,
+.bts ol,
+.bts figure {
+  margin: 0;
+  padding: 0;
+}
+
+.bts ul,
+.bts ol {
+  list-style: none;
+}
+
+.bts .wrap {
+  width: min(1240px, 100% - 40px);
+  margin-inline: auto;
+}
+
+.bts svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+

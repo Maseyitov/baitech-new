@@ -1,5 +1,4 @@
 .bt-course {
-  /* ===== Отзывы ===== */
   .revs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
   .rev { margin: 0; background: var(--bg-2); border-radius: var(--r); padding: 28px; display: flex; flex-direction: column; gap: 20px; transition: transform .4s, box-shadow .4s; }
   .rev:hover { transform: translateY(-6px); box-shadow: 0 30px 50px -30px rgba(10,31,68,.4); }

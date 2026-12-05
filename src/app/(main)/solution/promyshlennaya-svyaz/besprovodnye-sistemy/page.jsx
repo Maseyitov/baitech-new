@@ -1,5 +1,4 @@
-// /solution/promyshlennaya-svyaz/besprovodnye-sistemy  ←  ZIP: 05. Беспроводные системы связи
-import WirelessComm from "@/components/solution-v2/pages/WirelessComm";
+import WirelessComm from "@/components/solution/pages/WirelessComm";
 
 export const metadata = {
   title: "Беспроводные системы связи — Байтех",

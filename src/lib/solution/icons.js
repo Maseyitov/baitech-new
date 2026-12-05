@@ -1,4 +1,4 @@
-// ─── ИМПОРТЫ ВСЕХ ИКОНОК (те же файлы, что и в CorporateBlock.jsx) ───
+// ИМПОРТЫ ВСЕХ ИКОНОК (те же файлы, что и в CorporateBlock.jsx)
 // ВАЖНО: если у алиаса "@/assets/..." не настроен, замени на относительный
 // путь от этого файла (lib/solution/icons.js) до папки assets, например
 import IconTopologyStar from '../../../assets/svg/icon_prom_sv_blue (1).svg';
@@ -25,7 +25,7 @@ import IconSistemaChasogikasii  from '../../../assets/svg/icon_besp_shir_dost-bl
 import IconBesprovonyeradiolinia    from '../../../assets/svg/icon_sis_chas-blue-mirrored.svg';
 
 
-// ─── ВСПОМОГАТЕЛЬНАЯ ФУНКЦИЯ: рендерит импортированную картинку как <img> ───
+// ВСПОМОГАТЕЛЬНАЯ ФУНКЦИЯ: рендерит импортированную картинку как <img>
 // next/image-импорт svg/png — это объект вида { src, width, height } либо строка,
 // поэтому вытаскиваем .src, если он есть.
 function img(source, alt = '') {
@@ -33,7 +33,7 @@ function img(source, alt = '') {
   return <img src={url} alt={alt} className="w-full h-full object-contain" />;
 }
 
-// ─── МАППИНГ ИКОНОК (зеркало ICON_MAP из CorporateBlock.jsx) ───
+// МАППИНГ ИКОНОК (зеркало ICON_MAP из CorporateBlock.jsx)
 const icons = {
   'topology-star':   img(IconTopologyStar),
   'bell':            img(IconBell),
@@ -55,7 +55,7 @@ const icons = {
   'wireless-access': img(IconSistemaChasogikasii),
   'wireless-line':   img(IconBesprovonyeradiolinia),
 
-  // ─── старые ручные SVG-иконки, которых нет среди файлов выше ───
+  // старые ручные SVG-иконки, которых нет среди файлов выше
   // (оставлены на случай, если где-то используются другие ключи)
   'building-store': <svg viewBox="0 0 64 64" fill="none"><path d="M8 24l6-14h36l6 14" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"/><path d="M8 24a8 8 0 0016 0 8 8 0 0016 0 8 8 0 0016 0" stroke="currentColor" strokeWidth="2.5"/><path d="M8 32v22h48V32" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"/><rect x="24" y="38" width="16" height="16" rx="2" stroke="currentColor" strokeWidth="2.5"/></svg>,
   home: <svg viewBox="0 0 64 64" fill="none"><path d="M6 30L32 8l26 22" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/><path d="M12 26v26h40V26" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"/><rect x="24" y="36" width="16" height="16" rx="2" stroke="currentColor" strokeWidth="2.5"/></svg>,

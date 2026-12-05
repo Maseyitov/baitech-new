@@ -1,9 +1,9 @@
 .bt-course {
-  /* ===== Схема системы ===== */
   .sys-wrap { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 20px; align-items: center; }
   .sys-wrap > * { min-width: 0; }
-  .sys-card { background: var(--surface); border-radius: var(--r); padding: 24px; overflow-x: auto; display: flex; align-items: center; }
-  .sys { min-width: 640px; width: 100%; height: auto; }
+  /* Схема всегда целиком вписывается в блок (как на страницах «Решения»), без полосы прокрутки */
+  .sys-card { background: var(--surface); border-radius: var(--r); padding: 24px; overflow: hidden; display: flex; align-items: center; }
+  .sys { width: 100%; height: auto; }
   .sys .comp { transition: opacity .35s; }
   .sys[data-active] .comp { opacity: .18; }
   .sys[data-active="cam"] .comp.cam, .sys[data-active="sw"] .comp.sw, .sys[data-active="nvr"] .comp.nvr, .sys[data-active="view"] .comp.view { opacity: 1; }
@@ -20,7 +20,7 @@
   .lg b { font-family: var(--f-display); font-size: 17px; font-weight: 600; }
   .lg span { color: var(--muted); font-size: 14px; line-height: 1.45; }
   .lg em { grid-column: 2; font-style: normal; font-size: 12px; font-weight: 600; color: var(--brand); }
-  /* Схеме нужно не меньше 640px: если рядом с подписями места не хватает, ставим подписи под схему (в 2 колонки) */
+  /* Если рядом с подписями схеме тесно, ставим подписи под схему (в 2 колонки) */
   @media (max-width: 1100px) {
     .sys-wrap { grid-template-columns: 1fr; }
     .legend { grid-template-columns: 1fr 1fr; }
@@ -30,7 +30,6 @@
   @media (max-width: 720px) {
     .sys-wrap { padding: 10px !important; border-radius: 22px !important; gap: 12px; }
     .sys-card { padding: 10px 6px; overflow: visible; border-radius: 18px; }
-    .sys { min-width: 0; }
     .sys { overflow: visible; }
     .sys .lbl { font-size: 20px; }
     .sys .sub { display: none; }

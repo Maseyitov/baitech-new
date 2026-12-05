@@ -1,0 +1,397 @@
+/* живая схема: узлы с фото и бегущие сигналы */
+.bts:where(.bts--sub) .fmap {
+  position: relative;
+  display: grid;
+  gap: 50px 54px;
+  padding: 34px 30px;
+  border-radius: 28px;
+  background: #fff;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+
+.bts:where(.bts--sub) .fmap__wires {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+}
+
+.bts:where(.bts--sub) .fmap__wires .w {
+  stroke: #c9d6ea;
+  stroke-width: 2;
+}
+
+.bts:where(.bts--sub) .fmap__wires .f {
+  stroke: var(--blue);
+  stroke-width: 2;
+  stroke-dasharray: 5 11;
+  animation: bts-dash 1s linear infinite;
+}
+
+.bts:where(.bts--sub) .fmap__wires .f.rev {
+  animation-direction: reverse;
+}
+
+.bts:where(.bts--sub) .fmap__wires .hd {
+  fill: var(--blue);
+  stroke: none;
+}
+
+.bts:where(.bts--sub) .fmap__wires circle {
+  fill: var(--green);
+  stroke: #fff;
+  stroke-width: 2;
+  filter: drop-shadow(0 0 5px rgba(0, 166, 81, 0.8));
+}
+
+.bts:where(.bts--sub) .fnode {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px 10px;
+  border-radius: 18px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  text-align: center;
+  animation: bts-fpulse 6s ease-in-out infinite;
+  animation-delay: calc(var(--st, 0) * 0.9s);
+}
+
+.bts:where(.bts--sub) .fnode img {
+  width: 66px;
+  height: 66px;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 10px rgba(14, 46, 91, 0.22));
+}
+
+.bts:where(.bts--sub) .fnode span {
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--navy);
+}
+
+.bts:where(.bts--sub) .fnode--core {
+  background: linear-gradient(160deg, #eaf3ff, #f1fff8);
+  border-color: rgba(43, 123, 255, 0.45);
+  box-shadow: 0 0 0 6px rgba(43, 123, 255, 0.07);
+}
+
+.bts:where(.bts--sub) .fnode--core img {
+  width: 104px;
+  height: 104px;
+}
+
+.bts:where(.bts--sub) .fnode--core span {
+  font-size: 15px;
+}
+
+@keyframes bts-fpulse {
+  0%,
+  12%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(0, 166, 81, 0);
+    border-color: var(--line);
+  }
+  5% {
+    box-shadow: 0 0 0 5px rgba(0, 166, 81, 0.22);
+    border-color: var(--green);
+  }
+}
+
+.bts:where(.bts--sub) .fnode--core {
+  animation-name: bts-fpulse-core;
+}
+
+@keyframes bts-fpulse-core {
+  0%,
+  12%,
+  100% {
+    box-shadow: 0 0 0 6px rgba(43, 123, 255, 0.07);
+  }
+  5% {
+    box-shadow: 0 0 0 9px rgba(0, 166, 81, 0.25);
+  }
+}
+
+.bts:where(.bts--sub) .fmap__orig {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  z-index: 2;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: #fff
+    url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%230E2E5B%22 stroke-width=%222%22 stroke-linecap=%22round%22%3E%3Ccircle cx=%2211%22 cy=%2211%22 r=%226%22/%3E%3Cpath d=%22M20 20l-4.500-4.500%22/%3E%3C/svg%3E")
+    center/20px no-repeat;
+  cursor: zoom-in;
+  transition:
+    transform 0.3s var(--ease),
+    border-color 0.3s;
+}
+
+.bts:where(.bts--sub) .fmap__orig:hover {
+  transform: scale(1.1);
+  border-color: var(--blue);
+}
+
+.bts:where(.bts--sub) .fmap--fire {
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-areas: "det pka pka sou" "det pka pka aupt" "mcp ups disp eng";
+}
+
+@media (max-width: 1180px) {
+  .bts:where(.bts--sub) .fmap {
+    gap: 44px 34px;
+    padding: 28px 20px;
+  }
+}
+
+@media (max-width: 560px) {
+  .bts:where(.bts--sub) .fmap {
+    gap: 36px 16px;
+    padding: 22px 14px;
+  }
+  .bts:where(.bts--sub) .fmap--fire {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas: "det mcp" "pka sou" "pka aupt" "pka disp" "pka eng" "ups .";
+  }
+  .bts:where(.bts--sub) .fnode img {
+    width: 58px;
+    height: 58px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bts:where(.bts--sub) .fnode {
+    animation: none;
+  }
+}
+
+/* живые схемы: общий набор узлов */
+.bts:where(.bts--sub) .fmap--g {
+  gap: var(--gy, 46px) var(--gx, 44px);
+}
+
+.bts:where(.bts--sub) .fmap--wide {
+  max-width: 1080px;
+  margin-inline: auto;
+}
+
+.bts:where(.bts--sub) .feat__grid:has(.fmap--wide) {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 36px;
+}
+
+.bts:where(.bts--sub) .sfigs:has(.fmap) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.bts:where(.bts--sub) .sfig:has(.fmap--wide) {
+  grid-column: 1/-1;
+}
+
+.bts:where(.bts--sub) .fic {
+  width: 54px;
+  height: 54px;
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bts:where(.bts--sub) .fnode small {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--mute);
+}
+
+.bts:where(.bts--sub) .fnode__pics {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 12px;
+}
+
+.bts:where(.bts--sub) .fnode__pics img {
+  width: 46px;
+  height: 46px;
+}
+
+.bts:where(.bts--sub) .fnode__pics .fic {
+  width: 36px;
+  height: 36px;
+}
+
+.bts:where(.bts--sub) .fnode--zone {
+  align-items: flex-start;
+  justify-content: flex-start;
+  text-align: left;
+  padding: 14px 16px;
+  gap: 10px;
+}
+
+.bts:where(.bts--sub) .fnode--zone > span {
+  font-size: 13.5px;
+}
+
+.bts:where(.bts--sub) .fnode--zone .fnode__pics {
+  justify-content: flex-start;
+}
+
+.bts:where(.bts--sub) .fnode--bus {
+  align-self: stretch;
+  padding: 16px 9px;
+  border-radius: 999px;
+  background: #eaf3ff;
+  border-color: rgba(43, 123, 255, 0.45);
+}
+
+.bts:where(.bts--sub) .fnode--bus span {
+  writing-mode: vertical-rl;
+  rotate: 180deg;
+  font-size: 12.5px;
+  letter-spacing: 0.22em;
+  color: var(--blue);
+  white-space: nowrap;
+}
+
+.bts:where(.bts--sub) .fnode--hub {
+  justify-self: center;
+  align-self: center;
+  width: 96px;
+  height: 96px;
+  padding: 0;
+  border-radius: 50%;
+  border: 0;
+  background: radial-gradient(circle at 30% 25%, #3d8bff, var(--navy) 75%);
+  box-shadow:
+    0 0 0 8px rgba(43, 123, 255, 0.1),
+    0 16px 30px -12px rgba(14, 46, 91, 0.6);
+}
+
+.bts:where(.bts--sub) .fnode--hub span {
+  font-size: 15px;
+  letter-spacing: 0.06em;
+  color: #fff;
+}
+
+.bts:where(.bts--sub) .fnode--hub .fic {
+  width: 46px;
+  height: 46px;
+  stroke: #fff;
+}
+
+.bts:where(.bts--sub) .fnode--bar {
+  align-self: center;
+  flex-direction: row;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: linear-gradient(120deg, var(--navy), #1b56b8);
+  border: 0;
+}
+
+.bts:where(.bts--sub) .fnode--bar .fic {
+  width: 34px;
+  height: 34px;
+  stroke: #fff;
+}
+
+.bts:where(.bts--sub) .fnode--txt {
+  align-self: center;
+  background: #fff;
+  border-style: dashed;
+  padding: 10px 10px;
+  gap: 4px;
+}
+
+.bts:where(.bts--sub) .fnode--txt span {
+  font-size: 11.5px;
+}
+
+.bts:where(.bts--sub) .fnode--big {
+  align-self: center;
+  justify-self: center;
+  min-width: 92px;
+}
+
+.bts:where(.bts--sub) .fnode--big span {
+  font-size: 19px;
+  letter-spacing: 0.02em;
+}
+
+.bts:where(.bts--sub) .fnode--ring {
+  justify-self: center;
+  align-self: center;
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+}
+
+.bts:where(.bts--sub) .fnode--ring > span {
+  font-size: 22px;
+  letter-spacing: 0.06em;
+}
+
+.bts:where(.bts--sub) .fnode--ttl {
+  align-self: center;
+  background: none;
+  border: 0;
+  padding: 0;
+  animation: none;
+}
+
+.bts:where(.bts--sub) .fnode--ttl span {
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.bts:where(.bts--sub) .fnode--blend img {
+  mix-blend-mode: multiply;
+  filter: none;
+  width: 84px;
+  height: 84px;
+}
+
+.bts:where(.bts--sub) .fnode--blend .fnode__pics img {
+  width: 62px;
+  height: 62px;
+}
+
+.bts:where(.bts--sub) .fnode--tall img {
+  width: 96px;
+  height: 150px;
+}
+
+@media (max-width: 900px) {
+  .bts:where(.bts--sub) .fscroll {
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    margin-inline: -6px;
+    padding: 6px 6px 14px;
+    scrollbar-width: thin;
+  }
+  .bts:where(.bts--sub) .fscroll .fmap {
+    min-width: var(--minw, 0);
+    box-shadow: none;
+  }
+  .bts:where(.bts--sub) .sfigs:has(.fmap) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
