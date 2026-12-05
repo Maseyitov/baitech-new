@@ -1,9 +1,9 @@
 ﻿"use client"
 import React, { useState } from "react";
 import "./LoginPage.scss";
-import InputField from "@/components/ui/auth/inputFeiled";
+import InputField from "@/components/ui/auth/InputField";
 import Divider from "@/components/ui/auth/divider";
-import Button from "@/components/ui/auth/buttton";
+import Button from "@/components/ui/auth/AuthButton";
 import CloseRegister from "@/components/ui/auth/closeregister";
 import Link from "next/link";
 import { useRouter } from "next/navigation";

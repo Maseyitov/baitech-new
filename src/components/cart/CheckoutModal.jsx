@@ -7,9 +7,9 @@ import { toast } from "react-hot-toast";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import styles from "./CheckoutModal.module.scss";
-import { $api } from "../../../API/api";
+import { $api } from "@/lib/api/client";
 import Image from "next/image";
-import PaymentDeadline from "@/components/guestOrder/PaymentDeadline";
+import PaymentDeadline from "@/components/cart/guest-order/PaymentDeadline";
 import { useMyProfile } from "@/lib/auth/hooks/hooks";
 import {
   saveGuestOrder,

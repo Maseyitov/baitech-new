@@ -1,5 +1,5 @@
 // /solution/elektrooborudovanie/monitoring-i-kontrol  ←  ZIP: 14. Система контроля и мониторинга
-import ControlMonitoring from "@/components/solution-v2/pages/ControlMonitoring";
+import ControlMonitoring from "@/components/solution/pages/ControlMonitoring";
 
 export const metadata = {
   title: "Мониторинг и контроль — Байтех",

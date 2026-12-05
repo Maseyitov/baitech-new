@@ -15,10 +15,10 @@ import {
   ArrowLeft,
   Smartphone,
 } from "lucide-react";
-import styles from "@/components/guestOrder/GuestOrder.module.scss";
+import styles from "@/components/cart/guest-order/GuestOrder.module.scss";
 import PageBreadcrumbs from "@/components/ui/pageBreadcrumbs/PageBreadcrumbs";
-import OrderDetails from "@/components/guestOrder/OrderDetails";
-import DeviceOrdersModal from "@/components/guestOrder/DeviceOrdersModal";
+import OrderDetails from "@/components/cart/guest-order/OrderDetails";
+import DeviceOrdersModal from "@/components/cart/guest-order/DeviceOrdersModal";
 import {
   formatOrderNumber,
   guestOrderApi,

@@ -1,5 +1,5 @@
 // /solution/infrastruktura/sistemy-obrabotki-i-hraneniya-dannyh  ←  ZIP: 17. Системы обработки и хранения данных
-import DataStorage from "@/components/solution-v2/pages/DataStorage";
+import DataStorage from "@/components/solution/pages/DataStorage";
 
 export const metadata = {
   title: "Системы обработки и хранения данных — Байтех",

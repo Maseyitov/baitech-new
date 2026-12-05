@@ -1,4 +1,4 @@
-import Stats from "../../../components/Stats/Stats";
+import Stats from "../../../components/admin/stats/Stats";
 
 export default function StatsPage() {
   return (

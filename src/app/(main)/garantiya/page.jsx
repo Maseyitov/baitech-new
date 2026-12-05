@@ -1,4 +1,4 @@
-import Warranty from "@/components/garantiya/page.jsx";
+import Warranty from "@/components/info/warranty/Warranty.jsx";
 
 export const metadata = {
   title: "Гарантия | Байтех",

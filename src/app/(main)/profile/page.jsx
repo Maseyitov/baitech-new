@@ -1,4 +1,4 @@
-import SidebarApp from '@/components/profile/sidebarapp/SideBarApp'
+import SidebarApp from '@/components/profile/sidebar/ProfileSidebar'
 import React, { Suspense } from 'react'
 
 function page() {

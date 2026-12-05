@@ -11,7 +11,7 @@ import {
   Search,
   ArrowRight,
 } from "lucide-react";
-import CartItem from "../cartItem/CartItem";
+import CartItem from "./cart-item/CartItem";
 import Link from "next/link";
 import { useCartSummary, useClearCart } from "@/lib/cart/hooks/hooks";
 import { useTranslation } from "react-i18next";

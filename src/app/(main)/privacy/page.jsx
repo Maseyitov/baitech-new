@@ -1,4 +1,4 @@
-import PrivacyClient from '@/components/privacy/PrivacyClient';
+import PrivacyClient from '@/components/info/privacy/PrivacyClient';
 
 export const metadata = {
   title: 'Политика конфиденциальности Baitech',

@@ -1,4 +1,4 @@
-import { $api } from "../../../../API/api";
+import { $api } from "@/lib/api/client";
 import { sortCategoriesByCompanyOrder } from "../categoryOrder";
 const apiClient = $api;
 

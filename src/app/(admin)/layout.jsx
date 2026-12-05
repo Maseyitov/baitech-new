@@ -1,4 +1,4 @@
-import AdminPanel from "@/components/admin/adminSideBar/AdminPanel";
+import AdminPanel from "@/components/admin/sidebar/AdminPanel";
 import AdminGuard from "@/components/admin/AdminGuard";
 
 export const metadata = {

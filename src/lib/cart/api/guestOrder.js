@@ -1,5 +1,5 @@
 // Положить рядом с cart api: lib/cart/api/guestOrder.js
-import { $api, BASE_URL } from "../../../../API/api";
+import { $api, BASE_URL } from "@/lib/api/client";
 
 // ---------- Вход на сайт ----------
 // Входом считается ТОЛЬКО обычный вход через страницу «Войти».

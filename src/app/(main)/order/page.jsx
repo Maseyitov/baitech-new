@@ -6,8 +6,8 @@ import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { PackageSearch, LogIn, Trash2 } from "lucide-react";
-import styles from "@/components/guestOrder/GuestOrder.module.scss";
-import OrderDetails from "@/components/guestOrder/OrderDetails";
+import styles from "@/components/cart/guest-order/GuestOrder.module.scss";
+import OrderDetails from "@/components/cart/guest-order/OrderDetails";
 import PageBreadcrumbs from "@/components/ui/pageBreadcrumbs/PageBreadcrumbs";
 import {
   formatOrderNumber,

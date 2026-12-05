@@ -1,0 +1,56 @@
+/* ===== схемы на узком экране: целиком + кнопка «Увеличить» ===== */
+.bts:where(.bts--sub) .fscroll.is-fit {
+  overflow: hidden;
+  position: relative;
+}
+
+.bts:where(.bts--sub) .fscroll.is-fit .fmap {
+  transform-origin: 0 0;
+  max-width: none;
+}
+
+.bts:where(.bts--sub) .fscroll.is-fit .fmap__orig {
+  transform-origin: 100% 0;
+}
+
+/* схема АПС на телефоне: шире проход между колонками под провода */
+@media (max-width: 560px) {
+  .bts:where(.bts--sub) .fmap--fire {
+    column-gap: 30px;
+  }
+}
+
+/* широкая схема стоит в одну колонку — не «прилипает» при прокрутке (иначе наезжает на список) */
+.bts:where(.bts--sub) .feat__grid:has(.fmap--wide) .feat__pic {
+  position: static;
+}
+
+/* ===== адаптив: колонки не растягиваются содержимым ===== */
+.bts:where(.bts--sub) [class*="__grid"] > *,
+.bts:where(.bts--sub) .feat__grid > * {
+  min-width: 0;
+}
+
+@media (max-width: 900px) {
+  .bts:where(.bts--sub) .phero__in,
+  .bts:where(.bts--sub) .intro__grid,
+  .bts:where(.bts--sub) .feat__grid,
+  .bts:where(.bts--sub) .gear__grid,
+  .bts:where(.bts--sub) .feat__grid--lab {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.bts:where(.bts--sub) .phero {
+  min-height: min(760px, calc(92svh - 60px));
+}
+
+.bts:where(.bts--sub) .phero__in {
+  padding-top: 72px;
+}
+
+@media (max-width: 900px) {
+  .bts:where(.bts--sub) .phero__in {
+    padding-top: 48px;
+  }
+}

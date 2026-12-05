@@ -1,4 +1,4 @@
-import Certificates from '@/components/sertificats/Sertificats'
+import Certificates from '@/components/info/certificates/Certificates'
 import React from 'react'
 
 function page() {

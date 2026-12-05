@@ -1,6 +1,6 @@
 'use client';
 import React, { useState } from 'react';
-import { $api } from '../../../API/api';
+import { $api } from '@/lib/api/client';
 import { useTranslation } from 'react-i18next';
 import './Calculator.scss';
 

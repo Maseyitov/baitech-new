@@ -1,4 +1,4 @@
-import ResetPasswordNew from '@/components/auth/ResetPasswordNew'
+import ResetPasswordNew from '@/components/auth/reset-password-new/ResetPasswordNew'
 import React from 'react'
 
 function page() {

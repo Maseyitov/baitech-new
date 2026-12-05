@@ -4,14 +4,14 @@ import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
-import { Banner } from "../banner/Banner";
-import Features from "../features/Features";
-import CatalogButton from "../catalogbutton/CatalogButton";
-import { Recommendations } from "../recomendation/Recommendations";
-import { News } from "../News/News";
-import Partners from "../services/Partners";
-import PopularBrands from "@/components/popularbrands/PopularBrands";
-import ProductCategories from "@/components/productcategories/ProductCategories";
+import { Banner } from "./banner/Banner";
+import Features from "./features/Features";
+import CatalogButton from "./catalog-button/CatalogButton";
+import { Recommendations } from "./recommendations/Recommendations";
+import { News } from "./news/News";
+import Partners from "./partners/Partners";
+import PopularBrands from "@/components/home/popular-brands/PopularBrands";
+import ProductCategories from "@/components/home/product-categories/ProductCategories";
 import { productApi } from "@/lib/products/api/useProducts";
 
 const STORAGE_KEY = "lastSection"; // раздел: videoSurveillance / pcComponents

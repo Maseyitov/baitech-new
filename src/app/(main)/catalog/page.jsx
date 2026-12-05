@@ -1,4 +1,4 @@
-import CatalogPage from '@/components/CatalogePage/CatalogePage'
+import CatalogPage from '@/components/catalog/CatalogPage'
 import React from 'react'
 import { Suspense } from 'react'
 

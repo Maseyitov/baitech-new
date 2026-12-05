@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { $api } from "../../../API/api";
+import { $api } from "@/lib/api/client";
 
 export const useOrders = (filters = {}) => {
   const queryClient = useQueryClient();

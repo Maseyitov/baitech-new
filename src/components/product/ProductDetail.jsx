@@ -9,8 +9,8 @@ import ProductCard from "./ui/product-card/ProductCard.jsx";
 import ProductDescription from "./ui/description/ProductDescription.jsx";
 // import ProductSpecs from "./ui/ProductSpecs/ProductSpecs.jsx"; // старые характеристики
 import ProductSpecsBlock from "./ui/description/ProductSpecsBlock.jsx";
-// import { PopularCard } from "../popularcard/PopularCard.jsx"; // старый блок «Похожие товары»
-import SimilarProducts from "@/components/similar-products/SimilarProducts";
+// import { PopularCard } from "./popular-card/PopularCard.jsx"; // старый блок «Похожие товары»
+import SimilarProducts from "@/components/product/similar-products/SimilarProducts";
 import { useTranslation } from "react-i18next";
 import { useProducts } from "@/lib/products/hooks/hooks";
 import { productApi } from "@/lib/products/api/useProducts";

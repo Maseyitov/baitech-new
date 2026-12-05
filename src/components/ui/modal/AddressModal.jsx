@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { $api } from '../../../../API/api';
+import { $api } from '@/lib/api/client';
 
 const AddressModal = ({ address, onClose }) => {
     const queryClient = useQueryClient();

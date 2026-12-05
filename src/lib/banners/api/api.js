@@ -1,5 +1,5 @@
 
-import { $api } from "../../../../API/api";
+import { $api } from "@/lib/api/client";
 
 export const bannerService = {
   getBanners: async (category) => {

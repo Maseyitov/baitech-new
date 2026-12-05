@@ -1,4 +1,4 @@
-import AboutCompany from '@/components/aboutcompany/AboutCompany'
+import AboutCompany from '@/components/about/AboutCompany'
 import React from 'react'
 
 export const metadata = {

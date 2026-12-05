@@ -1,6 +1,6 @@
 // services/authService.js
 import Cookies from 'js-cookie';
-import { $api } from '../../../../API/api';
+import { $api } from '@/lib/api/client';
 
 export const authService = {
   register: async (formData) => {

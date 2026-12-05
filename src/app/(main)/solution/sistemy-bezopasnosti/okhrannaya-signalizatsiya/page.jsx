@@ -1,5 +1,5 @@
 // /solution/sistemy-bezopasnosti/okhrannaya-signalizatsiya  ←  ZIP: 08. Охранная сигнализация
-import SecurityAlarm from "@/components/solution-v2/pages/SecurityAlarm";
+import SecurityAlarm from "@/components/solution/pages/SecurityAlarm";
 
 export const metadata = {
   title: "Охранная сигнализация — Байтех",

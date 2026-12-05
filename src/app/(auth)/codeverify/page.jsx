@@ -1,4 +1,4 @@
-import { CodeVerifyContent } from '@/components/auth/code/CodeVerify'
+import { CodeVerifyContent } from '@/components/auth/code-verify/CodeVerify'
 import React from 'react'
 import { Suspense } from 'react'
 

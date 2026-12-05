@@ -1,4 +1,4 @@
-import { $api } from "../../../../API/api";
+import { $api } from "@/lib/api/client";
 
 // Если в Swagger параметр называется иначе — поменяйте здесь
 export const PERIOD_PARAM = "period";

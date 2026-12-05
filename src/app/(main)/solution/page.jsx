@@ -1,5 +1,5 @@
 // /solution  ←  ZIP: 01. От проектирования до пусконаладки. Под ключ
-import SolutionMain from "@/components/solution-v2/pages/SolutionMain";
+import SolutionMain from "@/components/solution/pages/SolutionMain";
 
 export const metadata = {
   title: "Решения по безопасности для дома и бизнеса в Бишкеке",

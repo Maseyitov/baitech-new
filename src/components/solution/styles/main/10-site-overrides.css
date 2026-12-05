@@ -1,0 +1,202 @@
+/* ===== доработки под сайт: шапка и подвал сайта свои ===== */
+.bts {
+  display: block;
+  position: relative;
+  overflow-x: clip;
+  font-family:
+    "BTS Manrope",
+    Manrope,
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Arial,
+    sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  line-height: normal;
+}
+
+.bts .hero {
+  min-height: calc(100svh - 90px);
+}
+
+/* ===== путь (хлебные крошки) над баннером — как на остальном сайте ===== */
+.bts-crumbs {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 16px 16px 14px;
+}
+
+@media (min-width: 1280px) {
+  .bts-crumbs {
+    padding-left: 0;
+    padding-right: 0;
+  }
+}
+
+.bts-crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.bts-crumbs li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #6b7280;
+}
+
+.bts-crumbs a {
+  color: #6b7280;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.bts-crumbs a:hover {
+  color: #1a73e8;
+}
+
+.bts-crumbs li:last-child span {
+  color: #1a73e8;
+  font-weight: 500;
+}
+
+.bts-crumbs__sep {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  fill: none;
+  stroke: #9ca3af;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* шрифт страниц не перебивается глобальными стилями сайта */
+.bts * {
+  font-family: inherit;
+}
+
+/* цифры в блоке фактов не сжимаются (было: «17» обрезалось) */
+.bts .fact b {
+  flex-shrink: 0;
+  min-width: auto;
+  white-space: nowrap;
+  padding-right: 0.06em;
+}
+
+/* «Решения Байтех» на первом экране — заметнее */
+.bts .hero .eyebrow {
+  font-size: 16.5px;
+  letter-spacing: 0.16em;
+  padding: 10px 18px 10px 14px;
+  border-radius: 999px;
+  background: rgba(0, 166, 81, 0.16);
+  border: 1px solid rgba(0, 166, 81, 0.55);
+  color: #fff;
+  margin-bottom: 8px;
+  backdrop-filter: blur(6px);
+}
+
+.bts .hero .eyebrow .dot {
+  width: 9px;
+  height: 9px;
+}
+
+@media (max-width: 640px) {
+  .bts .hero .eyebrow {
+    font-size: 12.5px;
+    padding: 8px 14px 8px 12px;
+  }
+}
+
+/* партнёры — логотипы */
+.bts .partners {
+  margin-top: 48px;
+  padding: 32px 36px;
+  border-radius: var(--r);
+  background: #fff;
+  border: 1px solid var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px 40px;
+  box-shadow: 0 10px 30px rgba(14, 46, 91, 0.06);
+}
+
+.bts .partners__title {
+  flex: 1 1 260px;
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.35;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--navy);
+}
+
+.bts .partners__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.bts .partners__list li {
+  width: 190px;
+  height: 86px;
+  display: grid;
+  place-items: center;
+  padding: 16px 22px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: #fff;
+  transition:
+    transform 0.3s,
+    box-shadow 0.3s;
+}
+
+.bts .partners__list li:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 28px rgba(14, 46, 91, 0.12);
+}
+
+.bts .partners__list img {
+  max-width: 100%;
+  max-height: 46px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+@media (max-width: 640px) {
+  .bts .partners {
+    padding: 22px;
+    gap: 16px;
+  }
+  .bts .partners__title {
+    font-size: 17px;
+  }
+  .bts .partners__list {
+    width: 100%;
+    gap: 10px;
+  }
+  .bts .partners__list li {
+    width: calc(50% - 5px);
+    height: 72px;
+    padding: 12px;
+  }
+}
+
+.bts .hero__in {
+  padding-top: 64px;
+}

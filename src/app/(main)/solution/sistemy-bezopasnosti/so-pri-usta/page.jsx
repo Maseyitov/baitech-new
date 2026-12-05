@@ -1,5 +1,5 @@
 // /solution/sistemy-bezopasnosti/so-pri-usta  ←  ZIP: 10. Система оповещения при угрозе совершения или совершении террористического акта (СО при УСТА)
-import SoUsta from "@/components/solution-v2/pages/SoUsta";
+import SoUsta from "@/components/solution/pages/SoUsta";
 
 export const metadata = {
   title: "СО при УСТА — Байтех",
