@@ -20,7 +20,7 @@ import Image from "next/image";
 const CATEGORY_BRANDS = {
   all: ["ajax", "dahua", "hikvision", "pantum", "linkff"], // главная
   video: ["hivideo", "hikvision", "dahua", "linkff", "ajax"], // Видеонаблюдение
-  pc: ["tplink", "canon", "msi", "pantum", "linkff"], // Комплектующие ПК
+  pc: ["tplink", "canon", "linkff", "msi", "pantum"], // Комплектующие ПК
 };
 
 const VIDEO_MATCHERS = ["видеонаблюд", "камер", "cctv"];
