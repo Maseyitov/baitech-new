@@ -57,7 +57,6 @@ export const metadata = {
     description: "Байтех — это современный магазин и шоурум, где вы можете купить системы безопасности, видеонаблюдение, СКУД, умные замки и оборудование для бизнеса с профессиональной установкой. У нас есть всё: от готовых комплектов до сложных решений под ключ, включая кибербезопасность для бизнеса.",
     images: ["/og-image.jpg"],
   },
-  alternates: { canonical: "https://baitech.kg" },
   robots: { index: true, follow: true },
 };
 
@@ -78,11 +77,6 @@ const localBusinessJsonLd = {
   areaServed: {
     "@type": "Country",
     name: "Кыргызстан",
-  },
-  aggregateRating: {
-    "@type": "AggregateRating",
-    ratingValue: "4.9",
-    reviewCount: "120",
   },
   makesOffer: [
     {

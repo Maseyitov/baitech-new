@@ -66,7 +66,7 @@ function ProductDetail() {
   const items = useMemo(() => {
     const crumbs = [
       { label: t("aboutCompany.breadcrumbs.home"), path: "/" },
-      { label: t("navbar.catalog"), path: "/catalog" },
+      { label: t("navbar.catalog"), path: "/catalog/" },
     ];
 
     if (!product) return crumbs;
@@ -74,7 +74,7 @@ function ProductDetail() {
     (categoryTrail || []).forEach((c) => {
       crumbs.push({
         label: c.name,
-        path: `/catalog?category=${encodeURIComponent(c.name)}`,
+        path: `/catalog/?category=${encodeURIComponent(c.name)}`,
       });
     });
 

@@ -25,7 +25,9 @@ i18n
       escapeValue: false,
     },
     detection: {
-      order: ['localStorage', 'navigator'],
+      // Только выбор пользователя (localStorage). Язык браузера не учитываем:
+      // иначе Googlebot и сервер (en-US) получали английскую версию. По умолчанию — ru.
+      order: ['localStorage'],
       lookupLocalStorage: 'language',
       caches: ['localStorage'],
     },

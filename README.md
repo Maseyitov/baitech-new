@@ -1,73 +1,76 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Baitech — фронтенд (baitech.kg)
 
-## Getting Started
+Next.js 16 (App Router), React 19, React Query, axios, i18next (ru / en / ky), SCSS + Tailwind.
 
-First, run the development server:
+## Запуск
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm ci
+cp .env.example .env.local   # заполнить значения
+npm run dev                  # разработка, http://localhost:3000
+npm run build && npm start   # прод
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Для локальной разработки с боевым API поставьте `NEXT_PUBLIC_USE_PROXY=1` в `.env.local`:
+запросы пойдут через прокси `/backend/` (обход CORS на localhost).
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+## Структура
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+src/
+  app/                 страницы (маршруты). Только тонкие page.jsx / layout.jsx
+    (main)/            сайт: главная, каталог, товар, корзина, решения, курс...
+    (auth)/            вход, регистрация, восстановление пароля
+    (admin)/           админка
+    api/course-apply/  приём заявок на курс (WhatsApp + Telegram)
+  components/
+    layout/            шапка, навигация, подвал, поиск, меню каталога, плавающие кнопки
+    home/              блоки главной страницы
+    catalog/           каталог и фильтры
+    product/           страница товара
+    cart/              корзина, оформление и гостевые заказы
+    solution/          страницы «Решения» (pages/ — страницы, styles/ — стили по разделам)
+    courses/           лендинг курса
+    about/             «О компании»
+    info/              бренды, гарантия, сертификаты, политика, условия
+    auth/  profile/  admin/
+    ui/                общие мелкие компоненты
+  lib/                 работа с API по разделам (api/ + hooks/)
+    api/client.js      axios-клиент для браузера
+    api/server.js      запросы к API с сервера Next.js (SEO)
+  providers/           React Query, i18n, уведомления
+  locales/             переводы ru / en / kg
+assets/                картинки, которые импортируются в компоненты
+public/                файлы, доступные по прямой ссылке
+```
 
-## Learn More
+## SEO — правила, которые нельзя ломать
 
-To learn more about Next.js, take a look at the following resources:
+- Не ставить `alternates.canonical` в корневом `src/app/layout.jsx`: он наследуется всеми страницами.
+- Все адреса со слешем на конце (`trailingSlash: true`): `/productdetail/123/`.
+- `robots.txt` и `sitemap.xml` отдаёт бэкенд. Не возвращать `robots.js` / `sitemap.js` во фронт.
+- Не добавлять в Schema.org рейтинг и отзывы, которых нет на сайте.
+- Мета-теги товаров и категорий — только серверные (`generateMetadata`).
+- Серверные запросы к API — через `getServerJSON` из `src/lib/api/server.js` (`INTERNAL_API_URL`).
+- Один `h1` на странице товара — название товара. У фото товаров — `alt` с названием.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Деплой
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Сайт работает как Node-сервер (`next start`) за nginx, это не статический экспорт.
+Собирать на сервере из git, а не из zip-архива: при упаковке на Windows ломаются
+имена папок вроде `[id]` (становятся `%5Bid%5D`), и страницы товаров перестают открываться.
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
-
-## HTTPS + Nginx (baitech.kg)
-
-Ready config file:
-- `deployment/nginx/baitech.kg.conf`
-
-It serves static Next export from `/var/www/baitech2/out` and proxies backend endpoints to `http://127.0.0.1:3001`:
-- `/api/`
-- `/products/`
-- `/media/`
-
-### Server steps
-
-1. Build and upload static files:
 ```bash
+git pull
+npm ci
 npm run build
-# copy ./out to /var/www/baitech2/out
+pm2 restart baitech-front   # или: npx next start -p 3000
 ```
 
-2. Set environment for frontend API base URL:
-```bash
-NEXT_PUBLIC_API_URL=https://baitech.kg
-```
+Проверка после деплоя (с сервера):
 
-3. Install nginx config and reload:
 ```bash
-sudo cp deployment/nginx/baitech.kg.conf /etc/nginx/sites-available/baitech.kg.conf
-sudo ln -s /etc/nginx/sites-available/baitech.kg.conf /etc/nginx/sites-enabled/baitech.kg.conf
-sudo nginx -t
-sudo systemctl reload nginx
-```
-
-4. Quick checks:
-```bash
-curl -I https://baitech.kg/
-curl -I https://baitech.kg/products/products/
+R="--resolve baitech.kg:443:127.0.0.1 -sk"
+curl $R -A Googlebot https://baitech.kg/productdetail/3959/ | grep -oE '<title>[^<]*|rel="canonical" href="[^"]*|"@type":"Product"'
+curl $R https://baitech.kg/about/ | grep -c 'rel="canonical" href="https://baitech.kg"'   # должно быть 0
 ```

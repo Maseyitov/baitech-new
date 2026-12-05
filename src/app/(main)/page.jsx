@@ -9,5 +9,14 @@ export const metadata = {
 };
 
 export default function Home() {
-  return <HomeContent />;
+  return (
+    <>
+      {/* Главный заголовок страницы для поисковиков и экранных дикторов.
+          Визуально скрыт (sr-only), чтобы не менять дизайн главной. */}
+      <h1 className="sr-only">
+        Камеры видеонаблюдения и системы безопасности в Бишкеке — Байтех
+      </h1>
+      <HomeContent />
+    </>
+  );
 }
