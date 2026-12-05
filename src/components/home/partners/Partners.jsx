@@ -4,7 +4,6 @@ import Image from "next/image";
 import styles from "./Partners.module.css";
 import { useTranslation } from "react-i18next";
 
-// Новые логотипы
 import bmGroup from "../../../../assets/png/partners/bm-group.png";
 import kumtor from "../../../../assets/png/partners/kumtor.png";
 import akylman from "../../../../assets/png/partners/akylman.png";
@@ -263,12 +262,10 @@ function MarqueeRow({ row, reverse }) {
       prev = now;
 
       if (st.half > 0 && !st.dragging) {
-        // автопрокрутка
         if (!reduceMotion && !(PAUSE_ON_HOVER && st.hovered)) {
           const speed = st.half / (row.length * SECONDS_PER_ITEM);
           st.offset += dir * speed * dt;
         }
-        // инерция после броска
         if (Math.abs(st.vel) > 1) {
           st.offset += st.vel * dt;
           st.vel *= Math.pow(INERTIA_DECAY, dt);

@@ -22,7 +22,7 @@ $border: #e7ebf1;
   }
 }
 
-// ─── Фото + значки ───
+// Фото + значки
 .imageBox {
   position: relative;
   flex-shrink: 0;
@@ -72,7 +72,6 @@ $border: #e7ebf1;
   background: #c62828;
 }
 
-// ─── Текст ───
 .info {
   flex: 1;
   min-width: 0;
@@ -110,7 +109,6 @@ $border: #e7ebf1;
   color: #6b7486;
 }
 
-// ─── Цена ───
 .priceBlock {
   display: flex;
   flex-direction: column;
@@ -136,7 +134,7 @@ $border: #e7ebf1;
   color: #6fa84f;
 }
 
-// ─── Количество − 1 + ───
+// Количество − 1 +
 .counter {
   display: inline-flex;
   align-items: center;
@@ -170,7 +168,6 @@ $border: #e7ebf1;
   }
 }
 
-// ─── Кнопки ───
 // «Корзина» — как в старой карточке: рамка, иконка + текст.
 // При наведении и когда товар уже в корзине — залитая тёмно-синяя
 .cartBtn {
@@ -250,7 +247,7 @@ $border: #e7ebf1;
   }
 }
 
-// ═══ Вариант «большое фото» (Delta, 2-й вид) ═══
+// Вариант «большое фото» (Delta, 2-й вид)
 .big {
   .imageBox {
     width: 46%;
@@ -274,7 +271,7 @@ $border: #e7ebf1;
   }
 }
 
-// ═══ Вариант «компактный список» (Delta, 3-й вид) ═══
+// Вариант «компактный список» (Delta, 3-й вид)
 .compact {
   align-items: stretch;
 
@@ -319,7 +316,6 @@ $border: #e7ebf1;
   }
 }
 
-// ─── Телефон ───
 @media (max-width: 768px) {
   .card {
     flex-direction: column;

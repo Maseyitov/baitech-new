@@ -15,14 +15,12 @@ import Link from "next/link";
 import { useTranslation } from "react-i18next";
 import { useSiteSettings } from "@/lib/settings/hook";
 
-/* ===== Карта 2ГИС ===== */
-
 const BAITECH_COORDS = { lat: 42.844049, lon: 74.636407 };
 
 // Лучше заменить на ссылку карточки фирмы: https://2gis.kg/bishkek/firm/XXXXXXXX
 const DGIS_LINK = `https://2gis.kg/bishkek/geo/${BAITECH_COORDS.lon}%2C${BAITECH_COORDS.lat}`;
 
-/* ===== Фирменные иконки соцсетей ===== */
+/* Фирменные иконки соцсетей */
 
 const WhatsAppIcon = () => (
   <span className="brand-icon brand-icon--whatsapp">
@@ -98,7 +96,6 @@ function Footer() {
   return (
     <footer className="footer">
       <div className="footer__container">
-        {/* Контакты */}
         <div className="footer__col footer__col--contacts">
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- логотип: полная загрузка главной, как было */}
           <a
@@ -198,7 +195,6 @@ function Footer() {
           </div>
         </div>
 
-        {/* Информация */}
         <div className="footer__col footer__col--accordion">
           <button
             className="footer__accordion-header"
@@ -242,7 +238,6 @@ function Footer() {
           </div>
         </div>
 
-        {/* Клиенту */}
         <div className="footer__col footer__col--accordion">
           <button
             className="footer__accordion-header"
@@ -281,7 +276,6 @@ function Footer() {
           </div>
         </div>
 
-        {/* Оплата */}
         <div className="footer__col footer__col--accordion">
           <button
             className="footer__accordion-header"
@@ -302,7 +296,6 @@ function Footer() {
           </div>
         </div>
 
-        {/* Карта 2ГИС */}
         <div className="footer__col footer__col--map">
           <div className="footer__map">
             <Image

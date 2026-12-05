@@ -1,4 +1,3 @@
-// src/app/(main)/success/page.jsx
 "use client";
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";

@@ -38,7 +38,7 @@ export default function SolutionEffects() {
 
     root.classList.add("js");
 
-    /* ===== первый экран главной: смена фото по направлениям ===== */
+    /* первый экран главной: смена фото по направлениям */
     const slides = $$(".hero__slide"),
       tabs = $$(".htab"),
       DUR = 6000;
@@ -71,7 +71,7 @@ export default function SolutionEffects() {
     });
     if (slides.length) show(0);
 
-    /* ===== появление при прокрутке ===== */
+    /* появление при прокрутке */
     const io = new IntersectionObserver(
       (es) =>
         es.forEach((e) => {
@@ -91,7 +91,6 @@ export default function SolutionEffects() {
     $$(".rv").forEach((el) => io.observe(el));
     offs.push(() => io.disconnect());
 
-    /* ===== счётчики ===== */
     const cio = new IntersectionObserver(
       (es) =>
         es.forEach((e) => {
@@ -114,7 +113,7 @@ export default function SolutionEffects() {
     $$("[data-count]").forEach((el) => cio.observe(el));
     offs.push(() => cio.disconnect());
 
-    /* ===== подсветка карточек за курсором ===== */
+    /* подсветка карточек за курсором */
     $$(".subs a").forEach((a) =>
       on(a, "pointermove", (e) => {
         const r = a.getBoundingClientRect();
@@ -123,7 +122,7 @@ export default function SolutionEffects() {
       }),
     );
 
-    /* ===== видео: играет только когда видно ===== */
+    /* видео: играет только когда видно */
     $$(".screen video, video").forEach((vid) => {
       vid.muted = true;
       const vio = new IntersectionObserver(
@@ -137,7 +136,7 @@ export default function SolutionEffects() {
       offs.push(() => vio.disconnect());
     });
 
-    /* ===== схема на главной: провода между узлами ===== */
+    /* схема на главной: провода между узлами */
     const map = $("#map"),
       msvg = $(".map__wires");
     const mlinks = [
@@ -210,7 +209,7 @@ export default function SolutionEffects() {
       });
     };
 
-    /* ===== живые схемы подстраниц ===== */
+    /* живые схемы подстраниц */
     const fmaps = $$(".fmap");
     const drawF = (m) => {
       const svg = m.querySelector(".fmap__wires");
@@ -369,7 +368,7 @@ export default function SolutionEffects() {
       m.querySelectorAll("img").forEach((im) => on(im, "load", drawAll)),
     );
 
-    /* ===== схемы на узком экране: показываем целиком (уменьшены под ширину) ===== */
+    /* схемы на узком экране: показываем целиком (уменьшены под ширину) */
     const fscrolls = $$(".fscroll").filter((fs) => fs.querySelector(".fmap"));
     const resetFit = (fs, m, orig) => {
       fs.classList.remove("is-fit");
@@ -426,7 +425,7 @@ export default function SolutionEffects() {
       offs.push(() => fro.disconnect());
     }
 
-    /* ===== просмотр схем и скриншотов (лупа) ===== */
+    /* просмотр схем и скриншотов (лупа) */
     const lb = $("#lb");
     if (lb) {
       const img = lb.querySelector("img"),
@@ -451,7 +450,7 @@ export default function SolutionEffects() {
       on(window, "keydown", (e) => e.key === "Escape" && close());
     }
 
-    /* ===== наклон оборудования за курсором ===== */
+    /* наклон оборудования за курсором */
     if (!reduce)
       $$(".pcard__stage").forEach((s) => {
         const im = s.querySelector("img");
@@ -473,7 +472,6 @@ export default function SolutionEffects() {
         });
       });
 
-    /* ===== лента скриншотов ===== */
     const rail = $("#rail");
     $$("[data-rail]").forEach((b) =>
       on(b, "click", () => {
@@ -486,7 +484,7 @@ export default function SolutionEffects() {
       }),
     );
 
-    /* ===== прокрутка: параллакс фото и линия этапов ===== */
+    /* прокрутка: параллакс фото и линия этапов */
     const pars = $$("[data-par]"),
       flow = $("#flow"),
       stepsLi = flow ? [...flow.querySelectorAll("li")] : [];

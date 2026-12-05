@@ -1,4 +1,3 @@
-// src/components/ui/pageBreadcrumbs/PageBreadcrumbs.jsx
 "use client";
 import Link from "next/link";
 import styles from "./PageBreadcrumbs.module.scss";

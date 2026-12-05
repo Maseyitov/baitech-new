@@ -1,4 +1,3 @@
-// src/app/(main)/order/page.jsx
 "use client";
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";

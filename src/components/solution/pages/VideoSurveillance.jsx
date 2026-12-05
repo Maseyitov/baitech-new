@@ -35,7 +35,6 @@ export default function VideoSurveillance() {
         ]}
       />
       <SolutionShell sub>
-        {/* ===== Первый экран ===== */}
         <section className="phero phero--long phero--video">
           <div
             className="phero__bg"
@@ -83,7 +82,6 @@ export default function VideoSurveillance() {
             </div>
           </div>
         </section>
-        {/* ===== Торговая марка ===== */}
         <section className="brandbar">
           <div className="wrap">
             <div className="brand rv">
@@ -96,7 +94,6 @@ export default function VideoSurveillance() {
             </div>
           </div>
         </section>
-        {/* ===== Вступление ===== */}
         <section className="intro intro--solo">
           <div className="wrap">
             <div className="rv">
@@ -111,7 +108,6 @@ export default function VideoSurveillance() {
             </div>
           </div>
         </section>
-        {/* ===== Преимущества ===== */}
         <section className="cond">
           <div className="wrap">
             <div className="cond__grid cond__grid--3">
@@ -175,7 +171,7 @@ export default function VideoSurveillance() {
             </div>
           </div>
         </section>
-        {/* ===== Видеонаблюдение в составе КСБ ===== */}
+        {/* Видеонаблюдение в составе КСБ */}
         <section className="feat feat--sticky feat--last">
           <div className="wrap feat__grid">
             <div className="feat__pic rv rv--l">
@@ -228,7 +224,6 @@ export default function VideoSurveillance() {
             </div>
           </div>
         </section>
-        {/* ===== Компоненты ===== */}
         <section className="cond comp">
           <div className="wrap">
             <h3 className="rv">{T("common.c090")}</h3>
@@ -293,11 +288,9 @@ export default function VideoSurveillance() {
             </div>
           </div>
         </section>
-        {/* ===== Схема ===== */}
         <section className="arch">
           <div className="wrap">
             <div className="arch__pic rv">
-              {/* fm:video-scheme.jpg */}
               <div className="fscroll">
                 <div
                   className="fmap fmap--g fmap--wide"
@@ -405,7 +398,6 @@ export default function VideoSurveillance() {
             </div>
           </div>
         </section>
-        {/* ===== Призыв ===== */}
         <section className="cta" id="calc">
           <div className="cta__bg" aria-hidden="true">
             <img src={imgPlant.src} alt="" loading="lazy" data-par="" />

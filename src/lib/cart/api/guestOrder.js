@@ -1,7 +1,7 @@
 // Положить рядом с cart api: lib/cart/api/guestOrder.js
 import { $api, BASE_URL } from "@/lib/api/client";
 
-// ---------- Вход на сайт ----------
+// Вход на сайт
 // Входом считается ТОЛЬКО обычный вход через страницу «Войти».
 // Токен админ-панели (adminToken) здесь не учитывается.
 const USER_TOKEN_KEYS = [
@@ -25,7 +25,7 @@ export const isLoggedIn = () => !!getAccessToken();
 const STORAGE_KEY = "guest_orders";
 const API_ROOT = BASE_URL.endsWith("/") ? BASE_URL : `${BASE_URL}/`;
 
-// ---------- Хранение заказов гостя в браузере ----------
+// Хранение заказов гостя в браузере
 
 export const getGuestOrders = () => {
   if (typeof window === "undefined") return [];
@@ -103,7 +103,6 @@ export const removeGuestOrder = ({ order_token, id, order_number } = {}) => {
   } catch {}
 };
 
-// Ссылка на страницу заказа
 export const orderLink = (o) =>
   o?.order_token
     ? `/order?token=${encodeURIComponent(o.order_token)}`
@@ -111,9 +110,6 @@ export const orderLink = (o) =>
       ? `/order?id=${encodeURIComponent(o.id)}`
       : "/find-order";
 
-// ---------- Помощники ----------
-
-// 2611190427 -> "261119 0427"
 export const formatOrderNumber = (num) => {
   const s = String(num ?? "").trim();
   if (/^\d{10}$/.test(s)) return `${s.slice(0, 6)} ${s.slice(6)}`;
@@ -154,8 +150,6 @@ export const getOrderDate = (order, locale = "ru-RU") => {
 
 export const getOrderItems = (order) =>
   order?.items || order?.order_items || order?.products || [];
-
-// ---------- Запросы ----------
 
 export const guestOrderApi = {
   getByToken: async (token) => {
@@ -278,7 +272,7 @@ export const downloadReceipt = async ({
   }
 };
 
-// ---------- Данные покупателя из аккаунта ----------
+// Данные покупателя из аккаунта
 
 // Профиль может прийти как { name, surname, number } или вложенным { user: {...} }.
 // Если профиля ещё нет — берём то, что сохранили при входе (localStorage "user").
@@ -323,9 +317,8 @@ export const getCustomerFromProfile = (profile) => {
   };
 };
 
-// ---------- Оплата и статус ----------
+// Оплата и статус
 
-// Найти заказ, сохранённый на этом устройстве
 export const findLocalOrder = (order) => {
   const list = getGuestOrders();
   return (

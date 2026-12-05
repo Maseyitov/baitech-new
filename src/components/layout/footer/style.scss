@@ -11,7 +11,6 @@ footer,
   background: #00162a;
 }
 
-/* === CONTAINER === */
 .footer__container {
   margin: 0 auto;
   max-width: 1280px !important;
@@ -33,13 +32,11 @@ footer,
   }
 }
 
-/* === LOGO === */
 .footer__logo {
   width: 150px;
   margin-bottom: 28px;
 }
 
-/* === INFO ITEMS === */
 .footer__item {
   display: flex;
   align-items: flex-start;
@@ -58,7 +55,6 @@ footer,
   margin-top: 3px;
 }
 
-/* === PHONES === */
 .footer__phones {
   display: flex;
   flex-direction: column;
@@ -92,7 +88,6 @@ footer,
   white-space: nowrap;
 }
 
-/* === ADDRESS === */
 .footer__item--address {
   max-width: 270px;
 }
@@ -133,7 +128,6 @@ footer,
   }
 }
 
-/* === SOCIALS === */
 .footer__socials {
   display: flex;
   flex-direction: column;
@@ -199,7 +193,6 @@ footer,
   color: #cbd5e1;
 }
 
-/* Фирменные цвета текстов */
 .footer__social--whatsapp .footer__social-text {
   color: #25d366;
 }
@@ -223,7 +216,6 @@ footer,
   color: #ff3d3d;
 }
 
-/* === COLUMNS === */
 .footer__col {
   width: 100%;
 }
@@ -260,7 +252,6 @@ footer,
   font-weight: 500;
 }
 
-/* === MAP (2ГИС) === */
 .footer__map {
   position: relative;
   width: 100%;
@@ -290,7 +281,6 @@ footer,
   pointer-events: none;
 }
 
-// Прозрачная ссылка поверх всей карты
 .footer__map-link {
   position: absolute;
   inset: 0;
@@ -317,7 +307,6 @@ footer,
   transition: all 0.2s ease;
 }
 
-/* === BOTTOM === */
 .footer__bottom {
   text-align: center;
   font-size: 13px;
@@ -326,7 +315,6 @@ footer,
   border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-/* === ACCORDION === */
 .footer__accordion-header {
   width: 100%;
   background: none;
@@ -403,7 +391,6 @@ footer,
   }
 }
 
-/* Mobile — режим аккордеона */
 @media (max-width: 780px) {
   .footer__container {
     display: flex;

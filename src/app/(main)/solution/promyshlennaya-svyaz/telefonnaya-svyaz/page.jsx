@@ -1,4 +1,3 @@
-// /solution/promyshlennaya-svyaz/telefonnaya-svyaz  ←  ZIP: 04. Телефонная связь
 import TelephoneComm from "@/components/solution/pages/TelephoneComm";
 
 export const metadata = {

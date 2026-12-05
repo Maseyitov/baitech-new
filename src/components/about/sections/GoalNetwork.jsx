@@ -73,7 +73,6 @@ const GoalNetwork = () => {
       last = t;
       ctx.clearRect(0, 0, w, h);
 
-      // движение узлов
       if (!reduced) {
         for (const n of nodes) {
           n.x += n.vx * dt * 0.06;
@@ -112,7 +111,6 @@ const GoalNetwork = () => {
         ctx.stroke();
       });
 
-      // линии к курсору
       if (pointer.active) {
         for (const n of nodes) {
           const dx = n.x - pointer.x;
@@ -150,7 +148,6 @@ const GoalNetwork = () => {
         });
       }
 
-      // узлы
       for (const n of nodes) {
         if (n.hub) {
           // пульсирующее кольцо вокруг «камеры»

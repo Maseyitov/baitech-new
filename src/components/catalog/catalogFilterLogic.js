@@ -1,4 +1,4 @@
-// ─── Фильтры каталога по характеристикам (как на Дельте) ─────────────────────
+// Фильтры каталога по характеристикам (как на Дельте)
 //
 // Откуда берутся характеристики товара:
 //  1. С бэка — поле product.attributes: { resolution: "4mp", connection: ["wifi","poe"] }
@@ -23,7 +23,7 @@ const lower = (value) =>
 const num = (value) => Number(String(value).replace(",", "."));
 const cleanNumber = (value) => String(num(value)); // «2,80» → «2.8»
 
-// ─── Что за товар (чтобы не путать камеру с кронштейном или диском) ─────────
+// Что за товар (чтобы не путать камеру с кронштейном или диском)
 
 const ACCESSORY_RE =
   /кронштейн|креплени|монтажн\w* коробк|распределительн\w* коробк|\bбокс\b|адаптер|блок питания|кожух|bracket|mount|junction box/;
@@ -39,7 +39,7 @@ const isStorage = (name) =>
     name,
   );
 
-// ─── Характеристики (запасной вариант, пока нет бэка) ───────────────────────
+// Характеристики (запасной вариант, пока нет бэка)
 // extract(name) → массив значений (slug). Пустой массив — значения нет.
 
 const t = (ru, ky, en) => ({ ru, ky, en });
@@ -280,7 +280,7 @@ export const ATTRIBUTE_DEFS = [
   },
 ];
 
-// ─── Характеристики одного товара ───────────────────────────────────────────
+// Характеристики одного товара
 
 const toList = (value) =>
   value === null || value === undefined || value === ""
@@ -351,7 +351,7 @@ export const getProductAttributes = (product) => {
   return out;
 };
 
-// ─── Выбор из адреса страницы ───────────────────────────────────────────────
+// Выбор из адреса страницы
 
 export const parseSelectedFilters = (searchParams) => {
   const selected = {};
@@ -384,7 +384,7 @@ export const matchesFilters = (attrs, selected, skipSlug = null) => {
   return true;
 };
 
-// ─── Группы фильтров для категории ──────────────────────────────────────────
+// Группы фильтров для категории
 
 const pickLang = (obj, field, lang) =>
   obj?.[`${field}_${lang}`] || obj?.[field] || "";

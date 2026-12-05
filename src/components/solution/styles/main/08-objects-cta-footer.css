@@ -1,4 +1,3 @@
-/* ---------- объекты ---------- */
 .bts .where {
   padding: 20px 0 120px;
 }
@@ -134,7 +133,6 @@
   background: var(--green);
 }
 
-/* ---------- призыв ---------- */
 .bts .cta {
   position: relative;
   padding: 130px 0;
@@ -183,7 +181,6 @@
   color: rgba(255, 255, 255, 0.75);
 }
 
-/* ---------- подвал ---------- */
 .bts .foot {
   background: #01081f;
   color: rgba(255, 255, 255, 0.6);

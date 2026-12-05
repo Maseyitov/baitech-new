@@ -18,10 +18,8 @@
     border: 1px solid transparent;
     transition: transform 0.2s ease;
     
-    // Мягкая тень как на макете
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
 
-    // Специфичные цвета для верхней границы
     &.green { box-shadow: 0 4px 12px rgba(39, 174, 95, 0.537) ; .card-title { color: #27ae60; } }
     &.yellow { box-shadow: 0 4px 12px rgba(241, 196, 15, 0.568) ; .card-title { color: #f1c40f; } }
     &.blue { box-shadow: 0 4px 12px rgba(41, 127, 185, 0.518) ; .card-title { color: #2980b9; } }

@@ -74,7 +74,6 @@ const DocPlaceholder = () => (
 
 const CLOSING_ICONS = [<LuGraduationCap key="study" />, <LuCopy key="copy" />];
 
-/* ---------- страница ---------- */
 const Certificates = () => {
   const { t, i18n } = useTranslation();
   const { data, isLoading } = useCertificat();
@@ -114,7 +113,6 @@ const Certificates = () => {
     if (card.imageSrc) setLightboxImage({ src: card.imageSrc, alt: card.alt });
   };
 
-  /* Появление блоков, прогресс прокрутки */
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
@@ -173,7 +171,7 @@ const Certificates = () => {
     <section className="certificates-page" ref={rootRef}>
       <div className="progress" ref={progressRef} />
 
-      {/* ===== Хлебные крошки (как на странице «О компании») ===== */}
+      {/* Хлебные крошки (как на странице «О компании») */}
       <div className="page-crumbs">
         <div className="wrap">
           <Breadcrumb
@@ -185,7 +183,6 @@ const Certificates = () => {
         </div>
       </div>
 
-      {/* ===== Hero ===== */}
       <div className="phero">
         <div className="gridbg" />
         <div className="wrap">
@@ -243,7 +240,6 @@ const Certificates = () => {
         </div>
       </div>
 
-      {/* ===== Документы ===== */}
       <div className="cert-main">
         <div className="wrap">
           <div className="dhead rv">
@@ -343,7 +339,6 @@ const Certificates = () => {
         </div>
       </div>
 
-      {/* ===== Просмотр крупно ===== */}
       {lightboxImage && (
         <div
           className="cert-lightbox"

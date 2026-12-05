@@ -234,7 +234,6 @@ const getPaginationItems = (currentPage, totalPages) => {
   ];
 };
 
-// ─── Mobile Filter Bottom Sheet ───────────────────────────────────────────────
 function MobileFilterSheet({
   isOpen,
   onClose,
@@ -267,7 +266,7 @@ function MobileFilterSheet({
   const [dragOffset, setDragOffset] = useState(0);
   const [activeSection, setActiveSection] = useState(null);
 
-  // ── Локальный черновик выбора — не меняет URL пока не нажат «Применить»
+  // Локальный черновик выбора — не меняет URL пока не нажат «Применить»
   const [draftCat, setDraftCat] = useState(cat);
   // Черновик галочек: { brand: ["1","5"], resolution: ["4mp"], ... }
   const [draftFilters, setDraftFilters] = useState(selected);
@@ -276,7 +275,6 @@ function MobileFilterSheet({
     max: priceRange.max,
   });
 
-  // Синхронизируем черновик при открытии sheet
   useEffect(() => {
     if (isOpen) {
       setDraftCat(cat);
@@ -350,7 +348,6 @@ function MobileFilterSheet({
     draftPrice.min > PRICE_MIN_LIMIT ||
     draftPrice.max < sliderMaxPrice;
 
-  // Drag-to-close
   const onTouchStart = (e) => {
     dragStartY.current = e.touches[0].clientY;
   };
@@ -389,7 +386,6 @@ function MobileFilterSheet({
 
   return (
     <>
-      {/* Backdrop */}
       <div
         onClick={onClose}
         style={{
@@ -405,7 +401,6 @@ function MobileFilterSheet({
         }}
       />
 
-      {/* Sheet */}
       <div
         ref={sheetRef}
         style={{
@@ -430,7 +425,6 @@ function MobileFilterSheet({
           willChange: "transform",
         }}
       >
-        {/* Drag handle + header */}
         <div
           onTouchStart={onTouchStart}
           onTouchMove={onTouchMove}
@@ -485,7 +479,6 @@ function MobileFilterSheet({
           </div>
         </div>
 
-        {/* Section tabs */}
         <div
           style={{
             borderBottom: "1px solid #F3F4F6",
@@ -529,7 +522,6 @@ function MobileFilterSheet({
           </div>
         </div>
 
-        {/* Scrollable content */}
         <div
           style={{
             flex: 1,
@@ -538,7 +530,6 @@ function MobileFilterSheet({
             WebkitOverflowScrolling: "touch",
           }}
         >
-          {/* Subcategories */}
           {(activeSection === "sub" || activeSection === null) &&
             SHOW_SUBCATEGORIES_FILTER &&
             subcategories.length > 0 && (
@@ -590,7 +581,6 @@ function MobileFilterSheet({
               </div>
             )}
 
-          {/* Category */}
           {(activeSection === "cat" || activeSection === null) &&
             SHOW_ROOT_CATEGORIES_FILTER && (
               <div style={{ marginBottom: 24 }}>
@@ -709,7 +699,6 @@ function MobileFilterSheet({
               </div>
             )}
 
-          {/* Brand */}
           {(activeSection === "brand" || activeSection === null) &&
             (brandSource.length > 0 || brandSearch) && (
               <div style={{ marginBottom: 24 }}>
@@ -770,7 +759,6 @@ function MobileFilterSheet({
               </div>
             )}
 
-          {/* Характеристики */}
           {(activeSection === "attrs" || activeSection === null) &&
             attributeGroups.map((group) => (
               <div key={group.slug} style={{ marginBottom: 20 }}>
@@ -796,7 +784,6 @@ function MobileFilterSheet({
               </div>
             ))}
 
-          {/* Price */}
           {(activeSection === "price" || activeSection === null) && (
             <div style={{ marginBottom: 24 }}>
               {activeSection === null && (
@@ -867,7 +854,6 @@ function MobileFilterSheet({
           )}
         </div>
 
-        {/* Bottom action bar */}
         <div
           style={{
             padding: "12px 16px",
@@ -919,7 +905,6 @@ function MobileFilterSheet({
   );
 }
 
-// ─── Main Component ────────────────────────────────────────────────────────────
 export default function CatalogPage() {
   const PRICE_MIN_LIMIT = 0;
   const DEFAULT_PRICE_MAX_LIMIT = 200000;
@@ -980,7 +965,7 @@ export default function CatalogPage() {
     brands: allBrands,
     categories,
     isInitialLoading: isCategoriesLoading,
-  } = useProducts();
+  } = useProducts({ withProducts: false });
   const categoriesById = useMemo(
     () => buildCategoryNameMap(categories),
     [categories],
@@ -1020,7 +1005,7 @@ export default function CatalogPage() {
   const getId = (value) =>
     value && typeof value === "object" ? value.id : value;
 
-  // ─── Фильтры по характеристикам ─────────────────────────────────────────
+  // Фильтры по характеристикам
   // Выбранные галочки из адреса: { brand: ["1","5"], resolution: ["4mp"] }
   const selected = useMemo(
     () => parseSelectedFilters(searchParams),
@@ -1143,7 +1128,6 @@ export default function CatalogPage() {
     [categoryProducts, minParam, maxParam],
   );
 
-  // Бренды с количеством товаров
   const brandOptions = useMemo(() => {
     const counts = countValues(facetProducts, attrsOf, selected, BRAND_SLUG);
     return (cat ? categoryBrands : allBrands || []).map((b) => ({
@@ -1181,7 +1165,7 @@ export default function CatalogPage() {
     selected,
   ]);
 
-  // ─── Плитки (как на Дельте) ───────────────────────────────────────────────
+  // Плитки (как на Дельте)
   // Скрываем пустые категории (product_count отдаёт бэк). Если поля нет — показываем.
   const isNotEmpty = (category) =>
     typeof category?.product_count !== "number" || category.product_count > 0;
@@ -1255,7 +1239,6 @@ export default function CatalogPage() {
     return { brandSubcats: brands, pictureSubcats: pictures };
   }, [activeNode, tileItems]);
 
-  // Заголовок над товарами
   const pageTitle = query
     ? `${tr.searchResults}: «${query}»`
     : activeNode
@@ -1358,7 +1341,6 @@ export default function CatalogPage() {
     else router.push(url, { scroll: false });
   };
 
-  // Галочка: добавить или убрать значение
   const toggleFilter = (slug, value) => {
     const list = selected[slug] || [];
     const next = list.includes(value)
@@ -1513,7 +1495,6 @@ export default function CatalogPage() {
     searchParams.get("min_price") ||
     searchParams.get("max_price");
 
-  // Count active filters for badge
   const activeFilterCount =
     [
       cat,
@@ -1580,7 +1561,6 @@ export default function CatalogPage() {
         ))}
       </nav>
 
-      {/* ── Mobile filter bar ── */}
       <div className={styles.mobileFilterBar}>
         <div
           style={{
@@ -1593,7 +1573,6 @@ export default function CatalogPage() {
             msOverflowStyle: "none",
           }}
         >
-          {/* Все фильтры — всегда первым */}
           <button
             onClick={() => setMobileFilterOpen(true)}
             style={{
@@ -1636,7 +1615,6 @@ export default function CatalogPage() {
             )}
           </button>
 
-          {/* Разделитель */}
           <div
             style={{
               width: 1,
@@ -1646,7 +1624,6 @@ export default function CatalogPage() {
             }}
           />
 
-          {/* Категория — дропдаун-пилюля */}
           <button
             onClick={() => {
               setMobileFilterOpen(true);
@@ -1690,7 +1667,6 @@ export default function CatalogPage() {
             )}
           </button>
 
-          {/* Бренд — пилюля */}
           <button
             onClick={() => setMobileFilterOpen(true)}
             style={{
@@ -1737,7 +1713,6 @@ export default function CatalogPage() {
             )}
           </button>
 
-          {/* Цена — пилюля */}
           <button
             onClick={() => setMobileFilterOpen(true)}
             style={{
@@ -1810,7 +1785,6 @@ export default function CatalogPage() {
         </div>
       </div>
 
-      {/* Mobile Filter Sheet */}
       <MobileFilterSheet
         isOpen={mobileFilterOpen}
         onClose={() => setMobileFilterOpen(false)}
@@ -2100,7 +2074,6 @@ export default function CatalogPage() {
                       brandName={brandsById?.[getId(p.brand)]}
                     />
                   ) : (
-                    // Как у Delta: компактный список
                     <CatalogRowCard
                       key={p.id}
                       product={p}

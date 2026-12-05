@@ -51,7 +51,6 @@ export default function SolutionMain() {
 
   return (
     <SolutionShell>
-      {/* ===== Первый экран ===== */}
       <section className="hero" id="hero">
         <div className="hero__slides" aria-hidden="true">
           <div
@@ -142,7 +141,6 @@ export default function SolutionMain() {
           </button>
         </div>
       </section>
-      {/* ===== Цифры ===== */}
       <section className="facts">
         <div className="wrap facts__in">
           <div className="fact rv">
@@ -163,7 +161,6 @@ export default function SolutionMain() {
           </div>
         </div>
       </section>
-      {/* ===== Бегущая строка ===== */}
       <div className="ticker" aria-hidden="true">
         <div className="ticker__row">
           <span>{T("common.c004")}</span>
@@ -185,7 +182,6 @@ export default function SolutionMain() {
           <span>{T("solutionMain.s021")}</span>
         </div>
       </div>
-      {/* ===== Направления ===== */}
       <section className="dirs" id="dirs">
         <div className="wrap">
           <header className="shead rv">
@@ -440,7 +436,6 @@ export default function SolutionMain() {
           </article>
         </div>
       </section>
-      {/* ===== Схема ===== */}
       <section className="scheme" id="scheme">
         <div className="wrap">
           <header className="shead shead--light rv">
@@ -514,7 +509,6 @@ export default function SolutionMain() {
           </div>
         </div>
       </section>
-      {/* ===== Этапы ===== */}
       <section className="steps" id="steps">
         <div className="wrap">
           <header className="shead rv">
@@ -557,7 +551,6 @@ export default function SolutionMain() {
           </ol>
         </div>
       </section>
-      {/* ===== Где применяем ===== */}
       <section className="where" id="where">
         <div className="wrap">
           <header className="shead rv">
@@ -631,7 +624,6 @@ export default function SolutionMain() {
           </div>
         </div>
       </section>
-      {/* ===== Призыв ===== */}
       <section className="cta">
         <div className="cta__bg" aria-hidden="true">
           <img src={imgEnergy.src} alt="" loading="lazy" data-par="" />

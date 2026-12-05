@@ -53,7 +53,6 @@ const LOGOS = {
   xiaomi: XiaomiLogo,
 };
 
-// Другие написания того же бренда
 const ALIASES = {
   westerndigital: "wd",
   хиквижн: "hikvision",

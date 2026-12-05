@@ -37,7 +37,6 @@ export default function DataNetworks() {
         ]}
       />
       <SolutionShell sub>
-        {/* ===== Первый экран ===== */}
         <section className="phero phero--long phero--net">
           <div
             className="phero__bg"
@@ -85,7 +84,6 @@ export default function DataNetworks() {
             </div>
           </div>
         </section>
-        {/* ===== Торговая марка ===== */}
         <section className="brandbar">
           <div className="wrap">
             <div className="brand rv">
@@ -98,7 +96,6 @@ export default function DataNetworks() {
             </div>
           </div>
         </section>
-        {/* ===== Что делаем ===== */}
         <section className="cond cond--gap">
           <div className="wrap">
             <div className="cond__grid cond__grid--4">
@@ -249,11 +246,9 @@ export default function DataNetworks() {
             </div>
           </div>
         </section>
-        {/* ===== MPLS ===== */}
         <section className="feat feat--sticky feat--last">
           <div className="wrap feat__grid">
             <div className="feat__pic rv rv--l">
-              {/* fm:mpls.jpg */}
               <div className="fscroll">
                 <div
                   className="fmap fmap--g fmap--wide"
@@ -544,7 +539,6 @@ export default function DataNetworks() {
             </div>
           </div>
         </section>
-        {/* ===== Призыв ===== */}
         <section className="cta" id="calc">
           <div className="cta__bg" aria-hidden="true">
             <img src={imgPlant.src} alt="" loading="lazy" data-par="" />

@@ -23,8 +23,6 @@ import {
 } from "@/lib/products/search";
 import styles from "./SearchBox.module.scss";
 
-// ─── Настройки ───────────────────────────────────────────────────────────────
-
 const DEBOUNCE_MS = 120; // поиск локальный, поэтому задержка маленькая
 const INITIAL_PRODUCTS = 30; // сколько товаров показать сразу
 const LOAD_MORE_STEP = 20; // сколько добавлять по кнопке «Показать ещё»
@@ -70,8 +68,6 @@ const POPULAR_QUERIES = [
   "шлагбаум",
   "коммутатор",
 ];
-
-// ─── Вспомогательные функции (вне компонента, чтобы не пересоздавались) ─────
 
 const normalizeListResponse = (data) => {
   if (Array.isArray(data)) return data;
@@ -132,8 +128,6 @@ const getPriceInfo = (product) => {
   }
   return { type: "regular", current: price };
 };
-
-// ─── Мелкие компоненты ──────────────────────────────────────────────────────
 
 function Highlight({ text, query }) {
   const ranges = useMemo(() => getHighlightRanges(text, query), [text, query]);
@@ -231,8 +225,6 @@ function AnimatedSearchPlaceholder({ hidden }) {
   );
 }
 
-// ─── Основной компонент ─────────────────────────────────────────────────────
-
 /**
  * variant: "desktop" | "mobile" — только для CSS-классов формы
  * autoFocus: фокус сразу при появлении (для мобильной панели)
@@ -260,8 +252,33 @@ export default function SearchBox({
   const [history, setHistory] = useState([]);
   const [visibleCount, setVisibleCount] = useState(INITIAL_PRODUCTS);
 
-  // ── Данные ──
-  const { data: pool = [], isLoading: isPoolLoading } = useSearchProductsPool();
+  // Полный список товаров тяжёлый (несколько мегабайт), поэтому он не должен
+  // мешать открытию страницы: грузим его, когда браузер освободился после загрузки,
+  // или сразу, как только пользователь потянулся к поиску.
+  const [poolWanted, setPoolWanted] = useState(Boolean(urlQuery));
+  const wantPool = () => setPoolWanted(true);
+  useEffect(() => {
+    if (poolWanted) return undefined;
+    const hasIdle = typeof window.requestIdleCallback === "function";
+    let timer;
+    const schedule = () => {
+      timer = hasIdle
+        ? window.requestIdleCallback(wantPool, { timeout: 4000 })
+        : window.setTimeout(wantPool, 2000);
+    };
+    if (document.readyState === "complete") schedule();
+    else window.addEventListener("load", schedule, { once: true });
+    return () => {
+      window.removeEventListener("load", schedule);
+      if (hasIdle) window.cancelIdleCallback(timer);
+      else window.clearTimeout(timer);
+    };
+  }, [poolWanted]);
+
+  const { data: pool = [], isLoading: isPoolFetching } = useSearchProductsPool({
+    enabled: poolWanted,
+  });
+  const isPoolLoading = isPoolFetching || (!poolWanted && pool.length === 0);
 
   const { data: categories = [] } = useQuery({
     queryKey: ["categories"],
@@ -289,7 +306,6 @@ export default function SearchBox({
     [categoriesById, brandsById],
   );
 
-  // ── Синхронизация с адресом страницы ──
   useEffect(() => {
     setQuery(urlQuery);
     setDebouncedQuery(urlQuery.trim());
@@ -297,7 +313,6 @@ export default function SearchBox({
     setActiveIndex(-1);
   }, [pathname, urlQuery]);
 
-  // ── История (localStorage доступен только в браузере) ──
   useEffect(() => {
     setHistory(readHistory());
   }, []);
@@ -328,13 +343,11 @@ export default function SearchBox({
     writeHistory([]);
   }, []);
 
-  // ── Debounce ──
   useEffect(() => {
     const id = setTimeout(() => setDebouncedQuery(query.trim()), DEBOUNCE_MS);
     return () => clearTimeout(id);
   }, [query]);
 
-  // ── Закрытие при клике вне поиска ──
   useEffect(() => {
     const handleMouseDown = (event) => {
       if (rootRef.current && !rootRef.current.contains(event.target)) {
@@ -346,7 +359,6 @@ export default function SearchBox({
     return () => document.removeEventListener("mousedown", handleMouseDown);
   }, []);
 
-  // ── Поиск ──
   const search = useMemo(() => {
     if (!debouncedQuery || pool.length === 0) return null;
     return searchProductsSmart(pool, debouncedQuery, searchOptions);
@@ -380,7 +392,6 @@ export default function SearchBox({
       .slice(0, MAX_CATEGORIES);
   }, [flatCategories, effectiveQuery]);
 
-  // ── Действия ──
   const finish = useCallback(() => {
     setIsOpen(false);
     setActiveIndex(-1);
@@ -420,7 +431,6 @@ export default function SearchBox({
     [router, finish],
   );
 
-  // ── Плоский список пунктов (для навигации стрелками) ──
   const hasQuery = Boolean(debouncedQuery);
 
   const items = useMemo(() => {
@@ -490,7 +500,6 @@ export default function SearchBox({
     setVisibleCount(INITIAL_PRODUCTS);
   }, [debouncedQuery]);
 
-  // Выделенный пункт всегда виден при прокрутке
   useEffect(() => {
     if (activeIndex < 0) return;
     document
@@ -498,7 +507,6 @@ export default function SearchBox({
       ?.scrollIntoView({ block: "nearest" });
   }, [activeIndex, listId]);
 
-  // ── Клавиатура ──
   const handleKeyDown = (event) => {
     if (event.key === "ArrowDown") {
       event.preventDefault();
@@ -546,7 +554,6 @@ export default function SearchBox({
     inputRef.current?.focus();
   };
 
-  // ── Рендер пунктов ──
   const optionProps = (index, extraClass = "") => ({
     id: `${listId}-${index}`,
     role: "option",
@@ -741,7 +748,6 @@ export default function SearchBox({
     ));
   };
 
-  // ── Что показывать в выпадающем окне ──
   const isTyping = query.trim() !== debouncedQuery;
   const showDropdown = isOpen && (hasQuery || items.length > 0);
   const nothingFound =
@@ -757,6 +763,9 @@ export default function SearchBox({
     <form
       ref={rootRef}
       role="search"
+      onPointerEnter={wantPool}
+      onFocusCapture={wantPool}
+      onTouchStart={wantPool}
       className={`header__search header__search--${variant} ${styles.root}`}
       onSubmit={handleSubmit}
     >

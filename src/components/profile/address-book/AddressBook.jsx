@@ -36,7 +36,7 @@ const AddressBook = () => {
     setIsModalOpen(true);
   };
 
-  // --- Состояние Скелетона (первичная загрузка) ---
+  // Состояние Скелетона (первичная загрузка)
   if (isLoading) {
     return (
       <div className="w-full p-4 lg:p-10 space-y-6">
@@ -89,7 +89,6 @@ const AddressBook = () => {
               key={item.id}
               className={`w-full md:w-[761px] bg-white rounded-[12px] p-6 lg:p-8 relative shadow-sm border border-gray-100 transition-all duration-300 ${isDeleting ? "opacity-50 scale-[0.98]" : "animate-slide-up"}`}
             >
-              {/* Спиннер удаления поверх карточки */}
               {isDeleting && (
                 <div className="absolute inset-0 bg-white/40 backdrop-blur-[1px] z-10 flex items-center justify-center rounded-[12px]">
                   <div className="w-8 h-8 border-4 border-[#122D52] border-t-transparent rounded-full animate-spin"></div>

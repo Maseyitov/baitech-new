@@ -19,7 +19,6 @@ export function Banner({ categoryName }) {
 
   const { data: banners = [], isLoading, error } = useBanners('main');
 
-    // Раздел текущей страницы: videoSurveillance или pcComponents
   const pageSection = categoryName ? getSectionKeyByName(categoryName) : null;
 
   const filteredBanners = pageSection

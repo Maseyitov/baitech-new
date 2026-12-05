@@ -1,4 +1,4 @@
-/* ===== «Инфраструктура» — тексты как в оригинале, без смены регистра ===== */
+/* «Инфраструктура» — тексты как в оригинале, без смены регистра */
 .bts:where(.bts--sub) .asis .phero__sub::first-letter,
 .bts:where(.bts--sub) .asis .cond__txt::first-letter,
 .bts:where(.bts--sub) .asis .checks li::first-letter,
@@ -88,7 +88,6 @@
   color: var(--navy);
 }
 
-/* часы на первом экране */
 .bts:where(.bts--sub) .clock {
   position: relative;
   display: block;
@@ -172,7 +171,6 @@
   }
 }
 
-/* документы регуляторов */
 .bts:where(.bts--sub) .reg__box {
   padding: 0;
   border: 0;

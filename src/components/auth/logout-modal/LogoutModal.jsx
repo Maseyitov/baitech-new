@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next';
 export function LogoutModal({ isOpen, onClose, onConfirm }) {
   const { t } = useTranslation();
 
-  // Закрытие по Escape
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') onClose();
@@ -14,7 +13,6 @@ export function LogoutModal({ isOpen, onClose, onConfirm }) {
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose]);
 
-  // Блокировка скролла при открытии
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = 'hidden';
@@ -36,7 +34,6 @@ export function LogoutModal({ isOpen, onClose, onConfirm }) {
         className="bg-white rounded-[12px] w-[90%] max-w-[340px] p-[24px] relative shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Крестик */}
         <button
           onClick={onClose}
           className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 transition-colors"
@@ -46,17 +43,14 @@ export function LogoutModal({ isOpen, onClose, onConfirm }) {
           </svg>
         </button>
 
-        {/* Заголовок */}
         <h2 className="text-[18px] font-bold text-[#1e293b] pr-6 mb-2 leading-snug">
           {t('profile.logout.title')}
         </h2>
 
-        {/* Описание */}
         <p className="text-[14px] text-gray-500 mb-5 leading-relaxed">
           {t('profile.logout.confirmation')}
         </p>
 
-        {/* Кнопки */}
         <div className="flex gap-3">
           <button
             onClick={onClose}

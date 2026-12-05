@@ -5,7 +5,6 @@ import toast from "react-hot-toast";
 export const useSiteSettings = () => {
   const queryClient = useQueryClient();
 
-  // Получение данных
   const settingsQuery = useQuery({
     queryKey: ["site-settings"],
     queryFn: async () => {
@@ -14,7 +13,6 @@ export const useSiteSettings = () => {
     },
   });
 
-  // Обновление данных
   const updateSettingsMutation = useMutation({
     mutationFn: async (payload) => {
       const { data } = await $api.patch("/site-settings/", payload);

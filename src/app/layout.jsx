@@ -1,4 +1,4 @@
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Sora } from "next/font/google";
 import "./globals.css";
 import QueryProvider from "../providers/QueryProvider";
 import I18nProvider from "../providers/I18nProvider";
@@ -13,6 +13,17 @@ const geistSans = Geist({
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+});
+
+// Основной шрифт сайта. Отдаётся с нашего домена: без запроса к Google, блокирующего отрисовку.
+// У Sora нет кириллицы, поэтому запасной шрифт — обычный sans-serif без подгонки размеров.
+const sora = Sora({
+  variable: "--font-sora",
+  subsets: ["latin", "latin-ext"],
+  weight: ["400", "500", "600"],
+  display: "swap",
+  fallback: ["sans-serif"],
+  adjustFontFallback: false,
 });
 
 export const metadata = {
@@ -99,7 +110,7 @@ const localBusinessJsonLd = {
 export default function RootLayout({ children }) {
   return (
     <html lang="ru" suppressHydrationWarning>
-      <body className={`${geistSans.variable} ${geistMono.variable}`}>
+      <body className={`${geistSans.variable} ${geistMono.variable} ${sora.variable}`}>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessJsonLd) }}

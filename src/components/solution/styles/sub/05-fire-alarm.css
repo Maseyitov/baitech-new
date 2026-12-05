@@ -1,4 +1,4 @@
-/* ===== «Пожарная сигнализация (АПС)» ===== */
+/* «Пожарная сигнализация (АПС)» */
 .bts:where(.bts--sub) .phero--fire .phero__bg {
   background-image: none;
 }
@@ -325,7 +325,7 @@
   }
 }
 
-/* ===== фото оборудования вместо иконок в сценах ===== */
+/* фото оборудования вместо иконок в сценах */
 .bts:where(.bts--sub) .cond__card .cond__fx span.ph {
   width: auto;
   height: auto;

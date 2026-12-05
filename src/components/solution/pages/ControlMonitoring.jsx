@@ -33,7 +33,6 @@ export default function ControlMonitoring() {
         ]}
       />
       <SolutionShell sub>
-        {/* ===== Первый экран ===== */}
         <section className="phero phero--long phero--mon">
           <div
             className="phero__bg"
@@ -81,7 +80,6 @@ export default function ControlMonitoring() {
             </div>
           </div>
         </section>
-        {/* ===== Возможности системы ===== */}
         <section className="feat feat--sticky feat--last">
           <div className="wrap feat__grid">
             <div className="feat__pic rv rv--l">
@@ -118,7 +116,7 @@ export default function ControlMonitoring() {
             </div>
           </div>
         </section>
-        {/* ===== Внедрение системы позволит ===== */}
+        {/* Внедрение системы позволит */}
         <section className="cond comp">
           <div className="wrap">
             <h3 className="rv">{T("controlMonitoring.s013")}</h3>
@@ -146,7 +144,6 @@ export default function ControlMonitoring() {
             </div>
           </div>
         </section>
-        {/* ===== Области применения ===== */}
         <section className="arch">
           <div className="wrap">
             <header className="shead rv">
@@ -174,7 +171,6 @@ export default function ControlMonitoring() {
             </div>
           </div>
         </section>
-        {/* ===== Armtel Info Monitoring ===== */}
         <section className="feat feat--flip feat--sticky feat--last feat--top0">
           <div className="wrap feat__grid">
             <div className="feat__pic rv rv--r">
@@ -208,7 +204,7 @@ export default function ControlMonitoring() {
             </div>
           </div>
         </section>
-        {/* ===== ПО и сервер данных ===== */}
+        {/* ПО и сервер данных */}
         <section className="cond">
           <div className="wrap">
             <h3 className="rv">{T("controlMonitoring.s034")}</h3>
@@ -356,7 +352,6 @@ export default function ControlMonitoring() {
             </div>
           </div>
         </section>
-        {/* ===== Комплексный контроль ===== */}
         <section className="feat feat--last">
           <div className="wrap feat__grid">
             <div className="feat__pic rv rv--l">
@@ -385,7 +380,6 @@ export default function ControlMonitoring() {
             </div>
           </div>
         </section>
-        {/* ===== Преимущества ACROS ===== */}
         <section className="biz biz--top0">
           <div className="wrap">
             <header className="shead rv">
@@ -411,7 +405,6 @@ export default function ControlMonitoring() {
             </div>
           </div>
         </section>
-        {/* ===== Призыв ===== */}
         <section className="cta" id="calc">
           <div className="cta__bg" aria-hidden="true">
             <img src={imgPlant.src} alt="" loading="lazy" data-par="" />

@@ -1,4 +1,3 @@
-// src/app/(main)/find-order/page.jsx
 "use client";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -44,7 +43,6 @@ export default function FindOrderPage() {
   // Найденный заказ без токена (заказ из аккаунта) — показываем прямо здесь
   const [foundOrder, setFoundOrder] = useState(null);
 
-  // Заказы, сохранённые в этом браузере
   useEffect(() => {
     setSavedOrders(getGuestOrders());
     setIsAuth(isLoggedIn());
@@ -77,7 +75,6 @@ export default function FindOrderPage() {
         throw new Error("empty");
 
       if (token) {
-        // Гостевой заказ — открываем его страницу
         saveGuestOrder({
           ...order,
           order_token: token,

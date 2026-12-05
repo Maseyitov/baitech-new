@@ -80,7 +80,6 @@
   transform: rotate(180deg);
 }
 
-// Плавное раскрытие
 .body {
   display: grid;
   grid-template-rows: 0fr;
@@ -99,8 +98,6 @@
 .bodyOpen .bodyInner {
   padding-bottom: 12px;
 }
-
-// ─── Галочки ───
 
 .list {
   display: flex;
@@ -189,7 +186,6 @@
   }
 }
 
-// Пункт-ссылка (подкатегории, категории)
 .link {
   display: block;
   width: 100%;

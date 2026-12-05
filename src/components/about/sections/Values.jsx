@@ -27,7 +27,6 @@ const Values = () => {
   const [active, setActive] = useState(0);
   const manual = useRef(false);
 
-  // печатающееся слово + синхронизация панелей
   useEffect(() => {
     const W = wordsKey.split("|");
     setTyped(W[0] || "");

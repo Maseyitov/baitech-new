@@ -65,7 +65,6 @@ const resolveStatusMeta = (order) => {
   return { id: 1, meta: STATUS_MAP[1] };
 };
 
-// Хелпер — товар в статусе "возврат"
 const isItemReturnedStatus = (item) =>
   item?.status?.id === 4 || item?.status?.name === "returned";
 
@@ -237,7 +236,6 @@ const OrderTable = () => {
     setDraftFilters(DEFAULT_FILTERS);
   };
 
-  // ─── Возврат товара ───────────────────────────────────────────────────────
   const handleReturn = async (order, item) => {
     setReturningItem({ orderId: order.id, itemId: item.id });
     try {
@@ -283,9 +281,8 @@ const OrderTable = () => {
 
   const isItemCancelling = (orderId, itemId) =>
     cancellingItem?.orderId === orderId && cancellingItem?.itemId === itemId;
-  // ─────────────────────────────────────────────────────────────────────────
 
-  // ─── Смена статуса заказа → пробрасываем на все товары, кроме "Возврат" ──
+  // Смена статуса заказа → пробрасываем на все товары, кроме "Возврат"
   // Сама проброска на товары происходит декларативно при рендере:
   // effectiveStatusId = isItemReturnedStatus(item) ? 4 : statusValue (см. ниже).
   // Здесь просто отправляем новый статус заказа на сервер.
@@ -297,7 +294,6 @@ const OrderTable = () => {
       status: nextStatusId,
     });
   };
-  // ─────────────────────────────────────────────────────────────────────────
 
   const currentPage = page;
   const pageSizeForCalc = (() => {

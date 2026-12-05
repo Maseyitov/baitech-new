@@ -1,4 +1,3 @@
-// /solution  ←  ZIP: 01. От проектирования до пусконаладки. Под ключ
 import SolutionMain from "@/components/solution/pages/SolutionMain";
 
 export const metadata = {

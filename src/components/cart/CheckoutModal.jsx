@@ -382,7 +382,6 @@ export default function CheckoutModal({ items, allItems, onClose }) {
               </div>
 
               <div className={styles.right}>
-                {/* Способ получения */}
                 <div className={styles.field}>
                   <label>
                     {t("checkoutModal.form.deliveryMethod", {
@@ -510,7 +509,6 @@ export default function CheckoutModal({ items, allItems, onClose }) {
                   </p>
                 )}
 
-                {/* Оплата */}
                 <div className={styles.paymentSection}>
                   <p className={styles.paymentTitle}>
                     {t("checkoutModal.form.paymentMethod")}

@@ -35,7 +35,6 @@ export function News() {
   const prevRef = useRef(null);
   const nextRef = useRef(null);
 
-  // Функция для перехода на страницу новости
   const handleNewsClick = (item) => {
     router.push(`/news/${item.id}`);
   };
@@ -122,7 +121,6 @@ export function News() {
                         <div className="h-[250px] lg:h-[320px] w-full bg-[#bfbfbf] rounded-[10px] shrink-0 overflow-hidden relative">
                           {imageUrl ? (
                             <>
-                              {/* размытый фон из этого же фото */}
                               <Image
                                 src={imageUrl}
                                 alt=""

@@ -37,7 +37,6 @@ const ChangePassword = () => {
     },
   });
 
-  // 2. Верификация кода
   const verifyMutation = useMutation({
     mutationFn: (data) => $api.post("/api/password-reset/verify/", data),
     onSuccess: () => {
@@ -53,7 +52,6 @@ const ChangePassword = () => {
     },
   });
 
-  // 3. Установка нового пароля
   const completeMutation = useMutation({
     mutationFn: (data) => $api.post("/api/password-reset/complete/", data),
     onSuccess: () => {
@@ -117,7 +115,6 @@ const ChangePassword = () => {
           />
         </div>
 
-        {/* ШАГ 1: EMAIL */}
         {step === 1 && (
           <form
             onSubmit={(e) => {
@@ -151,7 +148,6 @@ const ChangePassword = () => {
           </form>
         )}
 
-        {/* ШАГ 2: OTP */}
         {step === 2 && (
           <form
             onSubmit={(e) => {
@@ -197,7 +193,6 @@ const ChangePassword = () => {
           </form>
         )}
 
-        {/* ШАГ 3: НОВЫЙ ПАРОЛЬ */}
         {step === 3 && (
           <form onSubmit={onFinalSubmit} className="flex flex-col gap-6">
             <div className="flex flex-col gap-4">

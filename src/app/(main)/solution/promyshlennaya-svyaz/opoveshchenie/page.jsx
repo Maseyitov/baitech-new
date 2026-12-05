@@ -1,4 +1,3 @@
-// /solution/promyshlennaya-svyaz/opoveshchenie  ←  ZIP: 03. Объектовое и локальное оповещение
 import ObjectNotification from "@/components/solution/pages/ObjectNotification";
 
 export const metadata = {

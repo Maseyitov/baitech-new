@@ -398,12 +398,10 @@ export default function SidebarApp() {
 
   return (
     <div className="sidebarprofile flex h-screen relative">
-      {/* Основной контент */}
       <div className="sidebarapp flex-1 relative pb-[30px]">
         <div className="">{renderPageContent()}</div>
       </div>
 
-      {/* Десктоп сайдбар */}
       <div className="hidden md:block w-[288px] max-h-[363px] rounded-[15px] bg-white shadow-lg py-1 absolute right-0 top-[0px]">
         <nav className="space-y-1 py-1">
           {menuItems.map((item) => {
@@ -426,30 +424,19 @@ export default function SidebarApp() {
         </nav>
       </div>
 
-      {/* Мобильный бургер + выпадающее меню */}
       <div className="md:hidden absolute right-[24px] top-[16px] z-50">
         {isMobileMenuOpen && (
           <>
-            {/* Закрытие по клику вне */}
             <div
               className="fixed inset-0 z-40"
               onClick={() => setIsMobileMenuOpen(false)}
             />
-            {/* Выпадающее меню над кнопкой */}
             <div className="absolute top-[60px] right-0 w-[260px] bg-white rounded-[15px] shadow-2xl z-50 overflow-hidden">
-              {/* <div className="flex justify-between items-center px-4 py-3 border-b">
-                <button
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="p-1 hover:bg-gray-100 rounded-lg"
-                >
-                </button>
-              </div> */}
               {menuContent}
             </div>
           </>
         )}
 
-        {/* Кнопка бургера */}
         <button
           onClick={() => setIsMobileMenuOpen((prev) => !prev)}
           className="flex flex-col gap-[2px] items-center py-2 px-3 rounded-[12px] bg-[#0E2E5B] shadow-lg relative z-50"

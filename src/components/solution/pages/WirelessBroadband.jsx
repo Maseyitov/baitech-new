@@ -37,7 +37,6 @@ export default function WirelessBroadband() {
         ]}
       />
       <SolutionShell sub>
-        {/* ===== Первый экран ===== */}
         <section className="phero phero--long phero--rrl">
           <div
             className="phero__bg"
@@ -85,7 +84,6 @@ export default function WirelessBroadband() {
             </div>
           </div>
         </section>
-        {/* ===== Торговая марка ===== */}
         <section className="brandbar">
           <div className="wrap">
             <div className="brand rv">
@@ -98,7 +96,6 @@ export default function WirelessBroadband() {
             </div>
           </div>
         </section>
-        {/* ===== Что делаем ===== */}
         <section className="cond cond--gap">
           <div className="wrap">
             <div className="cond__grid cond__grid--3">
@@ -234,11 +231,9 @@ export default function WirelessBroadband() {
             </div>
           </div>
         </section>
-        {/* ===== РРЛ ===== */}
         <section className="feat feat--last">
           <div className="wrap feat__grid">
             <div className="feat__pic rv rv--l">
-              {/* fm:rrl.jpg */}
               <div className="fscroll">
                 <div
                   className="fmap fmap--g"
@@ -346,7 +341,6 @@ export default function WirelessBroadband() {
             </div>
           </div>
         </section>
-        {/* ===== БШПД ===== */}
         <section className="kcat kcat--top0 lsys">
           <div className="wrap">
             <header className="shead rv">
@@ -361,7 +355,6 @@ export default function WirelessBroadband() {
             </ul>
             <div className="sfigs">
               <figure className="sfig rv">
-                {/* fm:b1.jpg */}
                 <div className="fscroll">
                   <div
                     className="fmap fmap--g fmap--wide"
@@ -466,7 +459,6 @@ export default function WirelessBroadband() {
                 <figcaption>{T("wirelessBroadband.s024")}</figcaption>
               </figure>
               <figure className="sfig rv">
-                {/* fm:b3.jpg */}
                 <div className="fscroll">
                   <div
                     className="fmap fmap--g"
@@ -543,7 +535,6 @@ export default function WirelessBroadband() {
             </div>
           </div>
         </section>
-        {/* ===== Призыв ===== */}
         <section className="cta" id="calc">
           <div className="cta__bg" aria-hidden="true">
             <img src={imgPlant.src} alt="" loading="lazy" data-par="" />

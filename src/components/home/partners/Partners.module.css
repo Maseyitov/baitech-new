@@ -1,12 +1,9 @@
-/* Partners.module.css */
-
 .section {
   --ink: #1f2328;
   --muted: #8a9099;
   --accent: #1f5c4e;
   --bg: #ffffff;
 
-  /* Десктоп */
   --row-gap: 28px;
   --item-gap: 44px;      /* расстояние между партнёрами */
   --logo-size: 72px;     /* диаметр круга */
@@ -85,7 +82,6 @@
   border-radius: 4px;
 }
 
-/* Круг для логотипа */
 .logoBox {
   display: flex;
   align-items: center;
@@ -110,7 +106,6 @@
   pointer-events: none;
 }
 
-/* Подпись + название */
 .text {
   display: flex;
   flex-direction: column;
@@ -144,7 +139,6 @@
   color: var(--muted);
 }
 
-/* Планшет */
 @media (max-width: 1024px) {
   .section {
     --row-gap: 24px;
@@ -160,7 +154,6 @@
   }
 }
 
-/* Телефон */
 @media (max-width: 600px) {
   .section {
     --row-gap: 18px;

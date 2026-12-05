@@ -28,7 +28,6 @@
     display: none !important;
   }
 }
-// Хлебные крошки
 .breadcrumbs {
   display: flex;
   align-items: center;
@@ -61,7 +60,6 @@
   font-weight: 500;
 }
 
-// Подкатегории в сайдбаре
 .subcategoryList {
   display: flex;
   flex-direction: column;
@@ -91,7 +89,6 @@
   color: #005bff;
   font-weight: 500;
 }
-// --- САЙДБАР ---
 .sidebar {
   width: 310px;
   flex-shrink: 0;
@@ -142,7 +139,6 @@
   }
 }
 
-// --- ОСНОВНАЯ ЧАСТЬ ---
 .main {
   flex-grow: 1;
 }
@@ -176,14 +172,13 @@
   }
 }
 
-// --- ЛОГИКА СЕТКИ И СПИСКА ---
+// ЛОГИКА СЕТКИ И СПИСКА
 
 .grid {
   display: grid;
   gap: 16px;
   transition: all 0.3s ease;
 
-  // Режим: Сетка (3 в ряд)
   &.grid {
     grid-template-columns: repeat(3, 1fr);
   }
@@ -601,7 +596,7 @@
   }
 }
 
-// ─── Добавить в САМЫЙ КОНЕЦ CatalogPage.module.scss ─────────────────────────
+// Добавить в САМЫЙ КОНЕЦ CatalogPage.module.scss
 // Панель над товарами: слева сортировка, кол-во и «Найдено», справа вид.
 // Селекторы вложены в .toolbar, поэтому перебивают старые стили панели
 // (например justify-content: flex-end), даже если те объявлены ниже.
@@ -652,7 +647,7 @@
   }
 }
 
-// ─── Добавить в САМЫЙ КОНЕЦ CatalogPage.module.scss ─────────────────────────
+// Добавить в САМЫЙ КОНЕЦ CatalogPage.module.scss
 // Заголовок категории и поля цены «от — до»
 
 .pageTitle {
@@ -706,8 +701,7 @@
   }
 }
 
-// ===== Цена в фильтре — как у Delta =====
-// Добавь в конец CatalogPage.module.scss
+// Цена в фильтре — как у Delta
 
 .priceInputs {
   display: flex;
@@ -752,7 +746,6 @@
     color: #1d2433;
     -moz-appearance: textfield;
 
-    // убираем стрелочки у number
     &::-webkit-outer-spin-button,
     &::-webkit-inner-spin-button {
       -webkit-appearance: none;

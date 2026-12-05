@@ -194,7 +194,6 @@ export default function OrderDetails({ order, token }) {
 
   return (
     <>
-      {/* Номер и статус */}
       <div className={`${styles.card} ${styles.center}`}>
         <div className={styles.orderNumberLabel}>
           {t("guestOrder.orderNumber", { defaultValue: "Номер заказа" })}
@@ -274,7 +273,6 @@ export default function OrderDetails({ order, token }) {
         )}
       </div>
 
-      {/* Детали */}
       <div
         className={`${styles.card} ${styles.cardGap}`}
         style={{ animationDelay: "0.1s" }}
@@ -345,7 +343,6 @@ export default function OrderDetails({ order, token }) {
         </div>
       </div>
 
-      {/* Товары */}
       {items.length > 0 && (
         <div
           className={`${styles.card} ${styles.cardGap}`}
@@ -433,7 +430,6 @@ export default function OrderDetails({ order, token }) {
         </div>
       )}
 
-      {/* Квитанция */}
       {canDownload && (
         <div
           className={`${styles.card} ${styles.cardGap}`}

@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { ChevronDown, X, Check } from "lucide-react";
 import styles from "./CatalogFilters.module.scss";
 
-// ─── Запоминаем, какие разделы фильтра открыты ───────────────────────────────
+// Запоминаем, какие разделы фильтра открыты
 // Одно общее хранилище на все категории: закрыл «Бренд» — он закрыт везде,
 // и после обновления страницы тоже.
 const OPEN_STATE_KEY = "catalogFilterSectionsOpen";

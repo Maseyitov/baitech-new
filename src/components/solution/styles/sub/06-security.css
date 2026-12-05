@@ -1,4 +1,3 @@
-/* ===== «Видеонаблюдение» ===== */
 .bts:where(.bts--sub) .phero--video .phero__bg {
   background-image: none;
 }
@@ -91,7 +90,6 @@
   }
 }
 
-/* ===== «Охранная сигнализация» ===== */
 .bts:where(.bts--sub) .phero--alarm .phero__bg {
   background-image: none;
 }
@@ -146,7 +144,6 @@
   right: auto;
 }
 
-/* ===== «СКУД» ===== */
 .bts:where(.bts--sub) .phero--skud .phero__bg {
   background-image: none;
 }
@@ -367,7 +364,7 @@
   }
 }
 
-/* ===== «СО при УСТА» ===== */
+/* «СО при УСТА» */
 .bts:where(.bts--sub) .phero--usta .phero__bg {
   background-image: none;
 }

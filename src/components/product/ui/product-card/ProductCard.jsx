@@ -221,7 +221,6 @@ const ProductCard = ({ productId }) => {
             </>
           )}
 
-          {/* В наличии — счётчик и корзина */}
           {!isHighPrice && isAvailable && (
             <div className="product__actions">
               <div className="counter">

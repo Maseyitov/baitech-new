@@ -6,7 +6,6 @@ const AddressModal = ({ address, onClose }) => {
     const queryClient = useQueryClient();
     const isEdit = !!address;
 
-    // Состояние для хранения ошибок валидации
     const [errors, setErrors] = useState({});
 
     const [formData, setFormData] = useState({
@@ -34,7 +33,6 @@ const AddressModal = ({ address, onClose }) => {
         },
     });
 
-    // Функция валидации
     const validate = () => {
         const newErrors = {};
         const requiredFields = [
@@ -70,7 +68,6 @@ const AddressModal = ({ address, onClose }) => {
         }
     };
 
-    // Вспомогательная функция для классов инпута
     const getInputClass = (fieldName) => {
         const baseClass = "border p-3 rounded-lg transition-colors outline-none focus:border-[#122D52]";
         const errorClass = errors[fieldName] ? "border-red-500 bg-red-50" : "border-gray-300";

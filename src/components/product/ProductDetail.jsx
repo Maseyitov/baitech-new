@@ -1,4 +1,3 @@
-// src/components/product/ProductDetail.jsx
 "use client";
 import React, { useMemo } from "react";
 import { useParams } from "next/navigation";
@@ -29,7 +28,7 @@ function findCategoryPath(tree, matcher, trail = []) {
 function ProductDetail() {
   const { t } = useTranslation();
   const { id } = useParams();
-  const { categories } = useProducts();
+  const { categories } = useProducts({ withProducts: false });
 
   // ВАЖНО: ключ и функция должны совпадать с теми, что использует ProductCard,
   // тогда react-query возьмёт данные из кэша без второго запроса
@@ -103,7 +102,6 @@ function ProductDetail() {
         </>
       )}
 
-      {/* <PopularCard productId={id} /> */}
       <SimilarProducts categoryName={categoryName} currentProductId={id} />
     </div>
   );

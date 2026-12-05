@@ -1,4 +1,3 @@
-// /solution/elektrooborudovanie/promyshlennoe-osveshchenie  ←  ZIP: 13. Современные системы промышленного освещения
 import IndustrialLighting from "@/components/solution/pages/IndustrialLighting";
 
 export const metadata = {

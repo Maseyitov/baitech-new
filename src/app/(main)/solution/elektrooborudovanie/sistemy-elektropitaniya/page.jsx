@@ -1,4 +1,3 @@
-// /solution/elektrooborudovanie/sistemy-elektropitaniya  ←  ZIP: 12. Монтажные системы
 import MountingSystems from "@/components/solution/pages/MountingSystems";
 
 export const metadata = {

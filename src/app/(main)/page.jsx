@@ -1,4 +1,3 @@
-// app/page.jsx
 import HomeContent from '../../components/home/HomeContent';
 import '../globals.css'
 

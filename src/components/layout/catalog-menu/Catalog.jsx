@@ -156,7 +156,6 @@ export default function Catalog({ onClose }) {
     };
   }, [brandsBySubId, currentCategory, fetchBrandsForSub]);
 
-  // Листовой пункт: окно с брендами
   const handleSubMouseEnter = async (event, item) => {
     clearTimeout(hideTimer.current);
     lastHoveredId.current = item.id;

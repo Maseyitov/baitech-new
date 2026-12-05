@@ -1,5 +1,5 @@
 .bt-course {
-  /* ===== Монтаж (анимация по прокрутке) ===== */
+  /* Монтаж (анимация по прокрутке) */
   .install { position: relative; background: linear-gradient(180deg, #040B1C 0%, var(--banner) 30%, var(--banner) 70%, #040B1C 100%); color: var(--banner-fg); padding: 0; }
   .install-sticky { position: relative; padding-block: 90px; }
   @media (prefers-reduced-motion: no-preference) {
@@ -40,7 +40,6 @@
     .steps-l li:not(.on) { display: none; }
   }
 
-  /* живые циклы в сцене */
   .ir { animation: bt-ir 1.6s ease-in-out infinite; }
   .flow { stroke-dasharray: 5 12; animation: bt-flow .9s linear infinite; }
   .car { animation: bt-drive 10s linear infinite; }

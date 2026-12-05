@@ -1,4 +1,3 @@
-// /solution/sistemy-bezopasnosti/videonablyudenie  ←  ZIP: 07. Охранное и технологическое видеонаблюдение
 import VideoSurveillance from "@/components/solution/pages/VideoSurveillance";
 
 export const metadata = {

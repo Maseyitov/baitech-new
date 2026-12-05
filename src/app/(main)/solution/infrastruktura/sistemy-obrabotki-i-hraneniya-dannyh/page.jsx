@@ -1,4 +1,3 @@
-// /solution/infrastruktura/sistemy-obrabotki-i-hraneniya-dannyh  ←  ZIP: 17. Системы обработки и хранения данных
 import DataStorage from "@/components/solution/pages/DataStorage";
 
 export const metadata = {

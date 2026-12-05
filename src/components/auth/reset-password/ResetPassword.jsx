@@ -110,7 +110,6 @@ export function ResetPasswordCodeContent() {
     try {
       const result = await verifyCodeMutation.mutateAsync({ email, otp: fullCode });
 
-      // Сохраняем токены из ответа
       if (result?.access) {
         localStorage.setItem('reset_access_token', result.access);
       }

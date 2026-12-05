@@ -73,7 +73,6 @@ export default function CatalogRowCard({
     if (cartItem?.quantity) setCount(cartItem.quantity);
   }, [cartItem]);
 
-  // ── Цена ──
   const isAvailable = product?.is_available;
   const discount = Number(product?.discount || 0);
   const numericPrice =
@@ -112,7 +111,6 @@ export default function CatalogRowCard({
 
   const canBuy = isAvailable && !isHighPrice;
 
-  // ── Блоки ──
   const priceBlock = canBuy && (
     <div className={styles.priceBlock}>
       {oldPrice > numericPrice && (

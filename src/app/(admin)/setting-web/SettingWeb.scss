@@ -8,8 +8,6 @@ $border-color: #e2e8f0;
   padding: 40px;
   font-family: 'Inter', sans-serif;
   
-  // Добавляем отступ для боковой панели
-  // margin-left: 280px;
   width: calc(100% - 280px);
   box-sizing: border-box;
   
@@ -140,9 +138,6 @@ $border-color: #e2e8f0;
   }
 }
 
-// ======================
-// АДАПТИВНОСТЬ
-// ======================
 @media (max-width: 1200px) {
   .settings-web {
     margin-left: 240px;
@@ -193,7 +188,6 @@ $border-color: #e2e8f0;
   }
 }
 
-// Анимация появления
 @keyframes fadeIn {
   from {
     opacity: 0;

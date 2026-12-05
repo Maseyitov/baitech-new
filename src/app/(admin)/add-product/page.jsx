@@ -94,8 +94,6 @@ const AddProduct = () => {
     setFormData((prev) => ({ ...prev, images: newImages }));
   };
 
-  // ===== Категории =====
-
   // Корневые категории (уровень 1)
   const rootCategories = useMemo(
     () =>
@@ -248,7 +246,6 @@ const AddProduct = () => {
   const handleSubmit = async () => {
     setIsSubmittingProduct(true);
 
-    // Отправляем самую глубокую выбранную категорию
     const finalCategory =
       [...formData.categoryPath].reverse().find(Boolean) || "";
 
@@ -290,7 +287,6 @@ const AddProduct = () => {
 
   if (isInitialLoading) return <div className="loader" />;
 
-  // ===== Рендер модалки =====
   const renderModal = () => {
     if (!modalType) return null;
 
@@ -534,7 +530,7 @@ const AddProduct = () => {
             </small>
           </div>
 
-          {/* ===== Уровни категорий (генерируются автоматически) ===== */}
+          {/* Уровни категорий (генерируются автоматически) */}
           {categoryLevels.map((level) => {
             const i = level.index;
             const isSelectDisabled =

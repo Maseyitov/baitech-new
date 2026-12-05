@@ -64,7 +64,6 @@
     }
   }
 
-  // ---------- прогресс прокрутки ----------
   .progress {
     position: fixed;
     top: 0;
@@ -79,7 +78,7 @@
     pointer-events: none;
   }
 
-  // ---------- появление при скролле ----------
+  // появление при скролле
   .rv {
     opacity: 0;
     transform: translateY(34px);
@@ -99,7 +98,7 @@
     transition-delay: 0.16s;
   }
 
-  // ---------- хлебные крошки над hero ----------
+  // хлебные крошки над hero
   // Цвета и шрифт берёт ваш компонент Breadcrumb — здесь только отступы
   .page-crumbs {
     padding: 20px 0 24px;
@@ -110,7 +109,6 @@
     }
   }
 
-  // ---------- hero ----------
   .phero {
     position: relative;
     background: var(--deep);
@@ -203,7 +201,7 @@
     }
   }
 
-  // ---------- анимированный щит с замком ----------
+  // анимированный щит с замком
   .shieldwrap {
     position: relative;
     width: min(240px, 100%);
@@ -325,13 +323,11 @@
     }
   }
 
-  // ---------- текст политики ----------
   .pol-main {
     background: var(--bg);
     padding: 56px 0 72px;
   }
 
-  // содержание слева + текст справа
   .pol-grid {
     display: grid;
     grid-template-columns: 290px minmax(0, 1fr);
@@ -339,7 +335,6 @@
     align-items: start;
   }
 
-  // ---------- содержание ----------
   .pol-toc {
     position: sticky;
     top: var(
@@ -412,7 +407,6 @@
     }
   }
 
-  // ---------- разделы ----------
   .pol-body {
     display: grid;
     gap: 18px;
@@ -427,7 +421,6 @@
     position: relative;
     overflow: hidden;
 
-    // зелёная полоска сверху при появлении
     &::before {
       content: "";
       position: absolute;
@@ -510,7 +503,6 @@
     font-weight: 600;
   }
 
-  // ---------- список ----------
   .pol-list {
     list-style: none;
     display: grid;
@@ -550,7 +542,6 @@
     }
   }
 
-  // ---------- таблица ----------
   .pol-table-wrap {
     border: 1px solid var(--line);
     border-radius: 16px;
@@ -597,7 +588,6 @@
       background: #f0f7f3;
     }
 
-    // ширина первого столбца
     &.cols-2 td:first-child {
       width: 38%;
     }
@@ -633,7 +623,6 @@
     }
   }
 
-  // ---------- адаптив ----------
   @media (max-width: 1000px) {
     .phero .wrap {
       grid-template-columns: 1fr;
@@ -689,7 +678,6 @@
         padding: 10px 14px;
         background: #fff !important;
 
-        // подпись столбца над значением
         &::before {
           content: attr(data-label);
           display: block;
@@ -702,7 +690,6 @@
         }
       }
 
-      // первая ячейка — шапка карточки
       td:first-child {
         border-top: 0;
         background: var(--navy) !important;
@@ -715,7 +702,6 @@
     }
   }
 
-  // ---------- телефон ----------
   @media (max-width: 640px) {
     .wrap {
       padding: 0 20px;
@@ -784,7 +770,7 @@
     }
   }
 
-  // ---------- для тех, у кого отключена анимация в системе ----------
+  // для тех, у кого отключена анимация в системе
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,

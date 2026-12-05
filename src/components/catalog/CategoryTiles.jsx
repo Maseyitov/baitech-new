@@ -132,7 +132,6 @@ function BrandTile({ brand, isActive, onSelect }) {
   const [logoFailed, setLogoFailed] = useState(false);
   const logo = !logoFailed ? brand.logo || null : null;
 
-  // Сменился бренд — пробуем логотип заново
   useEffect(() => setLogoFailed(false), [brand.logo]);
 
   // Логотип не загрузился — плитку не показываем (бренд есть в фильтре слева)
@@ -163,7 +162,6 @@ function BrandTile({ brand, isActive, onSelect }) {
  *  onSelect — (brand) => выбрать / снять выбор
  */
 export function BrandTiles({ brands, activeId, onSelect }) {
-  // Выбирать из одного бренда смысла нет
   if (!brands || brands.length < 2) return null;
 
   return (

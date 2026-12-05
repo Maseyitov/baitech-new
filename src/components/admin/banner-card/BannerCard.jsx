@@ -37,7 +37,6 @@ export function AdminItem({ banner, handleDelete, handleToggle, handleEdit }) {
   )}
 </div>
 
-      {/* Кнопки действий */}
       <div className="banner-item__actions">
         <button onClick={() => handleEdit(banner)} className="banner-item__action-btn banner-item__action-btn--edit">
           <Edit2 size={16} />

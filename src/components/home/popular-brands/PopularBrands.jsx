@@ -41,7 +41,6 @@ export default function PopularBrands({ brands = popularBrands }) {
     el.scrollBy({ left: dir * el.clientWidth * 0.8, behavior: "smooth" });
   };
 
-  // --- Перетаскивание мышкой ---
   const onPointerDown = (e) => {
     if (e.pointerType !== "mouse") return; // на телефоне работает обычный свайп
     dragRef.current = {

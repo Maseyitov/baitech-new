@@ -1,4 +1,3 @@
-/* English */
 const en = {
   nav: {
     links: [

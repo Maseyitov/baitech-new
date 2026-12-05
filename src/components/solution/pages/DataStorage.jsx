@@ -28,7 +28,6 @@ export default function DataStorage() {
         ]}
       />
       <SolutionShell sub>
-        {/* ===== Первый экран ===== */}
         <section className="phero phero--long phero--dc">
           <div
             className="phero__bg"
@@ -76,7 +75,6 @@ export default function DataStorage() {
             </div>
           </div>
         </section>
-        {/* ===== Торговая марка ===== */}
         <section className="brandbar">
           <div className="wrap">
             <div className="brand rv">
@@ -89,7 +87,6 @@ export default function DataStorage() {
             </div>
           </div>
         </section>
-        {/* ===== Что делаем ===== */}
         <section className="biz">
           <div className="wrap">
             <div className="biz__grid biz__grid--2">
@@ -116,7 +113,6 @@ export default function DataStorage() {
             </div>
           </div>
         </section>
-        {/* ===== Решения ===== */}
         <section className="cond comp">
           <div className="wrap">
             <h3 className="rv">{T("dataStorage.s010")}</h3>
@@ -171,7 +167,6 @@ export default function DataStorage() {
             </div>
           </div>
         </section>
-        {/* ===== Призыв ===== */}
         <section className="cta" id="calc">
           <div className="cta__bg" aria-hidden="true">
             <img src={imgPlant.src} alt="" loading="lazy" data-par="" />

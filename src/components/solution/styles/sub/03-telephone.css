@@ -1,4 +1,3 @@
-/* ===== «Телефонная связь» ===== */
 .bts:where(.bts--sub) .intro__lead {
   margin-top: 20px;
   font-size: 18px;
@@ -241,7 +240,6 @@
   animation: bts-blink 1.1s infinite;
 }
 
-/* архитектура */
 .bts:where(.bts--sub) .arch {
   padding: 110px 0;
 }

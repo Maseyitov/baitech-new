@@ -31,7 +31,6 @@ export default function WirelessComm() {
         ]}
       />
       <SolutionShell sub>
-        {/* ===== Первый экран ===== */}
         <section className="phero phero--long">
           <div
             className="phero__bg"
@@ -68,7 +67,6 @@ export default function WirelessComm() {
             </div>
           </div>
         </section>
-        {/* ===== Вступление ===== */}
         <section className="intro">
           <div className="wrap intro__grid">
             <div className="rv">
@@ -110,7 +108,6 @@ export default function WirelessComm() {
             </div>
           </div>
         </section>
-        {/* ===== Возможности ===== */}
         <section className="cond">
           <div className="wrap">
             <div className="cond__grid cond__grid--5">
@@ -331,7 +328,6 @@ export default function WirelessComm() {
             </div>
           </div>
         </section>
-        {/* ===== Стандарты ===== */}
         <section className="stds">
           <div className="wrap">
             <header className="shead rv">
@@ -384,7 +380,6 @@ export default function WirelessComm() {
             </div>
           </div>
         </section>
-        {/* ===== Призыв ===== */}
         <section className="cta" id="calc">
           <div className="cta__bg" aria-hidden="true">
             <img src={imgPlant.src} alt="" loading="lazy" data-par="" />

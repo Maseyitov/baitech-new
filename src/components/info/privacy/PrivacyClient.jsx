@@ -103,7 +103,6 @@ const Block = ({ block }) => {
   );
 };
 
-/* ---------- страница ---------- */
 const PrivacyClient = () => {
   const { t } = useTranslation();
   const rootRef = useRef(null);
@@ -137,7 +136,6 @@ const PrivacyClient = () => {
       "(prefers-reduced-motion: reduce)",
     ).matches;
 
-    // 1. Появление блоков при прокрутке
     const revealEls = root.querySelectorAll(".rv");
     let io;
     if (reduceMotion || !("IntersectionObserver" in window)) {
@@ -201,7 +199,6 @@ const PrivacyClient = () => {
     <div className="privacy-container" ref={rootRef}>
       <div className="progress" ref={progressRef} />
 
-      {/* ===== Хлебные крошки ===== */}
       <div className="page-crumbs">
         <div className="wrap">
           <Breadcrumb
@@ -213,7 +210,6 @@ const PrivacyClient = () => {
         </div>
       </div>
 
-      {/* ===== Hero ===== */}
       <section className="phero">
         <div className="gridbg" />
         <div className="wrap">
@@ -280,10 +276,8 @@ const PrivacyClient = () => {
         </div>
       </section>
 
-      {/* ===== Текст политики ===== */}
       <section className="pol-main">
         <div className="wrap pol-grid">
-          {/* Содержание */}
           <aside className="pol-toc">
             <nav aria-label={t("privacy.tocTitle")}>
               <span className="eyebrow">{t("privacy.tocTitle")}</span>
@@ -310,7 +304,6 @@ const PrivacyClient = () => {
             </nav>
           </aside>
 
-          {/* Разделы */}
           <article className="pol-body">
             {sections.map((s) => {
               const Icon = SECTION_ICONS[s.id] || LuFileText;

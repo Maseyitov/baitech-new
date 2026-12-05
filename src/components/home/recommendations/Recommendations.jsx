@@ -44,7 +44,7 @@ const CardSkeleton = () => (
 
 export function Recommendations({ categoryName }) {
   const { t } = useTranslation();
-  const { categories } = useProducts();
+  const { categories } = useProducts({ withProducts: false });
 
   // Какую категорию на самом деле показываем в рекомендациях
   const recommendCategory = useMemo(() => {

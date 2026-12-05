@@ -1,4 +1,3 @@
-// /solution/sistemy-bezopasnosti/okhrannaya-signalizatsiya  ←  ZIP: 08. Охранная сигнализация
 import SecurityAlarm from "@/components/solution/pages/SecurityAlarm";
 
 export const metadata = {

@@ -1,4 +1,3 @@
-// app/codeverify/page.jsx
 "use client"
 import React, { useState, useRef, Suspense, useEffect } from 'react';
 import './CodeVerify.scss';
@@ -58,11 +57,9 @@ export function CodeVerifyContent() {
       return;
     }
 
-    // Обычный ввод одной цифры
     newCode[index] = value;
     setCode(newCode);
 
-    // Автоматический переход к следующему полю
     if (value !== '' && index < 3) {
       setTimeout(() => inputRefs.current[index + 1]?.focus(), 0);
     }
@@ -75,11 +72,9 @@ export function CodeVerifyContent() {
       const newCode = [...code];
       
       if (code[index] !== '') {
-        // Удаляем текущую цифру
         newCode[index] = '';
         setCode(newCode);
       } else if (index > 0) {
-        // Переходим назад и удаляем предыдущую
         newCode[index - 1] = '';
         setCode(newCode);
         setTimeout(() => inputRefs.current[index - 1]?.focus(), 0);
@@ -87,7 +82,6 @@ export function CodeVerifyContent() {
       return;
     }
 
-    // Обработка Delete
     if (e.key === 'Delete') {
       e.preventDefault();
       const newCode = [...code];
@@ -96,7 +90,6 @@ export function CodeVerifyContent() {
       return;
     }
 
-    // Обработка стрелок
     if (e.key === 'ArrowLeft' && index > 0) {
       e.preventDefault();
       inputRefs.current[index - 1]?.focus();
@@ -106,7 +99,6 @@ export function CodeVerifyContent() {
       inputRefs.current[index + 1]?.focus();
     }
 
-    // Обработка Enter
     if (e.key === 'Enter' && code.join('').length === 4) {
       handleSubmit(e);
     }
@@ -123,7 +115,6 @@ export function CodeVerifyContent() {
       const pastedCode = digits.split('');
       setCode(pastedCode);
       
-      // Фокус на последнее поле
       setTimeout(() => inputRefs.current[3]?.focus(), 0);
     } else {
       toast.error(t('codeVerify.messages.paste4Digits'));
@@ -156,7 +147,6 @@ export function CodeVerifyContent() {
       const result = await verifyMutation.mutateAsync(payload);
       console.log('✅ Результат:', result);
       
-      // Сохраняем токены в localStorage
       if (result?.access) {
         localStorage.setItem('access_token', result.access);
         localStorage.setItem('accessToken', result.access);
@@ -176,7 +166,6 @@ export function CodeVerifyContent() {
       
       toast.success(t('codeVerify.messages.codeConfirmed'));
       
-      // Перенаправление на главную страницу или dashboard
       setTimeout(() => router.push('/'), 1500);
       
     } catch (error) {
@@ -205,7 +194,6 @@ export function CodeVerifyContent() {
     try {
       toast.success(t('codeVerify.messages.codeResentTo') + ' ' + email);
       
-      // Очищаем код для нового ввода
       setCode(['', '', '', '']);
       setTimeout(() => inputRefs.current[0]?.focus(), 0);
     } catch (error) {

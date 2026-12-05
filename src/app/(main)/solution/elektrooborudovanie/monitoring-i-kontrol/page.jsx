@@ -1,4 +1,3 @@
-// /solution/elektrooborudovanie/monitoring-i-kontrol  ←  ZIP: 14. Система контроля и мониторинга
 import ControlMonitoring from "@/components/solution/pages/ControlMonitoring";
 
 export const metadata = {

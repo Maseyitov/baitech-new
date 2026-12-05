@@ -1,6 +1,5 @@
 /* Байтех · Решения — подстраницы (из ZIP, изолирован под .bts--sub) */
 
-/* ===== Подстраница решения ===== */
 .bts:where(.bts--sub) .phero {
   position: relative;
   min-height: min(820px, 92svh);
@@ -147,7 +146,6 @@
   margin-top: 36px;
 }
 
-/* вступление Armtel */
 .bts:where(.bts--sub) .intro {
   padding: 110px 0 100px;
 }
@@ -212,7 +210,6 @@
   color: var(--navy);
 }
 
-/* условия */
 .bts:where(.bts--sub) .cond {
   position: relative;
   padding: 100px 0;
@@ -312,7 +309,6 @@
   -webkit-text-stroke: 1px rgba(255, 255, 255, 0.2);
 }
 
-/* блоки со схемами */
 .bts:where(.bts--sub) .feat {
   padding: 110px 0 0;
 }
@@ -426,7 +422,6 @@
   }
 }
 
-/* регуляторы */
 .bts:where(.bts--sub) .reg {
   padding: 0 0 110px;
 }
@@ -489,7 +484,6 @@
   color: #33435c;
 }
 
-/* оборудование */
 .bts:where(.bts--sub) .gear {
   padding: 0 0 110px;
 }
@@ -644,7 +638,6 @@
   font-weight: 700;
 }
 
-/* ПО */
 .bts:where(.bts--sub) .soft {
   padding: 100px 0 110px;
   background: linear-gradient(180deg, #eaf0f8, var(--bg));
@@ -745,7 +738,6 @@
   color: var(--navy);
 }
 
-/* просмотр картинки */
 .bts:where(.bts--sub) .lb {
   position: fixed;
   inset: 0;

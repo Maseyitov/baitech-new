@@ -7,7 +7,6 @@ import './ProductList.scss';
 const ProductCard = ({ product, onToggle, onEdit, onDelete }) => {
   return (
     <div className="product-card">
-      {/* Checkbox */}
       <label className="product-card__checkbox">
         <input
           type="checkbox"
@@ -17,7 +16,6 @@ const ProductCard = ({ product, onToggle, onEdit, onDelete }) => {
         <span className="product-card__checkmark"></span>
       </label>
 
-      {/* Фото */}
       <div className="product-card__image">
         {product.image ? (
           <img src={product.image} alt={product.title} />
@@ -32,7 +30,6 @@ const ProductCard = ({ product, onToggle, onEdit, onDelete }) => {
         )}
       </div>
 
-      {/* Заголовок */}
       <div className="product-card__field">
         <input
           type="text"
@@ -42,7 +39,6 @@ const ProductCard = ({ product, onToggle, onEdit, onDelete }) => {
         />
       </div>
 
-      {/* Описание */}
       <div className="product-card__field">
         <input
           type="text"
@@ -52,7 +48,6 @@ const ProductCard = ({ product, onToggle, onEdit, onDelete }) => {
         />
       </div>
 
-      {/* Действия */}
       <div className="product-card__actions">
         <button
           className="product-card__action-btn product-card__action-btn--edit"
@@ -91,7 +86,6 @@ export default function ProductList({ products, setProducts }) {
   return (
     <div className="product-list">
       <div className="product-list__container">
-        {/* Заголовки колонок */}
         <div className="product-list__header">
           <div className="product-list__header-checkbox"></div>
           <div className="product-list__header-item">Фото</div>
@@ -100,7 +94,6 @@ export default function ProductList({ products, setProducts }) {
           <div className="product-list__header-item">Действия</div>
         </div>
 
-        {/* Список продуктов */}
         <div className="product-list__items">
           {products.map(product => (
             <ProductCard

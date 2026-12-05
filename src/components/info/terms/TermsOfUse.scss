@@ -72,7 +72,6 @@
     }
   }
 
-  // ---------- прогресс прокрутки ----------
   .progress {
     position: fixed;
     top: 0;
@@ -87,7 +86,7 @@
     pointer-events: none;
   }
 
-  // ---------- появление при скролле ----------
+  // появление при скролле
   .rv {
     opacity: 0;
     transform: translateY(34px);
@@ -107,7 +106,7 @@
     transition-delay: 0.16s;
   }
 
-  // ---------- хлебные крошки над hero ----------
+  // хлебные крошки над hero
   // Цвета и шрифт берёт ваш компонент Breadcrumb — здесь только отступы
   .page-crumbs {
     padding: 20px 0 24px;
@@ -118,7 +117,6 @@
     }
   }
 
-  // ---------- hero ----------
   .phero {
     position: relative;
     background: var(--deep);
@@ -190,7 +188,6 @@
     }
   }
 
-  // ---------- анимированный документ ----------
   .shieldwrap {
     position: relative;
     width: min(240px, 100%);
@@ -324,7 +321,6 @@
     }
   }
 
-  // ---------- основной блок ----------
   .terms-main {
     background: var(--bg);
     padding: 56px 0 64px;
@@ -450,7 +446,6 @@
     }
   }
 
-  // ---------- карточки правил ----------
   .rules {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -544,7 +539,6 @@
     }
   }
 
-  // ---------- адаптив ----------
   @media (max-width: 1000px) {
     .phero .wrap {
       grid-template-columns: 1fr;
@@ -567,7 +561,6 @@
     }
   }
 
-  // ---------- телефон ----------
   @media (max-width: 640px) {
     .page-crumbs {
       padding: 14px 0 16px;
@@ -635,7 +628,7 @@
     }
   }
 
-  // ---------- для тех, у кого отключена анимация в системе ----------
+  // для тех, у кого отключена анимация в системе
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,

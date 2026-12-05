@@ -42,7 +42,6 @@ export default function IndustrialComm() {
         ]}
       />
       <SolutionShell sub>
-        {/* ===== Первый экран ===== */}
         <section className="phero">
           <div
             className="phero__bg"
@@ -73,7 +72,6 @@ export default function IndustrialComm() {
             </div>
           </div>
         </section>
-        {/* ===== Armtel ===== */}
         <section className="intro">
           <div className="wrap intro__grid">
             <div className="rv">
@@ -89,7 +87,6 @@ export default function IndustrialComm() {
             </ul>
           </div>
         </section>
-        {/* ===== Условия ===== */}
         <section className="cond">
           <div className="wrap">
             <h3 className="rv">{T("common.c034")}</h3>
@@ -520,11 +517,9 @@ export default function IndustrialComm() {
             </div>
           </div>
         </section>
-        {/* ===== Диспетчерская связь ===== */}
         <section className="feat">
           <div className="wrap feat__grid">
             <div className="feat__pic rv rv--l">
-              {/* fm:disp.jpg */}
               <div className="fscroll">
                 <div
                   className="fmap fmap--g"
@@ -652,11 +647,9 @@ export default function IndustrialComm() {
             </div>
           </div>
         </section>
-        {/* ===== Оперативно-технологическая связь ===== */}
         <section className="feat feat--flip feat--last">
           <div className="wrap feat__grid">
             <div className="feat__pic rv rv--r">
-              {/* fm:otc.jpg */}
               <div className="fscroll">
                 <div
                   className="fmap fmap--g fmap--wide"
@@ -766,7 +759,6 @@ export default function IndustrialComm() {
             </div>
           </div>
         </section>
-        {/* ===== Регуляторы ===== */}
         <section className="reg">
           <div className="wrap">
             <div className="reg__box">
@@ -867,7 +859,6 @@ export default function IndustrialComm() {
             </div>
           </div>
         </section>
-        {/* ===== Оборудование ===== */}
         <section className="gear">
           <div className="wrap">
             <header className="shead rv">
@@ -1005,7 +996,6 @@ export default function IndustrialComm() {
             </div>
           </div>
         </section>
-        {/* ===== Программное обеспечение ===== */}
         <section className="soft">
           <div className="wrap soft__head">
             <header className="shead rv">
@@ -1160,7 +1150,6 @@ export default function IndustrialComm() {
             </figure>
           </div>
         </section>
-        {/* ===== Призыв ===== */}
         <section className="cta" id="calc">
           <div className="cta__bg" aria-hidden="true">
             <img src={imgPlant.src} alt="" loading="lazy" data-par="" />

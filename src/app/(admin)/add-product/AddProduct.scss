@@ -5,7 +5,6 @@
   min-height: 100vh;
   width: calc(100% - 280px);
 
-  // Адаптив для основной страницы
   @media (max-width: 1024px) {
     width: 100%;
     padding: 15px;
@@ -303,7 +302,7 @@
   }
 }
 
-// --- ОБНОВЛЕННЫЕ СТИЛИ МОДАЛКИ ---
+// ОБНОВЛЕННЫЕ СТИЛИ МОДАЛКИ
 .modal-overlay {
   position: fixed;
   inset: 0;

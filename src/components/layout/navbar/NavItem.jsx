@@ -37,7 +37,7 @@ export default function NavItem() {
   const { t } = useTranslation();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const { categories } = useProducts();
+  const { categories } = useProducts({ withProducts: false });
   const [lastSection, setLastSection] = useState(null);
 
   useEffect(() => {

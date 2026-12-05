@@ -1,5 +1,4 @@
 .bt-course {
-  /* ===== Схема системы ===== */
   .sys-wrap { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 20px; align-items: center; }
   .sys-wrap > * { min-width: 0; }
   /* Схема всегда целиком вписывается в блок (как на страницах «Решения»), без полосы прокрутки */

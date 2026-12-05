@@ -1,4 +1,4 @@
-// ─── Чистка дерева категорий на фронте ──────────────────────────────────────
+// Чистка дерева категорий на фронте
 // Временная мера, пока бэк не исправит данные после импорта.
 //
 // Что делает (данные на сервере НЕ меняются):
@@ -110,7 +110,6 @@ export const buildCleanCategoryTree = (rawRoots, { productCounts } = {}) => {
   };
   applyNames(roots, new Set());
 
-  // 3. Количество товаров с учётом подкатегорий
   const hasCounts = productCounts && typeof productCounts === "object";
   const applyCounts = (nodes) =>
     nodes.forEach((node) => {
@@ -133,7 +132,6 @@ export const buildCleanCategoryTree = (rawRoots, { productCounts } = {}) => {
 
     if (hasCounts) list = list.filter((node) => node.productCount > 0);
 
-    // Одноимённые соседи после чистки названий
     const byName = new Map();
     list.forEach((node) => {
       const key = normalize(node.displayName);

@@ -65,7 +65,7 @@ const getCategoryBrands = (categoryName) => {
 };
 
 function Features({ categoryName }) {
-  const { brands, isInitialLoading } = useProducts();
+  const { brands, isInitialLoading } = useProducts({ withProducts: false });
   // Те же товары, что грузит поиск в шапке (берутся из кэша, второго запроса нет)
   const { data: pool = [] } = useSearchProductsPool();
   const router = useRouter();

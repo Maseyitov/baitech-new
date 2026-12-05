@@ -1,4 +1,4 @@
-// ─── Числа и склонения ──────────────────────────────────────────────────────
+// Числа и склонения
 
 export const formatNumber = (n) => Number(n || 0).toLocaleString("ru-RU");
 
@@ -19,7 +19,6 @@ export const DAYS_FORMS = ["день", "дня", "дней"];
 export const percent = (part, total) =>
   total ? Math.round((part / total) * 100) : 0;
 
-// ─── Даты ───────────────────────────────────────────────────────────────────
 // ─── Периоды ────────────────────────────────────────────────────────────────
 
 // id — значение, которое уходит на бэкенд. Если там другие значения — поменяйте.
@@ -33,7 +32,7 @@ export const periodText = (periodId, days) =>
   PERIODS.find((p) => p.id === periodId)?.text ||
   `за ${days} ${plural(days, DAYS_FORMS)}`;
 
-// ─── Даты и точки графика ───────────────────────────────────────────────────
+// Даты и точки графика
 
 const pad = (n) => String(n).padStart(2, "0");
 const dayKey = (d) =>
@@ -116,7 +115,6 @@ export const formatPoint = (key, group = "day", variant = "short") => {
     return `Неделя с ${date.toLocaleDateString("ru-RU", { day: "numeric", month: "long" })}`;
   }
 
-  // day
   if (variant === "short")
     return date.toLocaleDateString("ru-RU", {
       day: "2-digit",
@@ -138,7 +136,6 @@ export const CHART_TITLES = {
   week: "Посещаемость по неделям",
   month: "Посещаемость по месяцам",
 };
-// "Пятница, 30 октября"
 export const formatDayFull = (key) => {
   const text = parseDay(key).toLocaleDateString("ru-RU", {
     weekday: "long",
@@ -147,8 +144,6 @@ export const formatDayFull = (key) => {
   });
   return text.charAt(0).toUpperCase() + text.slice(1);
 };
-
-// ─── Страны ─────────────────────────────────────────────────────────────────
 
 const COUNTRY_OVERRIDES = { KG: "Кыргызстан" };
 
@@ -170,13 +165,11 @@ export const countryName = (code) => {
   }
 };
 
-// ─── Страницы сайта ─────────────────────────────────────────────────────────
 const normalizePath = (path) => {
   const p = String(path || "/").split("?")[0];
   return p.length > 1 && p.endsWith("/") ? p.slice(0, -1) : p;
 };
 
-// Точные адреса
 const PAGE_NAMES = {
   "/": "Главная",
   "/catalog": "Каталог",
@@ -196,7 +189,6 @@ const PAGE_NAMES = {
   "/stats": "Статистика",
 };
 
-// Части адреса — для вложенных страниц
 const SEGMENT_NAMES = {
   solution: "Решения",
   catalog: "Каталог",

@@ -1,4 +1,3 @@
-/* ===== «Кабеленесущие системы» ===== */
 .bts:where(.bts--sub) .phero--cable .phero__bg {
   background-image: none;
   background-position: 80% 50%;
@@ -229,7 +228,6 @@
   }
 }
 
-/* ===== «Промышленное освещение» ===== */
 .bts:where(.bts--sub) .phero--light .phero__bg {
   background-image: none;
 }
@@ -351,7 +349,7 @@
   }
 }
 
-/* ===== «Мониторинг и контроль» ===== */
+/* «Мониторинг и контроль» */
 .bts:where(.bts--sub) .phero--mon .phero__bg {
   background-image: none;
 }

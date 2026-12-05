@@ -22,7 +22,6 @@ const EditProduct = () => {
   const { categories, brands, updateProduct, isInitialLoading, isPending } =
     useProducts();
 
-  // ← Загружаем товар напрямую по id
   const { data: product, isLoading: isProductLoading } = useQuery({
     queryKey: ["product", id],
     queryFn: () => productApi.getById(id),
@@ -60,8 +59,6 @@ const EditProduct = () => {
   // если категории перезапросятся (например, при возврате на вкладку)
   const isFormInitialized = useRef(false);
 
-  // ===== Категории =====
-
   // Корневые категории (уровень 1)
   const rootCategories = useMemo(
     () =>
@@ -84,7 +81,7 @@ const EditProduct = () => {
     return null;
   };
 
-  // ===== Заполняем форму при загрузке товара =====
+  // Заполняем форму при загрузке товара
   useEffect(() => {
     if (!product || isInitialLoading || isFormInitialized.current) return;
 
@@ -219,7 +216,6 @@ const EditProduct = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    // Отправляем самую глубокую выбранную категорию
     const finalCategory =
       [...formData.categoryPath].reverse().find(Boolean) || "";
 
@@ -384,7 +380,7 @@ const EditProduct = () => {
           </div>
         </div>
 
-        {/* ===== Уровни категорий (генерируются автоматически) ===== */}
+        {/* Уровни категорий (генерируются автоматически) */}
         <div className="category-levels">
           {categoryLevels.map((level) => {
             const i = level.index;

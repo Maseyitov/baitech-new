@@ -8,7 +8,6 @@ export const authService = {
     return data;
   },
 
-  // Подтверждение регистрации по OTP
 verifyRegistration: async (email, otp) => {
   const { data } = await $api.post('/api/auth/verify-registration/', {
     email,
@@ -16,7 +15,6 @@ verifyRegistration: async (email, otp) => {
   });
   return data;
 },
-  // Повторная отправка кода активации
   resendActivationCode: async (email) => {
     const { data } = await $api.post('/api/auth/resend-activation-code/', {
       email
@@ -24,7 +22,6 @@ verifyRegistration: async (email, otp) => {
     return data;
   },
 
-  // Вход в систему
   login: async (credentials) => {
     const { data } = await $api.post('/api/auth/login/', credentials);
     if (data.access) {
@@ -36,7 +33,6 @@ verifyRegistration: async (email, otp) => {
     return data;
   },
 
-  // Выход из системы
   logout: async () => {
     try {
       const { data } = await $api.post('/api/auth/logout/');
@@ -53,7 +49,6 @@ verifyRegistration: async (email, otp) => {
     return data;
   },
 
-  // Запрос сброса пароля
   passwordResetRequest: async (email) => {
     const { data } = await $api.post('/api/password-reset/request/', {
       email
@@ -61,7 +56,6 @@ verifyRegistration: async (email, otp) => {
     return data;
   },
 
-  // Подтверждение кода сброса пароля
   passwordResetVerify: async (email, otp) => {
     const { data } = await $api.post('/api/password-reset/verify/', {
       email,
@@ -70,7 +64,6 @@ verifyRegistration: async (email, otp) => {
     return data;
   },
 
-  // Завершение сброса пароля
 passwordResetComplete: async (new_password, confirm_password) => {
   const token = localStorage.getItem('reset_access_token');
   const { data } = await $api.post('/api/password-reset/complete/', 
@@ -79,7 +72,6 @@ passwordResetComplete: async (new_password, confirm_password) => {
   );
   return data;
 },
-    // ========== ПРОФИЛЬ ==========
 
   // Получить все профили (админ)
   getAllProfiles: async () => {
@@ -87,19 +79,16 @@ passwordResetComplete: async (new_password, confirm_password) => {
     return data;
   },
 
-  // Получить профиль текущего пользователя
   getMyProfile: async () => {
     const { data } = await $api.get('/api/profile/me/');
     return data;
   },
 
-  // Полное обновление профиля
   updateProfile: async (profileData) => {
     const { data } = await $api.put('/api/profile/me/', profileData);
     return data;
   },
 
-  // Частичное обновление профиля
   patchProfile: async (profileData) => {
     const { data } = await $api.patch('/api/profile/me/', profileData);
     return data;

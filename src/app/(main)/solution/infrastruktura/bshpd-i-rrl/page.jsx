@@ -1,4 +1,3 @@
-// /solution/infrastruktura/bshpd-i-rrl  ←  ZIP: 16. Беспроводной широкополосный доступ и радиорелейная линия
 import WirelessBroadband from "@/components/solution/pages/WirelessBroadband";
 
 export const metadata = {

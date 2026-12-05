@@ -1,4 +1,4 @@
-/* ===== «Беспроводные системы связи» ===== */
+/* «Беспроводные системы связи» */
 .bts:where(.bts--sub) .ic {
   width: 46px;
   height: 46px;
@@ -151,7 +151,6 @@
   stroke: #ffb07a;
 }
 
-/* заявление + карта покрытия */
 .bts:where(.bts--sub) .cover {
   position: relative;
   aspect-ratio: 5/4;
@@ -233,7 +232,6 @@
     0 0 40px rgba(0, 194, 99, 0.6);
 }
 
-/* пять возможностей */
 .bts:where(.bts--sub) .cond__grid--5 {
   grid-template-columns: repeat(6, 1fr);
   margin-top: 0;
@@ -358,7 +356,6 @@
   box-shadow: 0 0 10px var(--green-2);
 }
 
-/* стандарты */
 .bts:where(.bts--sub) .stds {
   padding: 110px 0;
 }

@@ -22,7 +22,6 @@ import surveillanceImg from "../../../../assets/png/Brands/surveillance.jpg";
 import accessControlImg from "../../../../assets/png/Brands/access-control.jpg";
 import smartLocksImg from "../../../../assets/png/Brands/smart-locks.jpg";
 
-/* ---------- иконки (react-icons) ---------- */
 const ICONS = {
   fireAlarm: <LuAlarmSmoke />,
   interactivePanels: <LuPresentation />,
@@ -38,7 +37,6 @@ const CLOSING_ICONS = [
   <LuWrench key="service" />,
 ];
 
-/* ---------- картинки карточек ---------- */
 // В Next.js импорт картинки — это объект { src }, в обычном React — строка
 const toSrc = (img) => (typeof img === "string" ? img : img?.src);
 
@@ -126,7 +124,6 @@ const FireAlarmArt = () => (
         <rect x="0" y="34" width="400" height="176" />
       </clipPath>
     </defs>
-    {/* дым поднимается к датчику */}
     <g className="smoke">
       <circle cx="150" cy="200" r="5" />
       <circle cx="185" cy="200" r="7" />
@@ -134,13 +131,11 @@ const FireAlarmArt = () => (
       <circle cx="255" cy="200" r="5" />
       <circle cx="200" cy="200" r="4" />
     </g>
-    {/* тревожные волны */}
     <g className="waves" clipPath="url(#brands-fire-clip)">
       <circle cx="200" cy="40" r="40" />
       <circle cx="200" cy="40" r="40" />
       <circle cx="200" cy="40" r="40" />
     </g>
-    {/* потолок и датчик */}
     <path className="ceiling" d="M40 22H360" />
     <rect className="base" x="160" y="22" width="80" height="10" rx="3" />
     <path className="body" d="M150 32h100c0 14-22 22-50 22s-50-8-50-22z" />
@@ -220,7 +215,6 @@ const renderConclusion = (text) => {
   );
 };
 
-/* ---------- страница ---------- */
 const BrandsPage = () => {
   const { t, i18n } = useTranslation();
   const rootRef = useRef(null);
@@ -248,7 +242,6 @@ const BrandsPage = () => {
       "(prefers-reduced-motion: reduce)",
     ).matches;
 
-    // 1. Появление блоков при прокрутке
     const revealEls = root.querySelectorAll(".rv");
     let io;
     if (reduceMotion || !("IntersectionObserver" in window)) {
@@ -267,7 +260,6 @@ const BrandsPage = () => {
       revealEls.forEach((el) => io.observe(el));
     }
 
-    // 2. Полоска прогресса прокрутки
     const onScroll = () => {
       const bar = progressRef.current;
       if (!bar) return;
@@ -287,7 +279,7 @@ const BrandsPage = () => {
     <section className="brands-page" ref={rootRef}>
       <div className="progress" ref={progressRef} />
 
-      {/* ===== Хлебные крошки (как на странице «О компании») ===== */}
+      {/* Хлебные крошки (как на странице «О компании») */}
       <div className="page-crumbs">
         <div className="wrap">
           <Breadcrumb
@@ -299,7 +291,6 @@ const BrandsPage = () => {
         </div>
       </div>
 
-      {/* ===== Hero ===== */}
       <div className="phero">
         <div className="gridbg" />
         <div className="wrap">
@@ -342,7 +333,6 @@ const BrandsPage = () => {
         </div>
       </div>
 
-      {/* ===== Бренды ===== */}
       <div className="brands-main">
         <div className="wrap">
           <div className="head rv">

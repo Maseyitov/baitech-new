@@ -35,7 +35,6 @@ export default function SoUsta() {
         ]}
       />
       <SolutionShell sub>
-        {/* ===== Первый экран ===== */}
         <section className="phero phero--long phero--usta">
           <div
             className="phero__bg"
@@ -83,7 +82,6 @@ export default function SoUsta() {
             </div>
           </div>
         </section>
-        {/* ===== Торговая марка ===== */}
         <section className="brandbar">
           <div className="wrap">
             <div className="brand rv">
@@ -96,7 +94,7 @@ export default function SoUsta() {
             </div>
           </div>
         </section>
-        {/* ===== Вступление и методика ===== */}
+        {/* Вступление и методика */}
         <section className="intro">
           <div className="wrap intro__grid">
             <div className="rv">
@@ -119,7 +117,6 @@ export default function SoUsta() {
             </div>
           </div>
         </section>
-        {/* ===== Сценарии ===== */}
         <section className="cond">
           <div className="wrap">
             <h3 className="rv">{T("soUsta.s014")}</h3>
@@ -369,7 +366,6 @@ export default function SoUsta() {
             </div>
           </div>
         </section>
-        {/* ===== Преимущества ===== */}
         <section className="biz">
           <div className="wrap">
             <div className="biz__grid biz__grid--2">
@@ -396,7 +392,6 @@ export default function SoUsta() {
             </div>
           </div>
         </section>
-        {/* ===== Интегратор ===== */}
         <section className="integ">
           <div className="wrap">
             <header className="shead rv">
@@ -422,7 +417,6 @@ export default function SoUsta() {
             </ol>
           </div>
         </section>
-        {/* ===== Лаборатория ===== */}
         <section className="feat feat--last">
           <div className="wrap feat__grid feat__grid--lab">
             <div className="feat__pic rv rv--l">
@@ -449,7 +443,6 @@ export default function SoUsta() {
             </div>
           </div>
         </section>
-        {/* ===== Компоненты ===== */}
         <section className="arch arch--flat">
           <div className="wrap">
             <header className="shead rv">
@@ -460,7 +453,6 @@ export default function SoUsta() {
               <h2>{T("common.c090")}</h2>
             </header>
             <div className="arch__pic rv">
-              {/* fm:usta-scheme.jpg */}
               <div className="fscroll">
                 <div
                   className="fmap fmap--g fmap--wide"
@@ -566,7 +558,6 @@ export default function SoUsta() {
             </div>
           </div>
         </section>
-        {/* ===== Требования ===== */}
         <section className="reg">
           <div className="wrap">
             <div className="reg__box">
@@ -667,7 +658,6 @@ export default function SoUsta() {
             </div>
           </div>
         </section>
-        {/* ===== Призыв ===== */}
         <section className="cta" id="calc">
           <div className="cta__bg" aria-hidden="true">
             <img src={imgPlant.src} alt="" loading="lazy" data-par="" />

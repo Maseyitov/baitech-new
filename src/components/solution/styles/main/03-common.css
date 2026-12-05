@@ -1,4 +1,3 @@
-/* ---------- общие элементы ---------- */
 .bts .eyebrow {
   display: inline-flex;
   align-items: center;
@@ -113,7 +112,6 @@
   color: rgba(255, 255, 255, 0.7);
 }
 
-/* появление при прокрутке */
 .bts.js .rv {
   opacity: 0;
   transform: translateY(34px);

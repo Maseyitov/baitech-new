@@ -151,13 +151,11 @@ export default function Install() {
                   <rect x="424" y="0" width="10" height="620" fill="#B3BCC9" />
                 </g>
 
-                {/* ШАГ 1: монтажная коробка */}
                 <g style={{ opacity: "var(--p1)", transform: "translateX(calc((1 - var(--p1)) * 60px))" }}>
                   <circle cx="650" cy="240" r="66" fill="#F4F6F9" stroke="#AEB7C3" strokeWidth="2" />
                   <circle cx="650" cy="240" r="48" fill="none" stroke="#D3D9E1" strokeWidth="2" />
                   <g fill="#8A94A3"><circle cx="650" cy="186" r="4" /><circle cx="650" cy="294" r="4" /><circle cx="596" cy="240" r="4" /><circle cx="704" cy="240" r="4" /></g>
                 </g>
-                {/* ШАГ 2 + 4: камера ColorVu */}
                 <g
                   style={{
                     transformBox: "view-box",
@@ -171,7 +169,6 @@ export default function Install() {
                   <use href="#im-colorvu" transform="translate(383 170) scale(.3908)" style={{ filter: "drop-shadow(0 14px 14px rgba(10,31,68,.35))" }} />
                   <circle cx="431" cy="279" r="6" fill="#FFF6D5" className="ir" style={{ opacity: "var(--p5)" }} />
                 </g>
-                {/* ШАГ 3: кабель к PoE-коммутатору */}
                 <path
                   id="cable"
                   ref={cableRef}
@@ -189,7 +186,6 @@ export default function Install() {
                   <g fill="#2B3446"><rect x="884" y="554" width="16" height="12" rx="2" /><rect x="904" y="554" width="16" height="12" rx="2" /><rect x="924" y="554" width="16" height="12" rx="2" /><rect x="944" y="554" width="16" height="12" rx="2" /></g>
                   <text x="925" y="586" textAnchor="middle" fontFamily={font} fontSize="11" fontWeight="600" fill="#A9BCE0">{T.install.labels.poe}</text>
                 </g>
-                {/* подписи шагов */}
                 <g fontFamily={font} fontSize="14" fontWeight="600">
                   <g style={{ opacity: "calc(var(--p1) - var(--p2) * .6)" }}><Pill cx={820} y={150} minW={180} fill="#fff" color="#10305E">{T.install.labels.box}</Pill></g>
                   <g style={{ opacity: "calc(var(--p2) - var(--p3) * .6)" }}><Pill cx={405} y={100} minW={210} fill="#fff" color="#10305E">{T.install.labels.camera}</Pill></g>
@@ -199,7 +195,6 @@ export default function Install() {
               </g>
             </svg>
 
-            {/* ШАГ 5: изображение с камеры */}
             <div className="feed" aria-hidden="true">
               <div className="feed-top"><span><i></i>{T.install.feedCam}</span><span style={{ color: "#FF5A5F" }}>● REC</span></div>
               <svg viewBox="0 0 320 180">

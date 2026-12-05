@@ -5,7 +5,6 @@ import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import Breadcrumb from "../../product/ui/Breadcrumb/Breadcrumb.jsx";
 
-/* ---------- иконки ---------- */
 const CheckIcon = () => (
   <svg viewBox="0 0 24 24">
     <path d="M5 12l5 5L20 7" />
@@ -81,7 +80,6 @@ const getLabels = (lang = "ru") => {
 // убираем «• » в начале пунктов — вместо точки рисуется галочка
 const clean = (str) => String(str).replace(/^\s*[•·-]\s*/, "");
 
-/* ---------- страница ---------- */
 const TermsOfUse = () => {
   const { t, i18n } = useTranslation();
   const rootRef = useRef(null);
@@ -93,7 +91,6 @@ const TermsOfUse = () => {
     return Array.isArray(v) ? v : [];
   };
 
-  // Заголовок: последнее слово подсвечиваем зелёным
   const title = t("termsOfUse.title");
   const cut = title.lastIndexOf(" ");
   const titleStart = cut > 0 ? title.slice(0, cut) : title;
@@ -136,7 +133,6 @@ const TermsOfUse = () => {
       "(prefers-reduced-motion: reduce)",
     ).matches;
 
-    // 1. Появление блоков при прокрутке
     const revealEls = root.querySelectorAll(".rv");
     let io;
     if (reduceMotion || !("IntersectionObserver" in window)) {
@@ -155,7 +151,6 @@ const TermsOfUse = () => {
       revealEls.forEach((el) => io.observe(el));
     }
 
-    // 2. Полоска прогресса прокрутки
     const onScroll = () => {
       const bar = progressRef.current;
       if (!bar) return;
@@ -165,7 +160,6 @@ const TermsOfUse = () => {
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
 
-    // 3. 3D-наклон карточек правил за курсором
     const cleanups = [];
     if (!reduceMotion) {
       root.querySelectorAll(".rc").forEach((card) => {
@@ -200,7 +194,7 @@ const TermsOfUse = () => {
     <div className="terms-page" ref={rootRef}>
       <div className="progress" ref={progressRef} />
 
-      {/* ===== Хлебные крошки (как на странице «О компании») ===== */}
+      {/* Хлебные крошки (как на странице «О компании») */}
       <div className="page-crumbs">
         <div className="wrap">
           <Breadcrumb
@@ -212,7 +206,6 @@ const TermsOfUse = () => {
         </div>
       </div>
 
-      {/* ===== Hero ===== */}
       <section className="phero">
         <div className="gridbg" />
         <div className="wrap">
@@ -264,7 +257,6 @@ const TermsOfUse = () => {
         </div>
       </section>
 
-      {/* ===== Условия ===== */}
       <section className="terms-main">
         <div className="wrap">
           <div className="twocol">

@@ -40,7 +40,6 @@ export default function AccessControl() {
         ]}
       />
       <SolutionShell sub>
-        {/* ===== Первый экран ===== */}
         <section className="phero phero--long phero--skud">
           <div
             className="phero__bg"
@@ -88,7 +87,6 @@ export default function AccessControl() {
             </div>
           </div>
         </section>
-        {/* ===== Торговая марка ===== */}
         <section className="brandbar">
           <div className="wrap">
             <div className="brand rv">
@@ -101,7 +99,6 @@ export default function AccessControl() {
             </div>
           </div>
         </section>
-        {/* ===== Вступление ===== */}
         <section className="intro intro--solo">
           <div className="wrap">
             <div className="rv">
@@ -114,7 +111,6 @@ export default function AccessControl() {
             </div>
           </div>
         </section>
-        {/* ===== Точки доступа ===== */}
         <section className="cond">
           <div className="wrap">
             <div className="cond__grid cond__grid--4">
@@ -175,7 +171,7 @@ export default function AccessControl() {
             </div>
           </div>
         </section>
-        {/* ===== Эффекты для бизнеса ===== */}
+        {/* Эффекты для бизнеса */}
         <section className="biz">
           <div className="wrap">
             <header className="shead rv">
@@ -244,7 +240,6 @@ export default function AccessControl() {
             </div>
           </div>
         </section>
-        {/* ===== Компоненты ===== */}
         <section className="cond comp">
           <div className="wrap">
             <h3 className="rv">{T("common.c090")}</h3>
@@ -333,11 +328,9 @@ export default function AccessControl() {
             </div>
           </div>
         </section>
-        {/* ===== Схема ===== */}
         <section className="arch">
           <div className="wrap">
             <div className="arch__pic rv">
-              {/* fm:skud-scheme.jpg */}
               <div className="fscroll">
                 <div
                   className="fmap fmap--g fmap--wide"
@@ -411,7 +404,6 @@ export default function AccessControl() {
             </div>
           </div>
         </section>
-        {/* ===== Призыв ===== */}
         <section className="cta" id="calc">
           <div className="cta__bg" aria-hidden="true">
             <img src={imgPlant.src} alt="" loading="lazy" data-par="" />

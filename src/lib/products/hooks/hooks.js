@@ -1,19 +1,23 @@
 import { useQuery, useMutation, useQueryClient, useInfiniteQuery } from '@tanstack/react-query';
 import { productApi } from '../api/useProducts';
-export const useProducts = ({ page = 1, search = "", category = "" , brand = ""} = {}) => {
+
+// withProducts: false — когда нужны только категории и бренды (меню, фильтры):
+// не качаем лишнюю страницу товаров.
+export const useProducts = ({ page = 1, search = "", category = "", brand = "", withProducts = true } = {}) => {
   const queryClient = useQueryClient();
 
   const productsQuery = useQuery({
     queryKey: ['products', { page, search, category, brand }],
-   queryFn: () => {
-  const params = { page };
-  if (search) params.article = search; // ← было params.search
-  if (category) params.category = category;
-   if (brand) params.brand = brand; 
-  return productApi.getAll(params);
-},
+    queryFn: () => {
+      const params = { page };
+      if (search) params.article = search;
+      if (category) params.category = category;
+      if (brand) params.brand = brand;
+      return productApi.getAll(params);
+    },
     keepPreviousData: true,
     retry: false,
+    enabled: withProducts,
   });
 
   const deleteMutation = useMutation({

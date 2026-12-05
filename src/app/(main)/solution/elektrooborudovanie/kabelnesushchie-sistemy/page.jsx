@@ -1,4 +1,3 @@
-// /solution/elektrooborudovanie/kabelnesushchie-sistemy  ←  ZIP: 11. Кабеленесущие системы
 import CableSystems from "@/components/solution/pages/CableSystems";
 
 export const metadata = {

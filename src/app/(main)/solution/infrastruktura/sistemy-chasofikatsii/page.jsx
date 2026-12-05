@@ -1,4 +1,3 @@
-// /solution/infrastruktura/sistemy-chasofikatsii  ←  ZIP: 18. Системы часофикации
 import TimeSync from "@/components/solution/pages/TimeSync";
 
 export const metadata = {

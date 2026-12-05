@@ -66,8 +66,6 @@ export default function FloatingButton() {
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600&display=swap');
-
         *, *::before, *::after {
           box-sizing: border-box;
           margin: 0;
@@ -80,7 +78,7 @@ export default function FloatingButton() {
         }
 
         body {
-          font-family: 'Sora', sans-serif;
+          font-family: var(--font-sora), sans-serif;
           min-height: 100vh;
           min-height: 100dvh;
         }
@@ -336,7 +334,7 @@ export default function FloatingButton() {
           -webkit-backdrop-filter: blur(12px);
           color: rgba(255,255,255,0.75);
           font-size: 12px;
-          font-family: 'Sora', sans-serif;
+          font-family: var(--font-sora), sans-serif;
           font-weight: 500;
           padding: 5px 10px;
           border-radius: 8px;
@@ -350,14 +348,12 @@ export default function FloatingButton() {
         }
       `}</style>
 
-      {/* backdrop */}
       <div
         className={`backdrop ${open ? "show" : ""}`}
         onClick={() => setOpen(false)}
       />
 
       <div className="fab-root">
-        {/* contact cards */}
         <div className="contact-list">
           {contacts.map((c) => (
             <a
@@ -388,7 +384,6 @@ export default function FloatingButton() {
           ))}
         </div>
 
-        {/* main FAB */}
         <button
           className={`fab-btn ${pressed ? "pressed" : ""}`}
           onClick={handleFabClick}

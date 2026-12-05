@@ -31,7 +31,6 @@ export default function IndustrialLighting() {
         ]}
       />
       <SolutionShell sub>
-        {/* ===== Первый экран ===== */}
         <section className="phero phero--long phero--light">
           <div
             className="phero__bg"
@@ -79,7 +78,6 @@ export default function IndustrialLighting() {
             </div>
           </div>
         </section>
-        {/* ===== Торговая марка ===== */}
         <section className="brandbar">
           <div className="wrap">
             <div className="brand rv">
@@ -92,7 +90,6 @@ export default function IndustrialLighting() {
             </div>
           </div>
         </section>
-        {/* ===== Преимущества ===== */}
         <section className="cond cond--gap">
           <div className="wrap">
             <div className="cond__grid cond__grid--4">
@@ -155,7 +152,6 @@ export default function IndustrialLighting() {
             </div>
           </div>
         </section>
-        {/* ===== Системы освещения ===== */}
         <section className="kcat lsys">
           <div className="wrap">
             <header className="shead rv">
@@ -198,7 +194,6 @@ export default function IndustrialLighting() {
             </ul>
           </div>
         </section>
-        {/* ===== Призыв ===== */}
         <section className="cta" id="calc">
           <div className="cta__bg" aria-hidden="true">
             <img src={imgPlant.src} alt="" loading="lazy" data-par="" />

@@ -13,7 +13,6 @@ const Svg = ({ children, sw = 1.8, ...rest }) => (
   </svg>
 );
 
-/* ---- цифры ---- */
 export const Calendar = (p) => (
   <Svg {...p}>
     <path d="M4 6h16v14H4z" />
@@ -45,7 +44,6 @@ export const Building = (p) => (
   </Svg>
 );
 
-/* ---- направления ---- */
 export const Camera = (p) => (
   <Svg {...p}>
     <path d="M3 7l13 4-2 5L3 12z" />
@@ -87,7 +85,7 @@ export const Panel = (p) => (
   </Svg>
 );
 
-/* ---- этапы / отделы ---- */
+/* этапы / отделы */
 export const Pencil = (p) => (
   <Svg {...p}>
     <path d="M3 21l3.5-1 11-11-2.5-2.5-11 11z" />
@@ -157,7 +155,6 @@ export const Route = (p) => (
   </Svg>
 );
 
-/* ---- прочее ---- */
 export const ArrowRight = (p) => (
   <Svg sw={2} {...p}>
     <path d="M5 12h14" />

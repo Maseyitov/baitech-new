@@ -1,4 +1,3 @@
-// /solution/infrastruktura/seti-peredachi-dannyh  ←  ZIP: 15. Сети и системы передачи данных
 import DataNetworks from "@/components/solution/pages/DataNetworks";
 
 export const metadata = {

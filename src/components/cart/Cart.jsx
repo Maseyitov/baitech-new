@@ -158,7 +158,7 @@ export default function Cart() {
     { label: t("cart.card") },
   ];
 
-  // ─── Смета: общий HTML для печати и для PDF ───
+  // Смета: общий HTML для печати и для PDF
   // Сверху пусто (место под фирменный бланк), внизу — подпись, что смета
   // сделана на сайте. Все стили внутри .smeta-doc, чтобы не задеть сайт.
   const buildSmeta = () => {
@@ -287,7 +287,6 @@ export default function Cart() {
     return { css, body, docTitle };
   };
 
-  // Печать: окно печати браузера
   const handlePrint = () => {
     const { css, body, docTitle } = buildSmeta();
     const html = `<!DOCTYPE html><html><head><meta charset="utf-8" />
@@ -552,7 +551,6 @@ export default function Cart() {
                 </div>
               </div>
 
-              {/* Сумма */}
               <div className={styles.summaryTotal}>
                 <span>
                   {t("cart.summary.toPay", { defaultValue: "К оплате" })}
@@ -567,7 +565,6 @@ export default function Cart() {
                 )}
               </div>
 
-              {/* Кнопка + подсказка */}
               <div className={styles.summaryAction}>
                 <button
                   className={`${styles.btnPrimary} ${styles.btnBlock}`}
@@ -587,7 +584,6 @@ export default function Cart() {
                 )}
               </div>
 
-              {/* Дополнительно */}
               <div className={styles.summaryExtra}>
                 <div className={styles.guestNote}>
                   <ShieldCheck size={18} />
@@ -606,7 +602,6 @@ export default function Cart() {
             </aside>
           </div>
 
-          {/* СМЕТА */}
           <section className={styles.smeta}>
             <div className={styles.smetaHeader}>
               <div>
