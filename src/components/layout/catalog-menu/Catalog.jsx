@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
@@ -10,6 +10,7 @@ import { useCleanCategories } from "@/lib/products/hooks/useCleanCategories";
 import { productApi } from "@/lib/products/api/useProducts";
 import { getCategoryIcon } from "./Categoryicons";
 import { useSectionCategories } from "@/lib/catalog/sectionCategories";
+import { withoutMenuHidden } from "@/lib/catalog/menuHidden";
 
 // Сколько под-подкатегорий показывать сразу. Остальные — по кнопке «Показать ещё»,
 // чтобы одна длинная группа не растягивала колонку (как на Дельте)
@@ -52,7 +53,11 @@ export default function Catalog({ onClose }) {
   // Чистое дерево: выпавшие категории на месте, без мусора в названиях,
   // пустые скрыты. Данные на сервере не меняются.
   const { categories: cleanCategories } = useCleanCategories();
-  const categories = useSectionCategories(cleanCategories);
+  const sectionCategories = useSectionCategories(cleanCategories);
+  const categories = useMemo(
+    () => withoutMenuHidden(sectionCategories),
+    [sectionCategories],
+  );
   const [activeCategory, setActiveCategory] = useState(null);
 
   // Пункт, над которым открыто окно (подкатегория или под-подкатегория)

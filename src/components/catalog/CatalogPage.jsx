@@ -1038,14 +1038,48 @@ export default function CatalogPage() {
   });
   const backendFilterDefs = categoryFilters?.attributes ?? null;
 
-  // Товары выбранной категории (ещё без фильтра бренда)
-  const categoryProducts = useMemo(() => {
+  // Товары выбранной категории по дереву (ещё без фильтра бренда)
+  const ownCategoryProducts = useMemo(() => {
     if (categoryNotFound) return [];
     if (!categoryIds) return poolProducts;
     return poolProducts.filter((p) =>
       categoryIds.has(String(getId(p.category))),
     );
   }, [poolProducts, categoryIds, categoryNotFound]);
+
+  // Общие категории («Цилиндрические IP-камеры») бэк собирает из брендовых
+  // подкатегорий, и по дереву их товары не найти. Если счётчик бэка больше
+  // найденного, берём состав категории у бэка. Остальные категории — без запроса.
+  const needsBackendMembers =
+    Boolean(activeNode) &&
+    !isPoolLoading &&
+    typeof activeNode.product_count === "number" &&
+    activeNode.product_count > ownCategoryProducts.length;
+  const { data: backendMemberIds, isLoading: isMembersLoading } = useQuery({
+    queryKey: ["category-product-ids", activeNode?.name],
+    queryFn: ({ signal }) =>
+      productApi.getCategoryProductIds(activeNode.name, { signal }),
+    enabled: needsBackendMembers,
+    retry: 1,
+    staleTime: 30 * 60 * 1000,
+  });
+
+  const categoryProducts = useMemo(() => {
+    if (!needsBackendMembers || !backendMemberIds?.length) {
+      return ownCategoryProducts;
+    }
+    const members = new Set(backendMemberIds);
+    return poolProducts.filter(
+      (p) =>
+        members.has(String(p.id)) || categoryIds.has(String(getId(p.category))),
+    );
+  }, [
+    needsBackendMembers,
+    backendMemberIds,
+    ownCategoryProducts,
+    poolProducts,
+    categoryIds,
+  ]);
 
   // + фильтры: бренды и характеристики (галочки)
   const filteredPool = useMemo(
@@ -1100,7 +1134,7 @@ export default function CatalogPage() {
   // В адресе страница, которой нет (например ?page=9 при 3 страницах) —
   // тихо исправляем адрес на существующую
   useEffect(() => {
-    if (isPoolLoading || pageParam === null) return;
+    if (isPoolLoading || isMembersLoading || pageParam === null) return;
     const wanted = currentPage > 1 ? String(currentPage) : null;
     if (pageParam === wanted) return;
     const params = new URLSearchParams(searchParams.toString());
@@ -1110,7 +1144,14 @@ export default function CatalogPage() {
     router.replace(queryString ? `?${queryString}` : "/catalog", {
       scroll: false,
     });
-  }, [isPoolLoading, pageParam, currentPage, searchParams, router]);
+  }, [
+    isPoolLoading,
+    isMembersLoading,
+    pageParam,
+    currentPage,
+    searchParams,
+    router,
+  ]);
 
   // Бренды выбранной категории — по ВСЕМ её товарам (раньше бралась
   // только первая страница с сервера, и часть брендов терялась)
@@ -1538,7 +1579,7 @@ export default function CatalogPage() {
   };
 
   // Пока не загрузились категории, фильтр по категории посчитать нельзя
-  if (isPoolLoading || (cat && isCategoriesLoading)) {
+  if (isPoolLoading || (cat && isCategoriesLoading) || isMembersLoading) {
     return <div className={styles.loader}>{tr.loading}</div>;
   }
 

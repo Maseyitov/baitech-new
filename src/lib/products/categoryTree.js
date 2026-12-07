@@ -115,10 +115,14 @@ export const buildCleanCategoryTree = (rawRoots, { productCounts } = {}) => {
     nodes.forEach((node) => {
       applyCounts(node.subcategories);
       const own = hasCounts ? Number(productCounts[node.id]) || 0 : null;
-      node.productCount = hasCounts
+      const counted = hasCounts
         ? own +
           node.subcategories.reduce((sum, c) => sum + (c.productCount || 0), 0)
         : null;
+      // Общие категории («Цилиндрические IP-камеры») бэк наполняет товарами
+      // из брендовых подкатегорий, поэтому учитываем и его счётчик
+      const fromBackend = Number(node.product_count) || 0;
+      node.productCount = hasCounts ? Math.max(counted, fromBackend) : null;
     });
   applyCounts(roots);
 
