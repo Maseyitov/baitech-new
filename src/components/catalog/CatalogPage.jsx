@@ -1,6 +1,6 @@
 ﻿"use client";
 import { useState, useMemo, useEffect, useRef } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueries } from "@tanstack/react-query";
 import { useSearchParams, useRouter } from "next/navigation";
 import { useProducts } from "@/lib/products/hooks/hooks";
 import { productApi } from "@/lib/products/api/useProducts";
@@ -37,7 +37,12 @@ import {
 import CatalogRowCard from "./CatalogRowCard";
 import Card from "../ui/card/Card";
 import { CategoryTiles, BrandTiles } from "./CategoryTiles";
-import { getCategoryBrandKey, getLogoByKey } from "./brandLogos";
+import {
+  getCategoryBrandKey,
+  getLogoByKey,
+  getBrandLogo,
+  getBrandLogoKey,
+} from "./brandLogos";
 import { FilterSection, CheckboxList, LinkList } from "./CatalogFilters";
 import {
   BRAND_SLUG,
@@ -193,6 +198,20 @@ const SHOW_ROOT_CATEGORIES_FILTER = true;
 
 // Название категории для показа (чистое, если есть)
 const label = (category) => category?.displayName || category?.name || "";
+
+// Основа первого слова названия: «Цилиндрические IP-камеры» → «цилиндрическ»,
+// «Купольные» → «купольн». По ней ищем товары в названии
+// («IP камера цилиндрическая …»), если у категории нет своих товаров.
+const getNameStem = (name) => {
+  const first = String(name || "")
+    .toLowerCase()
+    .replace(/ё/g, "е")
+    .split(/[\s\-–(]+/)
+    .find((word) => /^[а-яa-z]{5,}/.test(word));
+  if (!first) return null;
+  const stem = first.replace(/(ые|ие|ая|яя|ий|ый|ой|ое|ее|ы|и)$/, "");
+  return stem.length >= 5 ? stem : null;
+};
 
 const sanitizePriceParam = (value, fallback) => {
   if (value === null || value === "") return fallback;
@@ -1236,9 +1255,30 @@ export default function CatalogPage() {
     return map;
   }, [poolProducts]);
 
+  // Фото по слову из названия категории (для общих категорий без своих товаров)
+  const imageByNameStem = (category) => {
+    const stem = getNameStem(label(category));
+    if (!stem) return null;
+    let fallback = null;
+    for (const p of categoryProducts) {
+      const image = p.image || p.existing_images?.[0]?.image;
+      if (!image) continue;
+      if (
+        !String(p.name || "")
+          .toLowerCase()
+          .replace(/ё/g, "е")
+          .includes(stem)
+      )
+        continue;
+      if (p.is_available !== false) return image; // сначала товары в наличии
+      if (!fallback) fallback = image;
+    }
+    return fallback;
+  };
+
   // Картинка плитки: своя картинка категории (появится с бэка, этап 2),
   // иначе фото товара из неё самой или из её подкатегорий
-  const getTileImage = (category) => {
+  const getLocalTileImage = (category) => {
     if (category?.image) return category.image;
     const stack = [category];
     while (stack.length) {
@@ -1247,7 +1287,10 @@ export default function CatalogPage() {
       if (found) return found.image;
       stack.push(...(node.subcategories || []));
     }
-    return null;
+    // Общие категории («Цилиндрические IP-камеры») своих товаров не имеют —
+    // бэк собирает их из брендовых подкатегорий. Берём фото товара текущего
+    // раздела, в названии которого есть то же слово («цилиндрическая»)
+    return imageByNameStem(category);
   };
 
   // Как на Дельте: подкатегории-бренды («IP Dahua», «HiLook», «TurboHD Hikvision»)
@@ -1279,6 +1322,78 @@ export default function CatalogPage() {
     if (brands.length < 2) return plain;
     return { brandSubcats: brands, pictureSubcats: pictures };
   }, [activeNode, tileItems]);
+
+  // Последний вариант для плиток без фото: спрашиваем у бэка первый товар
+  // этой категории (бэк знает состав общих категорий) и берём его фото.
+  // Один запрос на плитку, ответ кэшируется на 30 минут.
+  const tilesWithoutImage = useMemo(
+    () => pictureSubcats.filter((c) => !getLocalTileImage(c)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [pictureSubcats, imageByCategoryId, categoryProducts],
+  );
+  const coverQueries = useQueries({
+    queries: tilesWithoutImage.map((category) => ({
+      queryKey: ["category-cover", category.name],
+      queryFn: async () => {
+        const data = await productApi.getByCategory(category.name);
+        const list = Array.isArray(data) ? data : data?.results || [];
+        const pick = (onlyAvailable) =>
+          list.find(
+            (p) =>
+              p?.existing_images?.[0]?.image &&
+              (!onlyAvailable || p.is_available !== false),
+          );
+        const product = pick(true) || pick(false);
+        return product?.existing_images?.[0]?.image || null;
+      },
+      staleTime: 30 * 60 * 1000,
+      retry: 1,
+    })),
+  });
+  const remoteCovers = new Map(
+    tilesWithoutImage.map((category, i) => [
+      String(category.id),
+      coverQueries[i]?.data || null,
+    ]),
+  );
+  const getTileImage = (category) =>
+    getLocalTileImage(category) ||
+    remoteCovers.get(String(category.id)) ||
+    null;
+
+  // Внутри последней категории без брендовых подкатегорий
+  // («Цилиндрические IP-камеры») логотипы строим из брендов её товаров.
+  // На верхних уровнях («Видеонаблюдение») их нет — там выбирают подкатегорию.
+  // Один логотип на бренд: «TP-Link», «TP-LINK», «TP-Link VIGI» с бэка
+  // склеиваются в одну плитку, клик выбирает их все.
+  const productBrandTiles = useMemo(() => {
+    const isLeaf = !(activeNode?.subcategories || []).length;
+    if (!activeNode || !isLeaf || query || brandSubcats.length > 0) return [];
+    const groups = new Map();
+    categoryBrands.forEach((brand) => {
+      const logo = getBrandLogo(brand);
+      if (!logo) return;
+      const key = getBrandLogoKey(brand.name) || String(brand.id);
+      const group = groups.get(key);
+      if (group) group.ids.push(String(brand.id));
+      else
+        groups.set(key, {
+          id: key,
+          name: brand.name,
+          logo,
+          ids: [String(brand.id)],
+        });
+    });
+    return [...groups.values()];
+  }, [activeNode, query, brandSubcats, categoryBrands]);
+
+  const selectedBrands = selected[BRAND_SLUG] || [];
+  // Подсвечиваем плитку, если выбраны ровно её бренды
+  const activeBrandTile = productBrandTiles.find(
+    (tile) =>
+      tile.ids.length === selectedBrands.length &&
+      tile.ids.every((id) => selectedBrands.includes(id)),
+  );
 
   const pageTitle = query
     ? `${tr.searchResults}: «${query}»`
@@ -2053,11 +2168,26 @@ export default function CatalogPage() {
         <main className={styles.main}>
           <h1 className={styles.pageTitle}>{pageTitle}</h1>
 
-          <BrandTiles
-            brands={brandSubcats}
-            activeId={null}
-            onSelect={handleBrandTileSelect}
-          />
+          {brandSubcats.length > 0 ? (
+            <BrandTiles
+              brands={brandSubcats}
+              activeId={null}
+              onSelect={handleBrandTileSelect}
+            />
+          ) : (
+            // Логотипы брендов товаров категории: клик выбирает бренд,
+            // повторный клик — снимает выбор
+            <BrandTiles
+              brands={productBrandTiles}
+              activeId={activeBrandTile?.id ?? null}
+              onSelect={(b) =>
+                updateParams({
+                  [paramNameFor(BRAND_SLUG)]:
+                    activeBrandTile?.id === b.id ? null : b.ids.join(","),
+                })
+              }
+            />
+          )}
 
           <CategoryTiles
             items={pictureSubcats}
