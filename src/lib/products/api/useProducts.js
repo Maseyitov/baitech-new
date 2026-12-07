@@ -129,6 +129,33 @@ export const productApi = {
     return all.map(toSearchItem);
   },
 
+  // id всех товаров категории по мнению бэкенда. Бэк собирает в общие
+  // категории («Цилиндрические IP-камеры») товары из одноимённых брендовых
+  // подкатегорий, а у самого товара указана только брендовая.
+  getCategoryProductIds: async (categoryName, { signal } = {}) => {
+    const fetchPage = (page) =>
+      apiClient
+        .get("products/products/", {
+          params: { category: categoryName, page, page_size: POOL_PAGE_SIZE },
+          signal,
+        })
+        .then((r) => r.data);
+
+    const first = await fetchPage(1);
+    const firstResults = normalizeListResponse(first);
+    let all = firstResults;
+    if (first?.next && firstResults.length > 0) {
+      const totalPages = Math.ceil((first.count || 0) / firstResults.length);
+      const rest = await Promise.all(
+        Array.from({ length: totalPages - 1 }, (_, i) =>
+          fetchPage(i + 2).then(normalizeListResponse),
+        ),
+      );
+      all = [...firstResults, ...rest.flat()];
+    }
+    return all.map((p) => String(p.id));
+  },
+
   // Фильтры категории: { attributes: [{ slug, name, values: [{ slug, name }] }] }.
   // Пока на бэке нет эндпоинта — возвращаем null, и каталог использует
   // встроенный список характеристик (catalogFilterLogic.js).

@@ -1,5 +1,5 @@
 'use client';
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useMemo } from 'react';
 import { Menu, ChevronDown, ChevronRight, Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import styles from './CatalogButton.module.scss';
@@ -7,11 +7,16 @@ import { useProducts } from '@/lib/products/hooks/hooks';
 import { productApi } from '@/lib/products/api/useProducts';
 import { CATEGORY_ICONS, DEFAULT_CATEGORY_ICON } from '../../layout/catalog-menu/Categoryicons';
 import { useSectionCategories } from '@/lib/catalog/sectionCategories';
+import { withoutMenuHidden } from '@/lib/catalog/menuHidden';
 
 export default function CatalogButton() {
   const router = useRouter();
   const { categories: rawCategories, brands: allBrands, isLoading } = useProducts();
-  const categories = useSectionCategories(rawCategories);
+  const sectionCategories = useSectionCategories(rawCategories);
+  const categories = useMemo(
+    () => withoutMenuHidden(sectionCategories),
+    [sectionCategories],
+  );
   
   const [isOpen, setIsOpen] = useState(false);
   const [activeCategory, setActiveCategory] = useState(null);
