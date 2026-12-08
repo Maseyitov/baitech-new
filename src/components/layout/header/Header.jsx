@@ -14,7 +14,6 @@ import { HiOutlineShoppingCart } from "react-icons/hi";
 import { IoLanguageOutline } from "react-icons/io5";
 import { FaWhatsapp, FaInstagram } from "react-icons/fa";
 import Link from "next/link";
-import ModalAuth from "../../ui/modal-auth/ModalAuth";
 import SearchBox from "../search-box/SearchBox";
 import { useEffect, useRef, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
@@ -30,7 +29,6 @@ const getStoredToken = () =>
   localStorage.getItem("acces_token");
 
 export default function Header() {
-  const [isOpen, setIsOpen] = useState(false);
   const [isAuth, setIsAuth] = useState(false);
   const [isLangMenuOpen, setIsLangMenuOpen] = useState(false);
   const [isContactsOpen, setIsContactsOpen] = useState(false);
@@ -38,7 +36,6 @@ export default function Header() {
   const router = useRouter();
   const pathname = usePathname();
 
-  const modalRef = useRef(null);
   const langMenuRef = useRef(null);
   const contactsRef = useRef(null);
   const mobileSearchRef = useRef(null);
@@ -68,9 +65,6 @@ export default function Header() {
 
   useEffect(() => {
     const handleClickOutside = (event) => {
-      if (modalRef.current && !modalRef.current.contains(event.target)) {
-        setIsOpen(false);
-      }
       if (langMenuRef.current && !langMenuRef.current.contains(event.target)) {
         setIsLangMenuOpen(false);
       }
@@ -93,12 +87,9 @@ export default function Header() {
     };
   }, []);
 
+  // Вошёл — сразу в личный кабинет, иначе на страницу входа
   const handleUserClick = () => {
-    if (isAuth) {
-      setIsOpen(!isOpen);
-    } else {
-      router.push("/login");
-    }
+    router.push(isAuth ? "/profile" : "/login");
   };
 
   const currentLangCode = (
@@ -342,9 +333,6 @@ export default function Header() {
 
           <div className="relative">
             <FiUser onClick={handleUserClick} />
-            {isAuth && isOpen && (
-              <ModalAuth onClose={() => setIsOpen(false)} ref={modalRef} />
-            )}
           </div>
         </div>
       </div>

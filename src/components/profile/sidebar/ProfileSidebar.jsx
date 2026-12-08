@@ -20,6 +20,7 @@ import TransactionHistory from "../transaction-history/TransactionHistory";
 import { Returns } from "../returns/Returns";
 import AddressBook from "../address-book/AddressBook";
 import DealerTab from "../dealer/DealerTab";
+import { LogoutModal } from "../../auth/logout-modal/LogoutModal";
 import Breadcrumb from "../../product/ui/Breadcrumb/Breadcrumb.jsx";
 import { useMyProfile, usePatchProfile } from "@/lib/auth/hooks/hooks";
 import { useDealerApplication } from "@/lib/dealer/hook";
@@ -53,6 +54,7 @@ const initialsOf = (profile) =>
 export default function SidebarApp() {
   const { t } = useTranslation();
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isLogoutOpen, setIsLogoutOpen] = useState(false);
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -384,7 +386,7 @@ export default function SidebarApp() {
             })}
             <button
               type="button"
-              onClick={handleLogout}
+              onClick={() => setIsLogoutOpen(true)}
               className={`${styles.menuItem} ${styles.logout}`}
             >
               <LogOut size={19} />
@@ -403,6 +405,15 @@ export default function SidebarApp() {
           </div>
         </main>
       </div>
+
+      <LogoutModal
+        isOpen={isLogoutOpen}
+        onClose={() => setIsLogoutOpen(false)}
+        onConfirm={() => {
+          setIsLogoutOpen(false);
+          handleLogout();
+        }}
+      />
     </div>
   );
 }
