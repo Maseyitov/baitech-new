@@ -44,6 +44,9 @@
     "productsCount_many": "{{count}} товаров"
   },
   "card": {
+    "retailPrice": "Розничная цена",
+    "dealerPrice": "Ваша дилерская цена",
+    "dealerCartNote": "В корзину добавится по дилерской цене",
     "contactForPrice": "Свяжитесь с нами насчет цены",
     "whatsapp": "Написать в WhatsApp",
     "inStock": "В наличии",

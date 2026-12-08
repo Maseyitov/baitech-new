@@ -13,6 +13,7 @@ import {
 } from "@/lib/cart/hooks/hooks";
 import { useSiteSettings } from "@/lib/settings/hook";
 import { useQuery } from "@tanstack/react-query";
+import { getDealerPrice } from "@/lib/dealer/price";
 
 const HIGH_PRICE_LIMIT = 100000;
 const PRODUCT_PLACEHOLDER = "/product-placeholder.svg";
@@ -106,9 +107,12 @@ const ProductCard = ({ productId }) => {
   const isBonusOnly = !hasPrice && bonusPrice > 0;
   // «Свяжитесь с нами насчёт цены» + WhatsApp:
   // дорогой товар ИЛИ у товара нет ни цены, ни баллов (как у Delta)
+  const dealerPrice = getDealerPrice(product);
+  // Дилер видит свою цену и может купить даже дорогой товар
   const isHighPrice =
-    (Number.isFinite(parsedPrice) && parsedPrice >= HIGH_PRICE_LIMIT) ||
-    (!hasPrice && !isBonusOnly);
+    !dealerPrice &&
+    ((Number.isFinite(parsedPrice) && parsedPrice >= HIGH_PRICE_LIMIT) ||
+      (!hasPrice && !isBonusOnly));
   // «N бонусов» показываем, только если бонусы больше 0
   const bonusAmount = Number(product?.bonus) || 0;
   const whatsappMessage = isHighPrice
@@ -203,6 +207,32 @@ const ProductCard = ({ productId }) => {
                   defaultValue: "Уточняйте наличие товара в магазине",
                 })}
               </p>
+            </div>
+          ) : dealerPrice ? (
+            <div className="product__dealer">
+              {hasPrice && (
+                <div className="product__price-row">
+                  <span className="product__price-label">
+                    {t("card.retailPrice")}
+                  </span>
+                  <span className="product__price-retail">
+                    {formattedPrice} {t("productCard.currency")}
+                  </span>
+                </div>
+              )}
+              <div className="product__price-row">
+                <span className="product__price-label">
+                  {t("card.dealerPrice")}
+                </span>
+                <span className="product__price product__price--dealer">
+                  {dealerPrice.toLocaleString()} {t("productCard.currency")}
+                </span>
+              </div>
+              {isAvailable && (
+                <p className="product__dealer-note">
+                  {t("card.dealerCartNote")}
+                </p>
+              )}
             </div>
           ) : isBonusOnly ? (
             <div className="product__price product__price--bonus">

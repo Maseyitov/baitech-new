@@ -3,9 +3,9 @@ import { $api } from "@/lib/api/client";
 export const diller = {
   createDiller: async (formData) => {
     const { data } = await $api.post("/products/dealer/", {
-      name: formData.fullName,
+      full_name: formData.fullName,
       phone: formData.phone,
-      gmail: formData.email,
+      email: formData.email,
     });
     return data;
   },

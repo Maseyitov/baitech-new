@@ -11,6 +11,7 @@ import { $api } from "@/lib/api/client";
 import Image from "next/image";
 import PaymentDeadline from "@/components/cart/guest-order/PaymentDeadline";
 import { useMyProfile } from "@/lib/auth/hooks/hooks";
+import { getBuyPrice } from "@/lib/dealer/price";
 import {
   saveGuestOrder,
   orderLink,
@@ -77,15 +78,15 @@ export default function CheckoutModal({ items, allItems, onClose }) {
   const bonusBalance = Number(profile?.bonus_balance ?? 0);
 
   // Товар без цены (price <= 0) покупается только за бонусы
-  const hasBonusItem = items.some((item) => !(Number(item.product?.price) > 0));
-  const hasMoneyItem = items.some((item) => Number(item.product?.price) > 0);
+  const hasBonusItem = items.some((item) => !(getBuyPrice(item.product) > 0));
+  const hasMoneyItem = items.some((item) => getBuyPrice(item.product) > 0);
   const isBonusOrder = hasBonusItem && !hasMoneyItem;
   const canPayWithBonus = bonusBalance > 0;
   // Гостю оплата бонусами недоступна
   const guestBonusBlocked = !isAuth && hasBonusItem;
 
   const itemsTotal = items.reduce((sum, item) => {
-    const price = Number(item.product?.price) || 0;
+    const price = getBuyPrice(item.product) || 0;
     return sum + (Number(item.total_price) || price * item.quantity);
   }, 0);
 
@@ -334,7 +335,7 @@ export default function CheckoutModal({ items, allItems, onClose }) {
                 <div className={styles.orderList}>
                   {items.map((item, i) => {
                     const img = getProductImage(item.product);
-                    const price = Number(item.product?.price) || 0;
+                    const price = getBuyPrice(item.product) || 0;
                     const lineTotal =
                       Number(item.total_price) || price * item.quantity;
                     return (

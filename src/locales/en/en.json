@@ -42,6 +42,9 @@
     "loadMore": "Show more"
   },
   "card": {
+    "retailPrice": "Retail price",
+    "dealerPrice": "Your dealer price",
+    "dealerCartNote": "Added to cart at dealer price",
     "contactForPrice": "Contact us for pricing",
     "whatsapp": "Contact via WhatsApp",
     "inStock": "In Stock",

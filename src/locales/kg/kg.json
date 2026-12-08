@@ -42,6 +42,9 @@
     "loadMore": "Дагы көрсөтүү"
   },
   "card": {
+    "retailPrice": "Чекене баасы",
+    "dealerPrice": "Сиздин дилердик баа",
+    "dealerCartNote": "Себетке дилердик баа менен кошулат",
     "contactForPrice": "Баасы боюнча бизге кайрылыңыз",
     "whatsapp": "WhatsApp аркылуу байланыш",
     "inStock": "Бар",

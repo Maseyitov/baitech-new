@@ -14,6 +14,7 @@ import {
 import { IoCart, IoCartOutline, IoClose, IoEyeOutline } from "react-icons/io5";
 import { FaWhatsapp } from "react-icons/fa";
 import { useSiteSettings } from "@/lib/settings/hook";
+import { getDealerPrice } from "@/lib/dealer/price";
 
 const HIGH_PRICE_LIMIT = 100000;
 const PRODUCT_PLACEHOLDER = "/product-placeholder.svg";
@@ -81,9 +82,12 @@ function Card({ product }) {
   const isBonusOnly = !hasPrice && bonusPrice > 0;
   // «Свяжитесь с нами насчёт цены» + WhatsApp:
   // дорогой товар ИЛИ у товара нет ни цены, ни баллов (как у Delta)
+  const dealerPrice = getDealerPrice(product);
+  // Дилер видит свою цену и может купить даже дорогой товар
   const isHighPrice =
-    (Number.isFinite(numericPrice) && numericPrice >= HIGH_PRICE_LIMIT) ||
-    (!hasPrice && !isBonusOnly);
+    !dealerPrice &&
+    ((Number.isFinite(numericPrice) && numericPrice >= HIGH_PRICE_LIMIT) ||
+      (!hasPrice && !isBonusOnly));
   // «N бонусов» показываем, только если бонусы больше 0
   const bonusAmount = Number(product?.bonus) || 0;
   // Короткое описание без слова «Описание» в начале
@@ -247,6 +251,28 @@ function Card({ product }) {
                   <span className="amount product-card__price--bonus">
                     {bonusPrice} {t("card.bonusPoints", t("ball"))}
                   </span>
+                ) : dealerPrice ? (
+                  <>
+                    {hasPrice && (
+                      <>
+                        <span className="product-card__price-label">
+                          {t("card.retailPrice")}
+                        </span>
+                        <span className="product-card__price-retail">
+                          {formattedPrice} {t("card.currency")}
+                        </span>
+                      </>
+                    )}
+                    <span className="product-card__price-label">
+                      {t("card.dealerPrice")}
+                    </span>
+                    <span className="amount product-card__price-dealer">
+                      {dealerPrice.toLocaleString("ru-RU", {
+                        maximumFractionDigits: 0,
+                      })}{" "}
+                      {t("card.currency")}
+                    </span>
+                  </>
                 ) : (
                   <>
                     {bonusAmount > 0 && (

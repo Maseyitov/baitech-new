@@ -11,6 +11,7 @@ import {
   useDeleteCartItem,
 } from "@/lib/cart/hooks/hooks";
 import { useSiteSettings } from "@/lib/settings/hook";
+import { getDealerPrice } from "@/lib/dealer/price";
 import styles from "./CatalogRowCard.module.scss";
 
 const HIGH_PRICE_LIMIT = 100000;
@@ -87,9 +88,12 @@ export default function CatalogRowCard({
   const bonusPrice = Number(product?.bonus_price) || 0;
   const isBonusOnly = !hasPrice && bonusPrice > 0;
   // «Свяжитесь с нами насчёт цены»: дорогой товар ИЛИ нет ни цены, ни баллов
+  const dealerPrice = getDealerPrice(product);
+  // Дилер видит свою цену и может купить даже дорогой товар
   const isHighPrice =
-    (hasPrice && numericPrice >= HIGH_PRICE_LIMIT) ||
-    (!hasPrice && !isBonusOnly);
+    !dealerPrice &&
+    ((hasPrice && numericPrice >= HIGH_PRICE_LIMIT) ||
+      (!hasPrice && !isBonusOnly));
   const bonusAmount = Number(product?.bonus) || 0;
   const brand =
     brandName ||
@@ -111,7 +115,24 @@ export default function CatalogRowCard({
 
   const canBuy = isAvailable && !isHighPrice;
 
-  const priceBlock = canBuy && (
+  const priceBlock = canBuy && dealerPrice ? (
+    <div className={`${styles.priceBlock} ${styles.dealerBlock}`}>
+      {hasPrice && (
+        <span className={styles.priceItem}>
+          <span className={styles.priceLabel}>{t("card.retailPrice")}</span>
+          <span className={styles.retailPrice}>
+            {formattedPrice} {t("card.currency")}
+          </span>
+        </span>
+      )}
+      <span className={styles.priceItem}>
+        <span className={styles.priceLabel}>{t("card.dealerPrice")}</span>
+        <span className={`${styles.price} ${styles.dealerPrice}`}>
+          {dealerPrice.toLocaleString("ru-RU")} {t("card.currency")}
+        </span>
+      </span>
+    </div>
+  ) : canBuy && (
     <div className={styles.priceBlock}>
       {oldPrice > numericPrice && (
         <span className={styles.oldPrice}>
