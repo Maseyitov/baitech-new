@@ -71,9 +71,16 @@ export default function Diller() {
 
   const unauthorized = error?.response?.status === 401;
   const applicationState = getApplicationState(application.data);
-  const statusText =
-    application.data?.status_display || application.data?.status_name || '';
   const errorText = getApiErrorText(error);
+  const dealerCode = application.data?.code || '';
+  const rejectReason = application.data?.reject_reason || '';
+  const reviewDeadline = application.data?.review_deadline
+    ? new Date(application.data.review_deadline)
+    : null;
+  const reviewUntil =
+    reviewDeadline && !Number.isNaN(reviewDeadline.getTime())
+      ? reviewDeadline.toLocaleDateString('ru-RU')
+      : '';
 
   return (
     <div className="min-h-screen py-12 px-4">
@@ -117,6 +124,11 @@ export default function Diller() {
           <Notice title={t('diller.sentTitle')} text={t('diller.sentText')} />
         ) : applicationState === 'approved' ? (
           <Notice title={t('diller.approvedTitle')} text={t('diller.approvedText')}>
+            {dealerCode && (
+              <p className="text-sm mt-2">
+                {t('diller.dealerCode')}: <b>{dealerCode}</b>
+              </p>
+            )}
             <div className="mt-4">
               <Link href="/catalog/" className={buttonClass}>
                 {t('diller.goCatalog')}
@@ -124,13 +136,20 @@ export default function Diller() {
             </div>
           </Notice>
         ) : applicationState === 'pending' ? (
-          <Notice
-            tone="blue"
-            title={t('diller.pendingTitle')}
-            text={statusText || t('diller.pendingText')}
-          />
+          <Notice tone="blue" title={t('diller.pendingTitle')} text={t('diller.pendingText')}>
+            {reviewUntil && (
+              <p className="text-sm mt-2">
+                {t('diller.reviewUntil')}: <b>{reviewUntil}</b>
+              </p>
+            )}
+          </Notice>
         ) : applicationState === 'rejected' && !reapply ? (
           <Notice tone="red" title={t('diller.rejectedTitle')} text={t('diller.rejectedText')}>
+            {rejectReason && (
+              <p className="text-sm mt-2">
+                {t('diller.rejectReason')}: {rejectReason}
+              </p>
+            )}
             <div className="mt-4">
               <button
                 type="button"

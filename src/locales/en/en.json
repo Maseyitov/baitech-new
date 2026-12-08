@@ -3459,6 +3459,9 @@
     "locale": "en-US"
   },
   "diller": {
+    "dealerCode": "Dealer code",
+    "rejectReason": "Reason",
+    "reviewUntil": "Review by",
     "loginTitle": "Sign in to your account",
     "loginText": "Only registered users can apply. Sign in or register — once approved, dealer prices will appear in this account.",
     "loginButton": "Sign in",
