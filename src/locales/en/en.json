@@ -3459,6 +3459,22 @@
     "locale": "en-US"
   },
   "diller": {
+    "loginTitle": "Sign in to your account",
+    "loginText": "Only registered users can apply. Sign in or register — once approved, dealer prices will appear in this account.",
+    "loginButton": "Sign in",
+    "registerButton": "Register",
+    "pendingTitle": "Application under review",
+    "pendingText": "We have received your application. A manager will contact you soon.",
+    "approvedTitle": "You are a Baitech dealer",
+    "approvedText": "Dealer prices are already shown in the catalog and applied in the cart.",
+    "rejectedTitle": "Application declined",
+    "rejectedText": "You can apply again or contact us.",
+    "goCatalog": "Go to catalog",
+    "sentTitle": "Application sent!",
+    "sentText": "Our manager will contact you soon.",
+    "sendError": "Sending failed. Please try again.",
+    "sending": "Sending...",
+    "checking": "Checking application status...",
     "title": "Partnership with Baitech",
     "description": "Partnership with Baitech is an opportunity to strengthen your market position and attract new customers. Baitech successfully operates in the field of video surveillance and computer components, having established itself as a reliable supplier and stable business partner. Since its first days, the company has focused on cooperation with trusted manufacturers that ensure high product quality and professional support.",
     "advantages": {
