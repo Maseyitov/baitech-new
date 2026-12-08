@@ -819,6 +819,93 @@
     ]
   },
   "profile": {
+    "account": {
+      "title": "Personal account",
+      "hello": "Hello, {{name}}!",
+      "guest": "Customer",
+      "bonusChip": "{{count}} bonuses",
+      "dealerChip": "Dealer",
+      "logout": "Log out",
+      "error": "Could not load data. Please refresh the page.",
+      "subtitles": {
+        "profile": "Name, surname and phone for orders",
+        "password": "Change your password with an email code",
+        "address": "Delivery addresses",
+        "orders": "All your orders and their statuses",
+        "returns": "Product return requests",
+        "transactions": "Order payments",
+        "bonuses": "Bonus balance and how to use it",
+        "dealer": "Special prices for Baitech partners"
+      },
+      "bonuses": {
+        "balance": "Bonus balance",
+        "howTitle": "How bonuses work",
+        "how": [
+          "Bonuses are credited for purchases of products marked “bonuses”.",
+          "Products priced in points can be paid with bonuses at checkout.",
+          "The balance is updated after the order is confirmed."
+        ],
+        "updated": "Updated: {{date}}"
+      },
+      "dealer": {
+        "introTitle": "Dealer prices for partners",
+        "introText": "Installers, integrators and shops can buy from Baitech at special prices. Once your application is approved, dealer prices will appear right in this account.",
+        "stepsTitle": "How it works",
+        "steps": [
+          {
+            "title": "Apply",
+            "text": "Enter your full name, phone and email — they are filled in from your profile."
+          },
+          {
+            "title": "Manager review",
+            "text": "Applications are reviewed within 7 days; a manager may contact you."
+          },
+          {
+            "title": "Dealer prices",
+            "text": "In the catalog, on the product page and in the cart your dealer price appears under the retail price."
+          },
+          {
+            "title": "Buy at dealer prices",
+            "text": "The cart and orders are calculated at dealer prices automatically."
+          }
+        ],
+        "formTitle": "Dealer status application",
+        "fullName": "Contact person full name",
+        "phone": "Phone number",
+        "email": "Email",
+        "submit": "Send application",
+        "sending": "Sending...",
+        "consent": "By sending the application you agree to the processing of personal data.",
+        "errors": {
+          "fullName": "Enter your full name (at least 3 letters)",
+          "phone": "Enter a phone like +996 XXX XXX XXX",
+          "email": "Invalid email",
+          "send": "Could not send the application. Please try later."
+        },
+        "pendingTitle": "Application sent and awaiting review",
+        "pendingText": "A manager will check the details and make a decision. There is no need to apply again.",
+        "sentAt": "Sent",
+        "reviewUntil": "Review by",
+        "approvedTitle": "You are a Baitech dealer",
+        "approvedText": "Dealer prices are enabled for this account.",
+        "dealerCode": "Dealer code",
+        "privilegesTitle": "Your privileges",
+        "privileges": [
+          "Dealer price under the retail price in the catalog and on product pages",
+          "Cart and orders at dealer prices",
+          "Buy high-priced items without requesting a quote",
+          "Priority manager support"
+        ],
+        "goCatalog": "Go to catalog",
+        "rejectedTitle": "Your dealer application was declined",
+        "rejectedText": "The application was not approved. You can apply again later or contact us.",
+        "rejectReason": "Reason",
+        "reapply": "Send a new application",
+        "reapplyAfter": "You can send a new application {{when}}",
+        "retry": "Retry",
+        "loading": "Checking application status..."
+      }
+    },
     "loading": "Loading...",
     "menuButton": "Menu",
     "personalAccount": "Personal Account",
@@ -828,6 +915,7 @@
       "loginButton": "Log In"
     },
     "menu": {
+      "dealer": "For dealers",
       "myInfo": "My Information",
       "changePassword": "Change Password",
       "addressBook": "Address Book",
@@ -916,6 +1004,29 @@
       "saveError": "Error saving password"
     }
   },
+  "addressModal": {
+    "addTitle": "Add a new address",
+    "editTitle": "Edit address",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "email": "Email",
+    "address1": "Address",
+    "address2": "Address 2 (optional)",
+    "postalCode": "Postal code",
+    "region": "Region / city",
+    "country": "Select a country",
+    "countries": {
+      "kg": "Kyrgyzstan",
+      "uz": "Uzbekistan",
+      "kz": "Kazakhstan"
+    },
+    "primary": "Make primary address",
+    "save": "Save",
+    "saving": "Saving...",
+    "cancel": "Cancel",
+    "required": "This field is required",
+    "invalidEmail": "Invalid email format"
+  },
   "addressBook": {
     "breadcrumbs": {
       "home": "Home",
@@ -941,6 +1052,7 @@
     }
   },
   "orderHistory": {
+    "empty": "You have no orders yet",
     "breadcrumbs": {
       "home": "Home",
       "account": "Personal Account",
@@ -1035,6 +1147,7 @@
     "goHomeButton": "Go Home"
   },
   "transactionHistory": {
+    "error": "Could not load transactions",
     "breadcrumb": {
       "home": "Home",
       "personalAccount": "Personal Account",
@@ -3459,24 +3572,10 @@
     "locale": "en-US"
   },
   "diller": {
-    "dealerCode": "Dealer code",
-    "rejectReason": "Reason",
-    "reviewUntil": "Review by",
     "loginTitle": "Sign in to your account",
     "loginText": "Only registered users can apply. Sign in or register — once approved, dealer prices will appear in this account.",
     "loginButton": "Sign in",
     "registerButton": "Register",
-    "pendingTitle": "Application under review",
-    "pendingText": "We have received your application. A manager will contact you soon.",
-    "approvedTitle": "You are a Baitech dealer",
-    "approvedText": "Dealer prices are already shown in the catalog and applied in the cart.",
-    "rejectedTitle": "Application declined",
-    "rejectedText": "You can apply again or contact us.",
-    "goCatalog": "Go to catalog",
-    "sentTitle": "Application sent!",
-    "sentText": "Our manager will contact you soon.",
-    "sendError": "Sending failed. Please try again.",
-    "sending": "Sending...",
     "checking": "Checking application status...",
     "title": "Partnership with Baitech",
     "description": "Partnership with Baitech is an opportunity to strengthen your market position and attract new customers. Baitech successfully operates in the field of video surveillance and computer components, having established itself as a reliable supplier and stable business partner. Since its first days, the company has focused on cooperation with trusted manufacturers that ensure high product quality and professional support.",

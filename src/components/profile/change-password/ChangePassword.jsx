@@ -5,7 +5,6 @@ import { $api } from "@/lib/api/client";
 import toast from "react-hot-toast";
 import { Eye, EyeOff } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import Breadcrumb from "../../product/ui/Breadcrumb/Breadcrumb.jsx";
 
 const ChangePassword = () => {
   const { t } = useTranslation();
@@ -100,20 +99,8 @@ const ChangePassword = () => {
   };
 
   return (
-    <div className=" min-h-screen">
+    <div>
       <div className="max-w-[545px]">
-        <div className="mb-8 lg:mb-[40px]">
-          <Breadcrumb
-            items={[
-              { label: t("changePassword.breadcrumbs.home"), path: "/" },
-              {
-                label: t("changePassword.breadcrumbs.account"),
-                path: "/profile",
-              },
-              { label: t("changePassword.breadcrumbs.current"), path: "" },
-            ]}
-          />
-        </div>
 
         {step === 1 && (
           <form
@@ -133,13 +120,13 @@ const ChangePassword = () => {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="user@example.com"
-                className="w-full h-[48px] px-5 bg-white border border-[#D1D5DB] rounded-lg outline-none focus:border-[#122D52]"
+                className="w-full h-[48px] px-5 bg-white border border-[#D7DEEA] rounded-[12px] outline-none focus:border-[#0E2E5B] focus:shadow-[0_0_0_3px_rgba(14,46,91,0.1)] transition-shadow"
               />
             </div>
             <button
               type="submit"
               disabled={requestMutation.isPending}
-              className="w-full lg:w-[280px] h-[48px] bg-[#122D52] text-white rounded-lg disabled:bg-gray-400"
+              className="w-full lg:w-[280px] h-[48px] bg-[#0E2E5B] hover:bg-[#163e7a] text-white rounded-[12px] font-semibold transition-colors disabled:bg-gray-400"
             >
               {requestMutation.isPending
                 ? t("changePassword.step1.sending")
@@ -169,14 +156,14 @@ const ChangePassword = () => {
                 value={otp}
                 onChange={(e) => setOtp(e.target.value)}
                 placeholder={t("changePassword.step2.codePlaceholder")}
-                className="w-full h-[48px] px-5 bg-white border border-[#D1D5DB] rounded-lg outline-none focus:border-[#122D52]"
+                className="w-full h-[48px] px-5 bg-white border border-[#D7DEEA] rounded-[12px] outline-none focus:border-[#0E2E5B] focus:shadow-[0_0_0_3px_rgba(14,46,91,0.1)] transition-shadow"
               />
             </div>
             <div className="flex gap-4">
               <button
                 type="submit"
                 disabled={verifyMutation.isPending}
-                className="w-full lg:w-[280px] h-[48px] bg-[#122D52] text-white rounded-lg disabled:bg-gray-400"
+                className="w-full lg:w-[280px] h-[48px] bg-[#0E2E5B] hover:bg-[#163e7a] text-white rounded-[12px] font-semibold transition-colors disabled:bg-gray-400"
               >
                 {verifyMutation.isPending
                   ? t("changePassword.step2.checking")
@@ -207,7 +194,7 @@ const ChangePassword = () => {
                     required
                     value={passwords.new_password}
                     onChange={handlePasswordsChange}
-                    className="w-full h-[48px] px-5 pr-12 bg-white border border-[#D1D5DB] rounded-lg outline-none focus:border-[#122D52]"
+                    className="w-full h-[48px] px-5 pr-12 bg-white border border-[#D7DEEA] rounded-[12px] outline-none focus:border-[#0E2E5B] focus:shadow-[0_0_0_3px_rgba(14,46,91,0.1)] transition-shadow"
                     placeholder={t("changePassword.step3.minChars")}
                   />
                   <button
@@ -241,7 +228,7 @@ const ChangePassword = () => {
                     required
                     value={passwords.confirm_password}
                     onChange={handlePasswordsChange}
-                    className="w-full h-[48px] px-5 pr-12 bg-white border border-[#D1D5DB] rounded-lg outline-none focus:border-[#122D52]"
+                    className="w-full h-[48px] px-5 pr-12 bg-white border border-[#D7DEEA] rounded-[12px] outline-none focus:border-[#0E2E5B] focus:shadow-[0_0_0_3px_rgba(14,46,91,0.1)] transition-shadow"
                     placeholder={t("changePassword.step3.repeatPassword")}
                   />
                   <button
@@ -268,7 +255,7 @@ const ChangePassword = () => {
             <button
               type="submit"
               disabled={completeMutation.isPending}
-              className="w-full lg:w-[280px] h-[48px] bg-[#122D52] text-white rounded-lg disabled:bg-gray-400"
+              className="w-full lg:w-[280px] h-[48px] bg-[#0E2E5B] hover:bg-[#163e7a] text-white rounded-[12px] font-semibold transition-colors disabled:bg-gray-400"
             >
               {completeMutation.isPending
                 ? t("changePassword.step3.saving")

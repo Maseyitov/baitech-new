@@ -4,7 +4,6 @@ import "./OrderHistory.scss";
 import OtherHistoryCard from "@/components/ui/order-history-card/OrderCard";
 import { useTranslation } from "react-i18next";
 import { $api } from "@/lib/api/client";
-import Breadcrumb from "../../product/ui/Breadcrumb/Breadcrumb.jsx";
 
 function OrderHistory() {
   const { t } = useTranslation();
@@ -29,30 +28,23 @@ function OrderHistory() {
 
   if (loading)
     return (
-      <div className="otderhistory container">
+      <div className="otderhistory">
         <p className="loader"></p>
       </div>
     );
 
   if (error)
     return (
-      <div className="otderhistory container">
-        <p>{`Ошибка: ${error}`}</p>
+      <div className="otderhistory">
+        <p className="profile-empty">{t("profile.account.error")}</p>
       </div>
     );
 
   return (
-    <div className="otderhistory container">
-      <Breadcrumb
-        items={[
-          { label: t("orderHistory.breadcrumbs.home"), path: "/" },
-          { label: t("orderHistory.breadcrumbs.account"), path: "/profile" },
-          { label: t("orderHistory.breadcrumbs.current"), path: "" },
-        ]}
-      />
+    <div className="otderhistory">
       <div className="orderhistorycards">
         {data.length === 0 ? (
-          <p>{t("orderHistory.empty") || "Заказов нет."}</p>
+          <p className="profile-empty">{t("orderHistory.empty")}</p>
         ) : (
           data.map((item) => <OtherHistoryCard key={item.id} item={item} />)
         )}
