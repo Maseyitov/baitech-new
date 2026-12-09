@@ -39,7 +39,7 @@ export default function ProductCategories({ items = productCategories }) {
                   alt=""
                   fill
                   sizes="(max-width: 768px) 50vw, (max-width: 1100px) 33vw, 320px"
-                  quality={90}
+                  quality={80}
                 />
               </span>
             )}

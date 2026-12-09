@@ -6,6 +6,7 @@
 
 import Logo1 from "./img/logo1.png";
 import Logo2 from "./img/logo2.png";
+import Logo1Light from "../../../assets/svg/baitech-logo.svg";
 
 export const WATERMARK = {
   // Включить / выключить
@@ -13,6 +14,8 @@ export const WATERMARK = {
 
   // Логотипы (чередуются)
   logos: [Logo1, Logo2],
+  // Замены для тёмной темы (по номеру логотипа): светлый логотип Байтех, как в шапке
+  logosDark: [Logo1Light, null],
 
   // Сколько штук КАЖДОГО логотипа в блоке: на компьютере и на телефоне
   perLogo: 8, // 8 × 2 = 16

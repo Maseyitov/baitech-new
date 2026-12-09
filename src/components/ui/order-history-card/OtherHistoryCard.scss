@@ -1,26 +1,28 @@
 $bg-light: #F5F7FA;
 $text-color: #00162A;
 .otherhistorycard{
-  margin-left: 6px;
     display: flex;
     flex-direction: column;
     gap: 10px;
     justify-content: start;
     align-items: start;
-    padding: 30px;
-    max-width: 698px;
-    background-color: $bg-light;
-    border-radius: 12px;
-    box-shadow: 10px 8px 24px rgba(0, 0, 0, 0.151);
+    width: 100%;
+    padding: 24px;
+    background-color: #F8FAFC;
+    border: 1px solid #E3E8F0;
+    border-radius: 14px;
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+    animation: history-card-in 0.35s ease-out both;
+    &:hover {
+      box-shadow: 0 8px 24px rgba(14, 46, 91, 0.08);
+    }
     @media (max-width:768px) {
-       margin-left: 4px;
-         gap: 5px;
-          padding: 15px;
-       margin-right: 4px;
+         gap: 6px;
+          padding: 16px;
     }
     .ordernumber{
-        font-size: 20px;
-        font-weight: 400;
+        font-size: 19px;
+        font-weight: 700;
         color: $text-color;
     }
     .date{
@@ -63,4 +65,13 @@ $text-color: #00162A;
         border-radius: 15px;
       }
     }
+}
+
+@keyframes history-card-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .otherhistorycard { animation: none; }
 }

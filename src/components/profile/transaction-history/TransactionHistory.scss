@@ -1,19 +1,15 @@
 .transactionhistory{
     .transactionhistorycard{
-        margin-left: 6px;
-        margin-top: 13px;
-    max-width: 308px;
-    padding: 20px;
-    border-bottom: 1px solid #E5E7EB;
+        margin-top: 12px;
+    max-width: 520px;
+    padding: 18px 20px;
     display: flex;
     justify-content: start;
     align-items: center;
-    gap: 20px;
-    box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.138);
-    border-radius: 8px;
-     @media (max-width: 768px) {
-                margin-left: 4px;
-     }
+    gap: 16px;
+    background: #F8FAFC;
+    border: 1px solid #E3E8F0;
+    border-radius: 14px;
     .details{
         display: flex;
         flex-direction: column;

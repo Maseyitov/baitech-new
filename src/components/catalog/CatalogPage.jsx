@@ -475,7 +475,7 @@ function MobileFilterSheet({
               padding: "4px 16px 8px",
             }}
           >
-            <span style={{ fontWeight: 700, fontSize: 18, color: "#111" }}>
+            <span className="text-[#111]" style={{ fontWeight: 700, fontSize: 18 }}>
               {tr.filterTitle}
             </span>
             <button
@@ -1313,7 +1313,7 @@ export default function CatalogPage() {
       const logo = getLogoByKey(key);
       if (key && logo && !usedKeys.has(key)) {
         usedKeys.add(key);
-        brands.push({ id: category.id, name: label(category), logo, category });
+        brands.push({ id: category.id, name: label(category), logo, category, key });
       } else {
         pictures.push(category);
       }
@@ -1366,14 +1366,19 @@ export default function CatalogPage() {
   // На верхних уровнях («Видеонаблюдение») их нет — там выбирают подкатегорию.
   // Один логотип на бренд: «TP-Link», «TP-LINK», «TP-Link VIGI» с бэка
   // склеиваются в одну плитку, клик выбирает их все.
+  // Если подкатегории-бренды есть, добавляем бренды товаров, у которых своей
+  // подкатегории нет (Hivideo, EZVIZ в «IP видеокамерах») — клик ставит фильтр.
   const productBrandTiles = useMemo(() => {
     const isLeaf = !(activeNode?.subcategories || []).length;
-    if (!activeNode || !isLeaf || query || brandSubcats.length > 0) return [];
+    if (!activeNode || query) return [];
+    if (!isLeaf && brandSubcats.length === 0) return [];
+    const subcatKeys = new Set(brandSubcats.map((b) => b.key));
     const groups = new Map();
     categoryBrands.forEach((brand) => {
       const logo = getBrandLogo(brand);
       if (!logo) return;
       const key = getBrandLogoKey(brand.name) || String(brand.id);
+      if (subcatKeys.has(key)) return;
       const group = groups.get(key);
       if (group) group.ids.push(String(brand.id));
       else
@@ -2170,9 +2175,16 @@ export default function CatalogPage() {
 
           {brandSubcats.length > 0 ? (
             <BrandTiles
-              brands={brandSubcats}
-              activeId={null}
-              onSelect={handleBrandTileSelect}
+              brands={[...brandSubcats, ...productBrandTiles]}
+              activeId={activeBrandTile?.id ?? null}
+              onSelect={(b) =>
+                b.ids
+                  ? updateParams({
+                      [paramNameFor(BRAND_SLUG)]:
+                        activeBrandTile?.id === b.id ? null : b.ids.join(","),
+                    })
+                  : handleBrandTileSelect(b)
+              }
             />
           ) : (
             // Логотипы брендов товаров категории: клик выбирает бренд,

@@ -64,11 +64,12 @@ export default function Reviews() {
         </div>
         <p style={{ textAlign: "center", marginTop: 32 }}>
           <a
-            className="btn btn-ghost"
+            className="btn btn-yt"
             href="https://youtube.com/shorts/3E3NnsUxyGA?si=KuOEkdIrc0-p7qdx"
             target="_blank"
             rel="noopener noreferrer"
           >
+            <span className="yt-ico" aria-hidden="true" />
             {T.reviews.youtube}
           </a>
         </p>

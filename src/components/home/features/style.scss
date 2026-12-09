@@ -1,3 +1,4 @@
+/*! dark-theme: off */
 .features {
   width: 100%;
   padding: 24px 0;
@@ -113,4 +114,10 @@
 @keyframes shimmer {
   0%   { background-position: 200% 0; }
   100% { background-position: -200% 0; }
+}
+// Картинки брендов нарисованы под светлый фон (тёмные подписи, чёрный логотип AJAX),
+// поэтому в тёмной теме плитки остаются светлыми, только чуть приглушёнными
+html[data-theme="dark"] .feature-card,
+html[data-theme="dark"] .feature-card__left {
+  background: #e8edf4;
 }

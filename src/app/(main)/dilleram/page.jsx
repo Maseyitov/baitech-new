@@ -1,28 +1,24 @@
 "use client";
 
-import React, { useState } from 'react';
+import React, { useSyncExternalStore } from 'react';
+import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
-import { useCreateDiller } from '../../../lib/dealer/hook';
+import { isLoggedIn } from '@/lib/api/client';
+import { useMyProfile } from '@/lib/auth/hooks/hooks';
+import DealerApplication from '@/components/profile/dealer/DealerApplication';
+
+const noopSubscribe = () => () => {};
+
+const buttonClass =
+  'inline-block bg-[#0f3161] hover:bg-[#163d75] text-white font-semibold px-8 py-3 rounded-lg text-base transition-all';
+const outlineButtonClass =
+  'inline-block border border-[#0f3161] text-[#0f3161] hover:bg-[#eef3fb] font-semibold px-8 py-3 rounded-lg text-base transition-all';
 
 export default function Diller() {
   const { t } = useTranslation();
-  const { mutate, isPending, isSuccess, isError } = useCreateDiller();
-
-  const [formData, setFormData] = useState({
-    fullName: '',
-    phone: '',
-    email: '',
-  });
-
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
-  };
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    mutate(formData);
-  };
+  // На сервере не знаем, вошёл ли пользователь (токен в localStorage) — null
+  const loggedIn = useSyncExternalStore(noopSubscribe, isLoggedIn, () => null);
+  const { data: profile, isLoading } = useMyProfile({ enabled: loggedIn === true });
 
   return (
     <div className="min-h-screen py-12 px-4">
@@ -49,76 +45,23 @@ export default function Diller() {
 
         <p className="mb-6">{t('diller.requestText')}</p>
 
-        {isSuccess ? (
-          <div className="bg-green-50 border border-green-200 text-green-700 rounded-xl p-6 text-center">
-            <p className="text-lg font-semibold mb-1">Заявка отправлена!</p>
-            <p className="text-sm">Наш менеджер свяжется с вами в ближайшее время.</p>
+        {loggedIn === null || (loggedIn && isLoading) ? (
+          <p className="text-sm text-gray-500">{t('diller.checking')}</p>
+        ) : !loggedIn ? (
+          <div className="border rounded-xl p-6 text-center bg-blue-50 border-blue-200 text-[#0f3161]">
+            <p className="text-lg font-semibold mb-1">{t('diller.loginTitle')}</p>
+            <p className="text-sm">{t('diller.loginText')}</p>
+            <div className="flex flex-wrap justify-center gap-3 mt-4">
+              <Link href="/login" className={buttonClass}>
+                {t('diller.loginButton')}
+              </Link>
+              <Link href="/register" className={outlineButtonClass}>
+                {t('diller.registerButton')}
+              </Link>
+            </div>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <h3 className="text-lg font-semibold text-[#0f3161]">
-              {t('diller.form.title')}
-            </h3>
-
-            <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-gray-800">
-                * {t('diller.form.fullName')}
-              </label>
-              <input
-                type="text"
-                name="fullName"
-                placeholder={t('diller.form.fullNamePlaceholder')}
-                value={formData.fullName}
-                onChange={handleChange}
-                required
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg text-base outline-none focus:border-[#0f3161] transition-colors placeholder:text-gray-400"
-              />
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-gray-800">
-                * {t('diller.form.phone')}
-              </label>
-              <input
-                type="tel"
-                name="phone"
-                placeholder={t('diller.form.phonePlaceholder')}
-                value={formData.phone}
-                onChange={handleChange}
-                required
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg text-base outline-none focus:border-[#0f3161] transition-colors placeholder:text-gray-400"
-              />
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-gray-800">
-                * {t('diller.form.email')}
-              </label>
-              <input
-                type="email"
-                name="email"
-                placeholder={t('diller.form.emailPlaceholder')}
-                value={formData.email}
-                onChange={handleChange}
-                required
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg text-base outline-none focus:border-[#0f3161] transition-colors placeholder:text-gray-400"
-              />
-            </div>
-
-            {isError && (
-              <p className="text-red-500 text-sm">Ошибка при отправке. Попробуйте снова.</p>
-            )}
-
-            <div className="pt-2">
-              <button
-                type="submit"
-                disabled={isPending}
-                className="bg-[#0f3161] hover:bg-[#163d75] active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold px-12 py-3.5 rounded-lg text-base transition-all cursor-pointer"
-              >
-                {isPending ? 'Отправка...' : t('diller.form.submitButton')}
-              </button>
-            </div>
-          </form>
+          <DealerApplication profile={profile} />
         )}
       </div>
     </div>

@@ -20,6 +20,7 @@ import CheckoutModal from "./CheckoutModal.jsx";
 import PageBreadcrumbs from "@/components/ui/pageBreadcrumbs/PageBreadcrumbs";
 import { useMyProfile } from "@/lib/auth/hooks/hooks";
 import { useSearchProductsPool } from "@/lib/products/hooks/useSearchProductsPool";
+import { getDealerPrice } from "@/lib/dealer/price";
 import {
   getAccessToken,
   getCustomerFromProfile,
@@ -41,7 +42,7 @@ const escapeHtml = (value) =>
 // Строка сметы: цена, сумма, за деньги или за баллы
 const buildRow = (item, articles = {}) => {
   const product = item.product || {};
-  const price = toNumber(product.price ?? item.price);
+  const price = toNumber(getDealerPrice(product) ?? product.price ?? item.price);
   const quantity = toNumber(item.quantity);
   const bonusPrice = toNumber(product.bonus_price);
   const hasPrice = price > 0;

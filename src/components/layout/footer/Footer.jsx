@@ -10,6 +10,7 @@ import { FiPhone, FiClock, FiMapPin } from "react-icons/fi";
 import { FaWhatsapp } from "react-icons/fa";
 import { IoChevronDownSharp } from "react-icons/io5";
 import Image from "next/image";
+import WinterLogo from "../winter-logo/WinterLogo";
 import { useState } from "react";
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
@@ -103,7 +104,15 @@ function Footer() {
             href="/"
             aria-label="Байтех — на главную"
           >
-            <Image src={logo} alt="Байтех" width={150} height={50} priority />
+            <Image
+              src={logo}
+              alt="Байтех"
+              width={150}
+              height={50}
+              priority
+              className="footer__logo-plain"
+            />
+            <WinterLogo dark className="footer__logo-winter" />
           </a>
 
           <div className="footer__item footer__item--phones">

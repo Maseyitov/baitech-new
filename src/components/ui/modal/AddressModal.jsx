@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { $api } from '@/lib/api/client';
+import { useTranslation } from 'react-i18next';
 
 const AddressModal = ({ address, onClose }) => {
+    const { t } = useTranslation();
     const queryClient = useQueryClient();
     const isEdit = !!address;
 
@@ -47,13 +49,13 @@ const AddressModal = ({ address, onClose }) => {
 
         requiredFields.forEach(field => {
             if (!formData[field] || formData[field].trim() === '') {
-                newErrors[field] = 'Это поле обязательно';
+                newErrors[field] = t('addressModal.required');
             }
         });
 
         // Проверка формата email
         if (formData.email && !/\S+@\S+\.\S+/.test(formData.email)) {
-            newErrors.email = 'Некорректный формат email';
+            newErrors.email = t('addressModal.invalidEmail');
         }
 
         setErrors(newErrors);
@@ -69,22 +71,22 @@ const AddressModal = ({ address, onClose }) => {
     };
 
     const getInputClass = (fieldName) => {
-        const baseClass = "border p-3 rounded-lg transition-colors outline-none focus:border-[#122D52]";
+        const baseClass = "border p-3 rounded-[12px] transition-colors outline-none focus:border-[#0E2E5B]";
         const errorClass = errors[fieldName] ? "border-red-500 bg-red-50" : "border-gray-300";
         return `${baseClass} ${errorClass}`;
     };
 
     return (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 animate-fade-in">
-            <div className="bg-white w-full max-w-2xl rounded-2xl p-6 lg:p-10 max-h-[90vh] overflow-y-auto animate-slide-up shadow-2xl">
+            <div className="bg-white w-full max-w-2xl rounded-[18px] p-6 lg:p-10 max-h-[90vh] overflow-y-auto animate-slide-up shadow-2xl">
                 <h2 className="text-2xl font-bold mb-6 text-[#1f2937]">
-                    {isEdit ? 'Редактировать адрес' : 'Добавить новый адрес'}
+                    {isEdit ? t('addressModal.editTitle') : t('addressModal.addTitle')}
                 </h2>
 
                 <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="flex flex-col gap-1">
                         <input
-                            placeholder="Имя *"
+                            placeholder={`${t('addressModal.firstName')} *`}
                             className={getInputClass('first_name')}
                             value={formData.first_name}
                             onChange={(e) => setFormData({ ...formData, first_name: e.target.value })}
@@ -94,7 +96,7 @@ const AddressModal = ({ address, onClose }) => {
 
                     <div className="flex flex-col gap-1">
                         <input
-                            placeholder="Фамилия *"
+                            placeholder={`${t('addressModal.lastName')} *`}
                             className={getInputClass('last_name')}
                             value={formData.last_name}
                             onChange={(e) => setFormData({ ...formData, last_name: e.target.value })}
@@ -104,7 +106,7 @@ const AddressModal = ({ address, onClose }) => {
 
                     <div className="flex flex-col gap-1 md:col-span-2">
                         <input
-                            placeholder="Email *"
+                            placeholder={`${t('addressModal.email')} *`}
                             type="email"
                             className={getInputClass('email')}
                             value={formData.email}
@@ -115,7 +117,7 @@ const AddressModal = ({ address, onClose }) => {
 
                     <div className="flex flex-col gap-1 md:col-span-2">
                         <input
-                            placeholder="Адрес 1 *"
+                            placeholder={`${t('addressModal.address1')} *`}
                             className={getInputClass('address_1')}
                             value={formData.address_1}
                             onChange={(e) => setFormData({ ...formData, address_1: e.target.value })}
@@ -124,7 +126,7 @@ const AddressModal = ({ address, onClose }) => {
                     </div>
 
                     <input
-                        placeholder="Адрес 2 (необязательно)"
+                        placeholder={t('addressModal.address2')}
                         className="border border-gray-300 p-3 rounded-lg md:col-span-2 outline-none focus:border-[#122D52]"
                         value={formData.address_2}
                         onChange={(e) => setFormData({ ...formData, address_2: e.target.value })}
@@ -132,7 +134,7 @@ const AddressModal = ({ address, onClose }) => {
 
                     <div className="flex flex-col gap-1">
                         <input
-                            placeholder="Индекс *"
+                            placeholder={`${t('addressModal.postalCode')} *`}
                             className={getInputClass('postal_code')}
                             value={formData.postal_code}
                             onChange={(e) => setFormData({ ...formData, postal_code: e.target.value })}
@@ -142,7 +144,7 @@ const AddressModal = ({ address, onClose }) => {
 
                     <div className="flex flex-col gap-1">
                         <input
-                            placeholder="Регион/Город *"
+                            placeholder={`${t('addressModal.region')} *`}
                             className={getInputClass('region')}
                             value={formData.region}
                             onChange={(e) => setFormData({ ...formData, region: e.target.value })}
@@ -156,10 +158,10 @@ const AddressModal = ({ address, onClose }) => {
                             value={formData.country}
                             onChange={(e) => setFormData({ ...formData, country: e.target.value })}
                         >
-                            <option value="">Выберите страну *</option>
-                            <option value="Кыргызстан">Кыргызстан</option>
-                            <option value="Узбекистан">Узбекистан</option>
-                            <option value="Казахстан">Казахстан</option>
+                            <option value="">{t('addressModal.country')} *</option>
+                            <option value="Кыргызстан">{t('addressModal.countries.kg')}</option>
+                            <option value="Узбекистан">{t('addressModal.countries.uz')}</option>
+                            <option value="Казахстан">{t('addressModal.countries.kz')}</option>
                         </select>
                         {errors.country && <span className="text-red-500 text-xs ml-1">{errors.country}</span>}
                     </div>
@@ -171,26 +173,26 @@ const AddressModal = ({ address, onClose }) => {
                             checked={formData.is_primary}
                             onChange={(e) => setFormData({ ...formData, is_primary: e.target.checked })}
                         />
-                        <span className="text-sm text-[#4b5563]">Сделать основным адресом</span>
+                        <span className="text-sm text-[#4b5563]">{t('addressModal.primary')}</span>
                     </label>
 
                     <div className="flex gap-4 mt-6 md:col-span-2">
                         <button
                             type="submit"
                             disabled={mutation.isPending}
-                            className="flex-[2] flex items-center justify-center gap-2 bg-[#122D52] text-white px-8 h-[48px] rounded-[8px] disabled:bg-gray-400 hover:bg-[#0d213d] transition-all font-medium"
+                            className="flex-[2] flex items-center justify-center gap-2 bg-[#0E2E5B] text-white px-8 h-[48px] rounded-[12px] disabled:bg-gray-400 hover:bg-[#163e7a] transition-all font-medium"
                         >
                             {mutation.isPending && (
                                 <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
                             )}
-                            {mutation.isPending ? 'Сохранение...' : 'Сохранить'}
+                            {mutation.isPending ? t('addressModal.saving') : t('addressModal.save')}
                         </button>
                         <button
                             type="button"
                             onClick={onClose}
-                            className="flex-1 border border-gray-300 py-3 rounded-lg font-medium hover:bg-gray-50 transition-colors text-[#4b5563]"
+                            className="flex-1 border border-gray-300 py-3 rounded-[12px] font-medium hover:bg-gray-50 transition-colors text-[#4b5563]"
                         >
-                            Отмена
+                            {t('addressModal.cancel')}
                         </button>
                     </div>
                 </form>

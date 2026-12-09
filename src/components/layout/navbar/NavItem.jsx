@@ -1,5 +1,6 @@
 ﻿"use client";
 import { useState, useEffect } from "react";
+import { useHydrated } from "@/lib/useHydrated";
 import styles from "./Navbar.module.scss";
 import {
   LayoutGrid,
@@ -37,7 +38,10 @@ export default function NavItem() {
   const { t } = useTranslation();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const { categories } = useProducts({ withProducts: false });
+  // Пока меню «оживает», ссылки — как на сервере (без категорий из кэша)
+  const hydrated = useHydrated();
+  const { categories: loadedCategories } = useProducts({ withProducts: false });
+  const categories = hydrated ? loadedCategories : undefined;
   const [lastSection, setLastSection] = useState(null);
 
   useEffect(() => {

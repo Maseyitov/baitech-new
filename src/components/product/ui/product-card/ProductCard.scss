@@ -126,6 +126,41 @@
     font-size: 20px;
   }
 
+  &__dealer {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  &__price-row {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  &__price-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: #6b7280;
+  }
+
+  &__price-retail {
+    font-size: 20px;
+    font-weight: 600;
+    color: #9ca3af;
+    text-decoration: line-through;
+  }
+
+  &__price--dealer {
+    color: #00a651;
+  }
+
+  &__dealer-note {
+    margin: 0;
+    font-size: 13px;
+    color: #00a651;
+  }
+
   &__contact-title {
     margin-top: 6px;
     font-size: 24px;

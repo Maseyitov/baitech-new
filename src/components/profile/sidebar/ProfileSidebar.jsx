@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   User,
   Key,
@@ -8,29 +8,70 @@ import {
   RotateCcw,
   CreditCard,
   Gift,
+  Handshake,
   LogOut,
-  X,
+  ShieldCheck,
+  Loader2,
+  Sparkles,
+  Snowflake,
+  Check,
 } from "lucide-react";
 import ChangePassword from "../change-password/ChangePassword";
 import OrderHistory from "../order-history/HistoryOrders";
-import img from "../../../../assets/svg/Vector (49).svg";
-import Image from "next/image";
 import TransactionHistory from "../transaction-history/TransactionHistory";
 import { Returns } from "../returns/Returns";
 import AddressBook from "../address-book/AddressBook";
+import DealerTab from "../dealer/DealerTab";
+import { LogoutModal } from "../../auth/logout-modal/LogoutModal";
+import Breadcrumb from "../../product/ui/Breadcrumb/Breadcrumb.jsx";
 import { useMyProfile, usePatchProfile } from "@/lib/auth/hooks/hooks";
+import { useDealerApplication } from "@/lib/dealer/hook";
+import { getApplicationState } from "@/lib/dealer/api";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "react-hot-toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import "./style.scss";
 import { getAccessToken } from "@/lib/cart/api/guestOrder";
+import {
+  SNOW_LEVELS,
+  setSnowEnabled,
+  setSnowLevel,
+  useSnowEnabled,
+  useSnowLevel,
+  useWinterSeason,
+} from "@/lib/winter/winter";
+import styles from "../Profile.module.scss";
+
+const TABS = [
+  { id: "profile", label: "profile.menu.myInfo", icon: User },
+  { id: "password", label: "profile.menu.changePassword", icon: Key },
+  { id: "address", label: "profile.menu.addressBook", icon: BookOpen },
+  { id: "orders", label: "profile.menu.orderHistory", icon: Package },
+  { id: "returns", label: "profile.menu.returns", icon: RotateCcw },
+  { id: "transactions", label: "profile.menu.transactions", icon: CreditCard },
+  { id: "bonuses", label: "profile.menu.bonuses", icon: Gift },
+  { id: "dealer", label: "profile.menu.dealer", icon: Handshake },
+];
+// Зимой появляется вкладка с настройками снега
+const WINTER_TAB = {
+  id: "winter",
+  label: "profile.menu.winter",
+  icon: Snowflake,
+};
+const TAB_IDS = [...TABS.map((tab) => tab.id), WINTER_TAB.id];
+const SNOW_LEVEL_FLAKES = { light: 3, normal: 6, blizzard: 11 };
+
+const initialsOf = (profile) =>
+  [profile?.name, profile?.surname]
+    .filter(Boolean)
+    .map((part) => String(part).trim()[0])
+    .join("")
+    .toUpperCase() || "B";
 
 export default function SidebarApp() {
   const { t } = useTranslation();
-  const [activePage, setActivePage] = useState("profile");
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isLogoutOpen, setIsLogoutOpen] = useState(false);
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -38,31 +79,30 @@ export default function SidebarApp() {
 
   useEffect(() => {
     const checkAuth = () => {
-      // Общая проверка входа (как в API/api.jsx): учитывает и adminToken
-      const token = getAccessToken();
-      if (!token) {
-        setIsAuthenticated(false);
-        setIsCheckingAuth(false);
-        return;
-      }
-      setIsAuthenticated(true);
+      // Общая проверка входа: учитывает и adminToken
+      setIsAuthenticated(!!getAccessToken());
       setIsCheckingAuth(false);
     };
 
     checkAuth();
-    const handleAuthChange = () => checkAuth();
-    window.addEventListener("authChange", handleAuthChange);
-    return () => window.removeEventListener("authChange", handleAuthChange);
+    window.addEventListener("authChange", checkAuth);
+    return () => window.removeEventListener("authChange", checkAuth);
   }, []);
 
   const { data: profile, isLoading: profileLoading } = useMyProfile({
     enabled: isAuthenticated,
   });
+  const { data: dealerData } = useDealerApplication({
+    enabled: isAuthenticated,
+  });
+  const isDealer = getApplicationState(dealerData) === "approved";
   const bonusBalance = Number(profile?.bonus_balance ?? 0);
-  const bonusUpdatedAt =
-    profile?.bonus_updated_at || profile?.updated_at || null;
 
   const patchMutation = usePatchProfile();
+  const isWinter = useWinterSeason();
+  const snowEnabled = useSnowEnabled();
+  const snowLevel = useSnowLevel();
+  const tabs = isWinter ? [...TABS, WINTER_TAB] : TABS;
 
   const [profileForm, setProfileForm] = useState({
     name: "",
@@ -71,7 +111,7 @@ export default function SidebarApp() {
     number: "",
   });
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (profile) {
       setProfileForm({
         name: profile.name || "",
@@ -82,10 +122,28 @@ export default function SidebarApp() {
     }
   }, [profile]);
 
+  // Открытая вкладка хранится в адресе (?tab=...), чтобы работали ссылки и «Назад»
+  const tabParam = searchParams.get("tab");
+  const activePage =
+    TAB_IDS.includes(tabParam) && (tabParam !== "winter" || isWinter)
+      ? tabParam
+      : "profile";
+
+  // На телефоне меню — горизонтальная лента: подкручиваем к открытой вкладке
+  const menuRef = useRef(null);
   useEffect(() => {
-    const tab = searchParams.get("tab");
-    if (tab) setActivePage(tab);
-  }, [searchParams]);
+    const menu = menuRef.current;
+    const active = menu?.querySelector('[aria-current="page"]');
+    if (!menu || !active || menu.scrollWidth <= menu.clientWidth) return;
+    const left =
+      active.offsetLeft - menu.clientWidth / 2 + active.offsetWidth / 2;
+    menu.scrollTo({ left: Math.max(0, left), behavior: "smooth" });
+  }, [activePage, isAuthenticated]);
+
+  const openTab = (id) => {
+    if (id === activePage) return;
+    router.replace(`/profile?tab=${id}`, { scroll: false });
+  };
 
   const handleProfileUpdate = async (e) => {
     e.preventDefault();
@@ -100,16 +158,18 @@ export default function SidebarApp() {
 
   const handleLogout = () => {
     queryClient.clear();
-    localStorage.removeItem("access_token");
-    localStorage.removeItem("accessToken");
-    localStorage.removeItem("accesToken");
-    localStorage.removeItem("acces_token");
-    localStorage.removeItem("refresh_token");
-    localStorage.removeItem("adminToken");
-    localStorage.removeItem("adminRefreshToken");
-    localStorage.removeItem("isAdmin");
-    localStorage.removeItem("userRole");
-    localStorage.removeItem("user");
+    [
+      "access_token",
+      "accessToken",
+      "accesToken",
+      "acces_token",
+      "refresh_token",
+      "adminToken",
+      "adminRefreshToken",
+      "isAdmin",
+      "userRole",
+      "user",
+    ].forEach((key) => localStorage.removeItem(key));
     setProfileForm({ name: "", surname: "", email: "", number: "" });
     setIsAuthenticated(false);
     window.dispatchEvent(new Event("authChange"));
@@ -117,336 +177,354 @@ export default function SidebarApp() {
     router.push("/");
   };
 
-  const handleGoToLogin = () => router.push("/login");
-
-  const menuItems = [
-    { id: "profile", label: t("profile.menu.myInfo"), icon: User },
-    { id: "password", label: t("profile.menu.changePassword"), icon: Key },
-    { id: "address", label: t("profile.menu.addressBook"), icon: BookOpen },
-    { id: "orders", label: t("profile.menu.orderHistory"), icon: Package },
-    { id: "returns", label: t("profile.menu.returns"), icon: RotateCcw },
-    {
-      id: "transactions",
-      label: t("profile.menu.transactions"),
-      icon: CreditCard,
-    },
-    { id: "bonuses", label: t("profile.menu.bonuses"), icon: Gift },
-  ];
-
   if (isCheckingAuth) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">{t("profile.loading")}</p>
-        </div>
+      <div className={styles.center}>
+        <Loader2 className={styles.spin} size={34} />
+        <p>{t("profile.loading")}</p>
       </div>
     );
   }
 
   if (!isAuthenticated) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-gray-50">
-        <div className="max-w-md w-full bg-white rounded-lg shadow-lg p-8 text-center">
-          <div className="mb-6">
-            <h2 className="text-[20px] font-bold text-gray-800 mb-2">
-              {t("profile.notRegistered.title")}
-            </h2>
-            <p className="text-[#00162ACC] mb-6 text-[16px]">
-              {t("profile.notRegistered.description")}
-            </p>
-          </div>
-          <div className="space-y-3">
-            <button
-              onClick={handleGoToLogin}
-              className="w-full px-6 py-3 bg-[#0E2E5B] text-white rounded-lg hover:bg-[#092144] cursor-pointer transition-colors font-medium"
-            >
-              {t("profile.notRegistered.loginButton")}
-            </button>
-          </div>
+      <div className={styles.center}>
+        <div className={styles.guestCard}>
+          <span className={styles.guestIcon}>
+            <User size={30} />
+          </span>
+          <h2>{t("profile.notRegistered.title")}</h2>
+          <p>{t("profile.notRegistered.description")}</p>
+          <button
+            type="button"
+            onClick={() => router.push("/login")}
+            className={styles.primaryBtn}
+          >
+            {t("profile.notRegistered.loginButton")}
+          </button>
         </div>
       </div>
     );
   }
 
-  const renderPageContent = () => {
-    switch (activePage) {
-      case "profile":
-        return (
-          <div className="fsds">
-            <h1 className="text-[30px] font-bold mb-6">
-              {t("profile.myInfo.title")}
-            </h1>
-            {profileLoading ? (
-              <div className="flex items-center justify-center py-12">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-                <span className="ml-3 text-gray-600">
-                  {t("profile.myInfo.loadingProfile")}
-                </span>
-              </div>
-            ) : (
-              <form
-                onSubmit={handleProfileUpdate}
-                className="space-y-4 max-w-md flex flex-col gap-[15px]"
-              >
-                <div>
-                  <label className="block text-sm font-medium mb-2">
-                    {t("profile.myInfo.fields.name")}
-                  </label>
-                  <input
-                    type="text"
-                    className="w-full px-4 py-2 border rounded-lg"
-                    placeholder={t("profile.myInfo.placeholders.name")}
-                    value={profileForm.name}
-                    onChange={(e) =>
-                      setProfileForm({ ...profileForm, name: e.target.value })
-                    }
-                    disabled={patchMutation.isPending}
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium mb-2">
-                    {t("profile.myInfo.fields.surname")}
-                  </label>
-                  <input
-                    type="text"
-                    className="w-full px-4 py-2 border rounded-lg"
-                    placeholder={t("profile.myInfo.placeholders.surname")}
-                    value={profileForm.surname}
-                    onChange={(e) =>
-                      setProfileForm({
-                        ...profileForm,
-                        surname: e.target.value,
-                      })
-                    }
-                    disabled={patchMutation.isPending}
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium mb-2">
-                    {t("profile.myInfo.fields.email")}
-                  </label>
-                  <input
-                    type="email"
-                    className="w-full px-4 py-2 border rounded-lg bg-gray-100"
-                    placeholder="email@example.com"
-                    value={profileForm.email}
-                    disabled
-                  />
-                  <p className="text-xs text-gray-500 mt-1">
-                    {t("profile.myInfo.emailNote")}
-                  </p>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium mb-2">
-                    {t("profile.myInfo.fields.phone")}
-                  </label>
-                  <input
-                    type="tel"
-                    className="w-full px-4 py-2 border rounded-lg"
-                    placeholder="+996 XXX XXX XXX"
-                    value={profileForm.number}
-                    onChange={(e) =>
-                      setProfileForm({ ...profileForm, number: e.target.value })
-                    }
-                    disabled={patchMutation.isPending}
-                  />
-                </div>
-                <button
-                  type="submit"
-                  className="px-6 py-2 bg-[#0E2E5B] text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
-                  disabled={patchMutation.isPending}
-                >
-                  {patchMutation.isPending
-                    ? t("profile.myInfo.saving")
-                    : t("profile.myInfo.save")}
-                </button>
-              </form>
-            )}
-          </div>
-        );
-      case "password":
-        return (
-          <div className="container">
-            <ChangePassword />
-          </div>
-        );
-      case "address":
-        return (
-          <>
-            <AddressBook />
-          </>
-        );
-      case "orders":
-        return (
-          <>
-            <OrderHistory />
-          </>
-        );
-      case "returns":
-        return (
-          <>
-            <Returns />
-          </>
-        );
-      case "transactions":
-        return (
-          <>
-            <TransactionHistory />
-          </>
-        );
-      case "bonuses":
-        return (
-          <div>
-            <h1 className="text-[20px] font-[500] mb-4">
-              {t("profile.bonuses.title")}
-            </h1>
+  const activeTab = tabs.find((tab) => tab.id === activePage) || TABS[0];
+  const fullName = [profile?.name, profile?.surname].filter(Boolean).join(" ");
 
-            {bonusBalance > 0 ? (
-              <div className="bg-[#F5F7FA] max-w-[420px] rounded-[8px] p-5 shadow-sm">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-[20px]">
-                    <div className="w-8 h-8 rounded-full bg-[#3AA15B] flex items-center justify-center">
-                      <svg
-                        width="16"
-                        height="16"
-                        viewBox="0 0 16 16"
-                        fill="none"
-                      >
-                        <path
-                          d="M2 8.5L6 12.5L14 4"
-                          stroke="white"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
-                    </div>
-                    <div>
-                      <p className="text-[18px] font-[500] text-[#00162A]">
-                        {bonusBalance.toLocaleString("ru-RU")}{" "}
-                        {t("profile.bonuses.bonusesText")}
-                      </p>
-                      <p className="text-[13px] text-gray-500">
-                        {t("profile.bonuses.available")}
-                      </p>
-                    </div>
-                  </div>
-                  <span className="text-[14px] font-[500] text-[#3AA15B]">
-                    + {bonusBalance.toLocaleString("ru-RU")}{" "}
-                    {t("profile.bonuses.bonusesText")}
-                  </span>
-                </div>
-              </div>
-            ) : (
-              <div className="max-w-[420px] rounded-2xl border border-gray-100 py-16 px-8 text-center">
-                <div className="w-16 h-16 mx-auto mb-3 flex items-center justify-center">
-                  <svg width="48" height="48" viewBox="0 0 60 60" fill="none">
-                    <circle
-                      cx="30"
-                      cy="30"
-                      r="28"
-                      stroke="#9CA3AF"
-                      strokeWidth="2"
-                    />
-                    <circle cx="20" cy="24" r="2.5" fill="#9CA3AF" />
-                    <circle cx="40" cy="24" r="2.5" fill="#9CA3AF" />
-                    <path
-                      d="M20 40C20 40 23 36 30 36C37 36 40 40 40 40"
-                      stroke="#9CA3AF"
-                      strokeWidth="3"
-                      strokeLinecap="round"
-                    />
-                  </svg>
-                </div>
-                <p className="text-[14px] text-gray-500">
-                  {t("profile.bonuses.empty")}
-                </p>
-              </div>
-            )}
+  const renderProfileForm = () =>
+    profileLoading ? (
+      <div className={styles.loadingRow}>
+        <Loader2 className={styles.spin} size={20} />
+        {t("profile.myInfo.loadingProfile")}
+      </div>
+    ) : (
+      <form onSubmit={handleProfileUpdate} className={styles.form}>
+        <div className={styles.fields}>
+          {[
+            { key: "name", type: "text" },
+            { key: "surname", type: "text" },
+          ].map(({ key, type }) => (
+            <label key={key} className={styles.field}>
+              <span className={styles.label}>
+                {t(`profile.myInfo.fields.${key}`)}
+              </span>
+              <input
+                type={type}
+                className={styles.input}
+                placeholder={t(`profile.myInfo.placeholders.${key}`)}
+                value={profileForm[key]}
+                onChange={(e) =>
+                  setProfileForm({ ...profileForm, [key]: e.target.value })
+                }
+                disabled={patchMutation.isPending}
+              />
+            </label>
+          ))}
+          <label className={styles.field}>
+            <span className={styles.label}>
+              {t("profile.myInfo.fields.email")}
+            </span>
+            <input
+              type="email"
+              className={styles.input}
+              placeholder="email@example.com"
+              value={profileForm.email}
+              disabled
+            />
+            <span className={styles.hint}>{t("profile.myInfo.emailNote")}</span>
+          </label>
+          <label className={styles.field}>
+            <span className={styles.label}>
+              {t("profile.myInfo.fields.phone")}
+            </span>
+            <input
+              type="tel"
+              className={styles.input}
+              placeholder="+996 XXX XXX XXX"
+              value={profileForm.number}
+              onChange={(e) =>
+                setProfileForm({ ...profileForm, number: e.target.value })
+              }
+              disabled={patchMutation.isPending}
+            />
+          </label>
+        </div>
+        <button
+          type="submit"
+          className={styles.primaryBtn}
+          disabled={patchMutation.isPending}
+        >
+          {patchMutation.isPending && (
+            <Loader2 className={styles.spin} size={18} />
+          )}
+          {patchMutation.isPending
+            ? t("profile.myInfo.saving")
+            : t("profile.myInfo.save")}
+        </button>
+      </form>
+    );
+
+  const renderBonuses = () => {
+    const how = t("profile.account.bonuses.how", { returnObjects: true });
+    return (
+      <div className={styles.bonuses}>
+        <div className={styles.bonusCard}>
+          <span className={styles.bonusIcon}>
+            <Gift size={26} />
+          </span>
+          <div>
+            <p className={styles.bonusLabel}>
+              {t("profile.account.bonuses.balance")}
+            </p>
+            <p className={styles.bonusValue}>
+              {bonusBalance.toLocaleString("ru-RU")}{" "}
+              <span>{t("profile.bonuses.bonusesText")}</span>
+            </p>
           </div>
-        );
+        </div>
+        {bonusBalance <= 0 && (
+          <p className={styles.emptyNote}>{t("profile.bonuses.empty")}</p>
+        )}
+        <div className={styles.infoBox}>
+          <p className={styles.infoTitle}>
+            <Sparkles size={18} /> {t("profile.account.bonuses.howTitle")}
+          </p>
+          <ul>
+            {(Array.isArray(how) ? how : []).map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    );
+  };
+
+  const renderWinter = () => (
+    <div className={styles.winter}>
+      <div className={styles.winterCard}>
+        <span className={styles.winterIcon}>
+          <Snowflake size={20} />
+        </span>
+        <div className={styles.winterText}>
+          <p className={styles.winterTitle}>
+            {t("profile.account.winter.title")}
+          </p>
+          <p className={styles.winterNote}>
+            {t("profile.account.winter.season")}
+          </p>
+        </div>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={snowEnabled}
+          aria-label={t("profile.account.winter.title")}
+          className={`${styles.switch} ${snowEnabled ? styles.switchOn : ""}`}
+          onClick={() => setSnowEnabled(!snowEnabled)}
+        >
+          <span />
+        </button>
+      </div>
+
+      <p className={styles.levelsTitle}>
+        {t("profile.account.winter.levelTitle")}
+      </p>
+      <div
+        className={`${styles.levels} ${snowEnabled ? "" : styles.levelsOff}`}
+        role="radiogroup"
+        aria-label={t("profile.account.winter.levelTitle")}
+      >
+        {SNOW_LEVELS.map((level) => {
+          const active = snowLevel === level;
+          return (
+            <button
+              key={level}
+              type="button"
+              role="radio"
+              aria-checked={active}
+              disabled={!snowEnabled}
+              className={`${styles.level} ${active ? styles.levelActive : ""}`}
+              onClick={() => setSnowLevel(level)}
+            >
+              <span className={styles.levelSky} aria-hidden="true">
+                {Array.from({ length: SNOW_LEVEL_FLAKES[level] }, (_, i) => (
+                  <i
+                    key={i}
+                    style={{
+                      left: `${((i * 37) % 90) + 5}%`,
+                      animationDelay: `${(i * 0.37) % 2}s`,
+                    }}
+                  />
+                ))}
+                <b
+                  className={styles.levelDrift}
+                  style={{ height: `${SNOW_LEVEL_FLAKES[level] / 1.4 + 3}px` }}
+                />
+              </span>
+              {active && (
+                <span className={styles.levelCheck} aria-hidden="true">
+                  <Check size={16} strokeWidth={3} />
+                </span>
+              )}
+              <span className={styles.levelName}>
+                {t(`profile.account.winter.levels.${level}.title`)}
+                {active && (
+                  <span className={styles.levelBadge}>
+                    {t("profile.account.winter.selected")}
+                  </span>
+                )}
+              </span>
+              <span className={styles.levelText}>
+                {t(`profile.account.winter.levels.${level}.text`)}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+
+  const renderPageContent = () => {
+    switch (activeTab.id) {
+      case "profile":
+        return renderProfileForm();
+      case "password":
+        return <ChangePassword />;
+      case "address":
+        return <AddressBook />;
+      case "orders":
+        return <OrderHistory />;
+      case "returns":
+        return <Returns />;
+      case "transactions":
+        return <TransactionHistory />;
+      case "bonuses":
+        return renderBonuses();
+      case "dealer":
+        return <DealerTab profile={profile} />;
+      case "winter":
+        return renderWinter();
       default:
         return null;
     }
   };
 
-  const menuContent = (
-    <nav className="py-1">
-      {menuItems.map((item) => {
-        const Icon = item.icon;
-        return (
-          <button
-            key={item.id}
-            onClick={() => {
-              setActivePage(item.id);
-              setIsMobileMenuOpen(false);
-            }}
-            className={`w-full flex items-center gap-3 px-4 py-3 transition-colors text-left ${
-              activePage === item.id
-                ? "bg-blue-50 text-blue-600 font-medium border-l-4 border-[#0E2E5B]"
-                : "text-gray-700 hover:bg-gray-100"
-            }`}
-          >
-            <Icon className="w-5 h-5 flex-shrink-0" />
-            <span className="text-sm">{item.label}</span>
-          </button>
-        );
-      })}
-    </nav>
-  );
-
   return (
-    <div className="sidebarprofile flex h-screen relative">
-      <div className="sidebarapp flex-1 relative pb-[30px]">
-        <div className="">{renderPageContent()}</div>
-      </div>
+    <div className={styles.page}>
+      <Breadcrumb
+        items={[
+          { label: t("orderHistory.breadcrumbs.home"), path: "/" },
+          { label: t("profile.account.title"), path: "/profile" },
+          { label: t(activeTab.label), path: "" },
+        ]}
+      />
 
-      <div className="hidden md:block w-[288px] max-h-[363px] rounded-[15px] bg-white shadow-lg py-1 absolute right-0 top-[0px]">
-        <nav className="space-y-1 py-1">
-          {menuItems.map((item) => {
-            const Icon = item.icon;
-            return (
-              <button
-                key={item.id}
-                onClick={() => setActivePage(item.id)}
-                className={`w-full flex items-center space-x-3 px-4 py-3 rounded-[30px] transition-colors text-left ${
-                  activePage === item.id
-                    ? "bg-blue-50 text-blue-600 font-medium border-l-8 border-[#0E2E5B] rounded-l-[7px]"
-                    : "text-gray-700 hover:bg-gray-100"
-                }`}
-              >
-                <Icon className="w-5 h-5" />
-                <span className="text-sm ml-[5px]">{item.label}</span>
-              </button>
-            );
-          })}
-        </nav>
-      </div>
-
-      <div className="md:hidden absolute right-[24px] top-[16px] z-50">
-        {isMobileMenuOpen && (
-          <>
-            <div
-              className="fixed inset-0 z-40"
-              onClick={() => setIsMobileMenuOpen(false)}
-            />
-            <div className="absolute top-[60px] right-0 w-[260px] bg-white rounded-[15px] shadow-2xl z-50 overflow-hidden">
-              {menuContent}
+      <div className={styles.layout}>
+        <aside className={styles.sidebar}>
+          <div className={styles.userCard}>
+            <span className={styles.avatar}>{initialsOf(profile)}</span>
+            <div className={styles.userInfo}>
+              <p className={styles.userName}>
+                {fullName || t("profile.account.guest")}
+              </p>
+              {profile?.email && (
+                <p className={styles.userEmail}>{profile.email}</p>
+              )}
+              <div className={styles.chips}>
+                <button
+                  type="button"
+                  className={`${styles.chip} ${styles.chipGreen}`}
+                  onClick={() => openTab("bonuses")}
+                >
+                  <Gift size={14} />
+                  {t("profile.account.bonusChip", {
+                    count: bonusBalance.toLocaleString("ru-RU"),
+                  })}
+                </button>
+                {isDealer && (
+                  <button
+                    type="button"
+                    className={`${styles.chip} ${styles.chipNavy}`}
+                    onClick={() => openTab("dealer")}
+                  >
+                    <ShieldCheck size={14} />
+                    {t("profile.account.dealerChip")}
+                  </button>
+                )}
+              </div>
             </div>
-          </>
-        )}
+          </div>
 
-        <button
-          onClick={() => setIsMobileMenuOpen((prev) => !prev)}
-          className="flex flex-col gap-[2px] items-center py-2 px-3 rounded-[12px] bg-[#0E2E5B] shadow-lg relative z-50"
-        >
-          <Image src={img} alt="Menu" width={22} height={20} />
-          <p className="text-[11px] text-center text-white">
-            {t("profile.menuButton")}
-          </p>
-        </button>
+          <nav
+            ref={menuRef}
+            className={styles.menu}
+            aria-label={t("profile.account.title")}
+          >
+            {tabs.map((tab) => {
+              const Icon = tab.icon;
+              const isActive = tab.id === activeTab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => openTab(tab.id)}
+                  className={`${styles.menuItem} ${isActive ? styles.menuItemActive : ""}`}
+                  aria-current={isActive ? "page" : undefined}
+                >
+                  <Icon size={19} />
+                  <span>{t(tab.label)}</span>
+                </button>
+              );
+            })}
+            <button
+              type="button"
+              onClick={() => setIsLogoutOpen(true)}
+              className={`${styles.menuItem} ${styles.logout}`}
+            >
+              <LogOut size={19} />
+              <span>{t("profile.account.logout")}</span>
+            </button>
+          </nav>
+
+        </aside>
+
+        <main className={styles.content}>
+          <header className={styles.contentHeader} key={`h-${activeTab.id}`}>
+            <h1>{t(activeTab.label)}</h1>
+            <p>{t(`profile.account.subtitles.${activeTab.id}`)}</p>
+          </header>
+          <div className={styles.contentBody} key={activeTab.id}>
+            {renderPageContent()}
+          </div>
+        </main>
       </div>
+
+      <LogoutModal
+        isOpen={isLogoutOpen}
+        onClose={() => setIsLogoutOpen(false)}
+        onConfirm={() => {
+          setIsLogoutOpen(false);
+          handleLogout();
+        }}
+      />
     </div>
   );
 }

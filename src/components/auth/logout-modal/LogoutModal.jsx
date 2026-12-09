@@ -26,15 +26,17 @@ export function LogoutModal({ isOpen, onClose, onConfirm }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center"
+      className="fixed inset-0 z-[10000] flex items-center justify-center animate-fade-in"
       style={{ backgroundColor: 'rgba(0, 0, 0, 0.4)' }}
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-[12px] w-[90%] max-w-[340px] p-[24px] relative shadow-xl"
+        className="bg-white rounded-[16px] w-[90%] max-w-[360px] p-[24px] relative shadow-xl animate-slide-up"
         onClick={(e) => e.stopPropagation()}
       >
         <button
+          type="button"
+          aria-label={t('profile.logout.cancelButton')}
           onClick={onClose}
           className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 transition-colors"
         >

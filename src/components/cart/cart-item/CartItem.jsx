@@ -7,6 +7,7 @@ import { Trash2, Minus, Plus } from "lucide-react";
 import { useDeleteCartItem, useUpdateCartItem } from "@/lib/cart/hooks/hooks";
 import { useTranslation } from "react-i18next";
 import { getProductImage } from "@/lib/cart/api/guestOrder";
+import { getDealerPrice } from "@/lib/dealer/price";
 
 export default function CartItem({ item, checked, onToggle, index = 0 }) {
   const { t } = useTranslation();
@@ -31,7 +32,8 @@ export default function CartItem({ item, checked, onToggle, index = 0 }) {
     updateItem({ id: item.id, quantity: item.quantity - 1 });
   };
 
-  const rawPrice = product?.price ?? item.price;
+  // У дилера строка считается по дилерской цене
+  const rawPrice = getDealerPrice(product) ?? product?.price ?? item.price;
   const numericPrice =
     rawPrice === null || rawPrice === undefined || rawPrice === ""
       ? null

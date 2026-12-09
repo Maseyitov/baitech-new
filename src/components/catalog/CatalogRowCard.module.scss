@@ -115,6 +115,34 @@ $border: #e7ebf1;
   gap: 2px;
 }
 
+.dealerBlock {
+  gap: 6px;
+}
+
+.priceItem {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.priceLabel {
+  font-size: 11px;
+  font-weight: 500;
+  color: #6b7280;
+}
+
+.retailPrice {
+  font-size: 14px;
+  font-weight: 500;
+  color: #9ca3af;
+  text-decoration: line-through;
+  white-space: nowrap;
+}
+
+.price.dealerPrice {
+  color: #00a651;
+}
+
 .oldPrice {
   font-size: 13px;
   color: #c62828;
@@ -360,4 +388,10 @@ $border: #e7ebf1;
   .whatsappBtn {
     transition: none;
   }
+}
+
+// В тёмной теме фон под фото белый, как у самих фото товаров
+:global(html[data-theme="dark"]) .imageBox {
+  background: #fff;
+  border-color: #2c374a;
 }

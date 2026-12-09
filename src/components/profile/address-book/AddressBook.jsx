@@ -4,7 +4,6 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import AddressModal from "@/components/ui/modal/AddressModal";
 import { $api } from "@/lib/api/client";
 import { useTranslation } from "react-i18next";
-import Breadcrumb from "../../product/ui/Breadcrumb/Breadcrumb.jsx";
 
 const API_URL = "/addressbook/addresses/";
 
@@ -39,13 +38,13 @@ const AddressBook = () => {
   // Состояние Скелетона (первичная загрузка)
   if (isLoading) {
     return (
-      <div className="w-full p-4 lg:p-10 space-y-6">
+      <div className="w-full space-y-6">
         <div className="h-8 w-48 bg-gray-200 animate-pulse rounded" />
         <div className="h-12 w-64 bg-gray-200 animate-pulse rounded-lg" />
         {[1, 2].map((i) => (
           <div
             key={i}
-            className="w-full md:w-[761px] h-[200px] bg-white rounded-xl border border-gray-100 p-8 space-y-4"
+            className="w-full h-[180px] bg-white rounded-xl border border-gray-100 p-8 space-y-4"
           >
             <div className="h-6 w-1/3 bg-gray-100 animate-pulse rounded" />
             <div className="h-4 w-1/2 bg-gray-100 animate-pulse rounded" />
@@ -59,21 +58,11 @@ const AddressBook = () => {
   const addresses = data?.results || [];
 
   return (
-    <div className="w-full cd  font-['Montserrat'] min-h-screen">
-      <Breadcrumb
-        items={[
-          { label: t("addressBook.breadcrumbs.home"), path: "/" },
-          { label: t("addressBook.breadcrumbs.account"), path: "/profile" },
-          { label: t("addressBook.breadcrumbs.current"), path: "" },
-        ]}
-      />
-      <h1 className="text-[24px] font-medium text-[#1f2937] mb-5">
-        {t("addressBook.title")}
-      </h1>
+    <div className="w-full">
 
       <button
         onClick={handleAddNew}
-        className="bg-[#122D52] text-white px-8 h-[48px] rounded-[8px] font-medium hover:bg-[#0d213d] transition-all mb-10 active:scale-95"
+        className="bg-[#0E2E5B] text-white px-8 h-[48px] rounded-[12px] font-semibold hover:bg-[#163e7a] transition-all mb-6 active:scale-95 shadow-[0_6px_16px_rgba(14,46,91,0.18)]"
       >
         {t("addressBook.addNewAddress")}
       </button>
@@ -87,7 +76,7 @@ const AddressBook = () => {
           return (
             <div
               key={item.id}
-              className={`w-full md:w-[761px] bg-white rounded-[12px] p-6 lg:p-8 relative shadow-sm border border-gray-100 transition-all duration-300 ${isDeleting ? "opacity-50 scale-[0.98]" : "animate-slide-up"}`}
+              className={`w-full bg-[#F8FAFC] rounded-[14px] p-5 lg:p-6 relative border border-[#E3E8F0] transition-all duration-300 ${isDeleting ? "opacity-50 scale-[0.98]" : "animate-slide-up"}`}
             >
               {isDeleting && (
                 <div className="absolute inset-0 bg-white/40 backdrop-blur-[1px] z-10 flex items-center justify-center rounded-[12px]">

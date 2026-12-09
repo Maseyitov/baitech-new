@@ -1,5 +1,6 @@
 import { $api } from "@/lib/api/client";
 import { sortCategoriesByCompanyOrder } from "../categoryOrder";
+import { getDealerPrice } from "@/lib/dealer/price";
 const apiClient = $api;
 
 const normalizeListResponse = (data) => {
@@ -26,6 +27,7 @@ const toSearchItem = (p) => ({
   discount: p.discount,
   bonus: p.bonus, // для «N бонусов» на карточке
   bonus_price: p.bonus_price, // для товаров только за баллы
+  dealer_price: getDealerPrice(p), // только у дилерского аккаунта
   description: p.description, // для вида «список» и «подробно»
   brand: p.brand,
   category: p.category,

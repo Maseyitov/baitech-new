@@ -442,3 +442,18 @@ footer,
     padding: 20px;
   }
 }
+
+.footer__logo-link .footer__logo-winter {
+  display: none;
+  width: 170px;
+}
+
+html[data-season="winter"] .footer__logo-link {
+  .footer__logo-plain {
+    display: none;
+  }
+
+  .footer__logo-winter {
+    display: block;
+  }
+}

@@ -16,6 +16,9 @@ const CSS = `
 .bt-wm-logo img { display: block; width: 100%; height: auto; max-width: none; pointer-events: none; -webkit-user-drag: none; }
 .bt-wm-logo.is-live { opacity: 1; }
 .bt-wm-logo.is-live.is-clone { opacity: var(--wm-clone-opacity, .5); }
+.bt-wm-logo .wm-night { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; visibility: hidden; }
+html[data-theme="dark"] .bt-wm-logo.has-night .wm-day { visibility: hidden; }
+html[data-theme="dark"] .bt-wm-logo .wm-night { visibility: visible; }
 .bt-wm-logo.is-drag { cursor: grabbing; filter: drop-shadow(0 14px 18px rgba(10, 31, 68, .28)); }
 `;
 
@@ -40,6 +43,7 @@ export default function Watermark({ area }) {
   const nodesRef = useRef([]);
 
   const logos = (W.logos || []).map(srcOf).filter(Boolean);
+  const logosDark = (W.logosDark || []).map(srcOf);
   const on =
     W.enabled &&
     logos.length > 0 &&
@@ -55,6 +59,7 @@ export default function Watermark({ area }) {
     const total = logos.length * maxPer;
     return Array.from({ length: total }, (_, i) => ({
       src: logos[i % logos.length],
+      night: logosDark[i % logos.length] || null,
       size: Math.round(min + rnd() * (max - min)),
       depth: 0,
     })).map((it) => ({
@@ -91,10 +96,13 @@ export default function Watermark({ area }) {
         <div
           key={i}
           ref={(el) => (nodesRef.current[i] = el)}
-          className="bt-wm-logo"
+          className={`bt-wm-logo${it.night ? " has-night" : ""}`}
           style={{ width: it.size, zIndex: it.size }}
         >
-          <img src={it.src} alt="" draggable={false} />
+          <img className="wm-day" src={it.src} alt="" draggable={false} />
+          {it.night && (
+            <img className="wm-night" src={it.night} alt="" draggable={false} />
+          )}
         </div>
       ))}
     </div>

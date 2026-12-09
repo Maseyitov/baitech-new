@@ -5,7 +5,6 @@ import { RxCross2 } from "react-icons/rx";
 import "./TransactionHistory.scss";
 import { useTranslation } from "react-i18next";
 import { useTransactions } from "@/lib/transactions/hooks/hooks";
-import Breadcrumb from "../../product/ui/Breadcrumb/Breadcrumb.jsx";
 
 function TransactionHistory() {
   const { t } = useTranslation();
@@ -14,24 +13,15 @@ function TransactionHistory() {
   const transactions = data?.results || data || [];
 
   if (isLoading) return <div className="loader"></div>;
-  if (error) return <p>{t("transactionHistory.error") || "Ошибка загрузки"}</p>;
+  if (error)
+    return <p className="profile-empty">{t("transactionHistory.error")}</p>;
 
   return (
-    <div className="transactionhistory container">
-      <Breadcrumb
-        items={[
-          { label: t("transactionHistory.breadcrumb.home"), path: "/" },
-          {
-            label: t("transactionHistory.breadcrumb.personalAccount"),
-            path: "/profile",
-          },
-          { label: t("transactionHistory.breadcrumb.history"), path: "" },
-        ]}
-      />
+    <div className="transactionhistory">
 
       {transactions.length === 0 && (
-        <p className="transactionhistory__empty">
-          {t("transactionHistory.empty.title") || "У вас пока нет транзакций"}
+        <p className="profile-empty">
+          {t("transactionHistory.empty.title")}
         </p>
       )}
 
@@ -67,7 +57,7 @@ function TransactionHistory() {
                 </h3>
                 <span>
                   {Number(item.amount).toLocaleString()}{" "}
-                  {t("transactionHistory.currency") || "сом"}
+                  {t("transactionHistory.currency")}
                 </span>
               </div>
               <div className="date">

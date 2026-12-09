@@ -1,0 +1,712 @@
+/*! dark-theme: off */
+/* Академия Байтех: «Галерея» и «Преимущества стать нашим дилером».
+   Тёмная тема задана здесь вручную, поэтому автоматическая отключена комментарием выше.
+   Все классы начинаются с «bt-», со стилями сайта ничего не пересекается. */
+
+.bt-gallery,
+.bt-dealer,
+.bt-lb {
+  --bt-brand: #00a651;
+  --bt-brand-hover: #00913f;
+  --bt-blue: #1463ff;
+  --bt-bg: #ffffff;
+  --bt-bg2: #f5f5f7;
+  --bt-ink: #1d1d1f;
+  --bt-muted: #6e6e73;
+  --bt-line: #e3e3e8;
+  --bt-navy: #0a1f44;
+  --bt-navy3: #24478c;
+  --bt-on: #ffffff;
+  --bt-onm: #a9bce0;
+  --bt-ok: #30d158;
+  --bt-display: var(--font-inter, Inter), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  --bt-body: var(--font-inter, Inter), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+.bt-gallery,
+.bt-dealer {
+  font-family: var(--bt-body);
+  color: var(--bt-ink);
+  -webkit-font-smoothing: antialiased;
+  letter-spacing: -0.011em;
+  line-height: 1.5;
+}
+
+html[data-theme="dark"] .bt-gallery,
+html[data-theme="dark"] .bt-dealer {
+  --bt-brand: #19c267;
+  --bt-brand-hover: #22d474;
+  --bt-blue: #4a8bff;
+  --bt-bg: #0d131d;
+  --bt-bg2: #18202d;
+  --bt-ink: #eef2f7;
+  --bt-muted: #a3aebd;
+  --bt-line: #263042;
+  --bt-navy: #06142e;
+  --bt-navy3: #21407d;
+}
+
+.bt-gallery *,
+.bt-dealer *,
+.bt-lb * {
+  box-sizing: border-box;
+}
+
+.bt-wrap {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding-left: max(20px, env(safe-area-inset-left, 0px));
+  padding-right: max(20px, env(safe-area-inset-right, 0px));
+}
+
+.bt-eyebrow {
+  display: inline-block;
+  font-weight: 600;
+  font-size: 19px;
+  color: var(--bt-brand);
+  margin-bottom: 12px;
+}
+
+.bt-h2 {
+  font-family: var(--bt-display);
+  font-size: clamp(34px, 5.2vw, 60px);
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  margin: 0;
+  text-wrap: balance;
+}
+
+.bt-lead {
+  color: var(--bt-muted);
+  font-size: 21px;
+  line-height: 1.4;
+  margin: 18px 0 0;
+}
+
+.bt-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 28px;
+  border-radius: 980px;
+  font: 500 17px/1 var(--bt-body);
+  text-decoration: none;
+  border: 0;
+  cursor: pointer;
+  background: var(--bt-brand);
+  color: #fff;
+  box-shadow: 0 8px 24px -10px var(--bt-brand);
+  transition: background 0.2s, transform 0.25s, box-shadow 0.3s;
+
+  &:hover {
+    background: var(--bt-brand-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 14px 30px -10px var(--bt-brand);
+  }
+}
+
+.bt-gallery :focus-visible,
+.bt-dealer :focus-visible,
+.bt-lb :focus-visible {
+  outline: 3px solid var(--bt-blue);
+  outline-offset: 3px;
+}
+
+/* ---------- Галерея ---------- */
+
+.bt-gallery {
+  background: var(--bt-bg);
+  padding-block: 110px;
+  overflow-x: clip;
+}
+
+.bt-g-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+
+  .bt-lead {
+    margin-top: 14px;
+  }
+}
+
+.bt-g-title {
+  font-family: var(--bt-display);
+  font-size: clamp(44px, 7vw, 88px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  margin: 0;
+}
+
+.bt-g-nav {
+  display: flex;
+  gap: 10px;
+
+  button {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    border: 0;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    background: var(--bt-bg2);
+    color: var(--bt-ink);
+    transition: background 0.2s, color 0.2s, transform 0.2s, opacity 0.2s;
+
+    &:hover {
+      background: var(--bt-brand);
+      color: #fff;
+      transform: scale(1.06);
+    }
+
+    &:disabled {
+      opacity: 0.35;
+      pointer-events: none;
+    }
+  }
+
+  svg {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+.bt-track {
+  display: flex;
+  gap: 18px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  padding: 34px 12px;
+  margin: 0 -12px;
+  scrollbar-width: none;
+  cursor: grab;
+  margin-right: calc(50% - 50vw);
+  padding-right: max(20px, calc(50vw - 50% + 12px));
+  scroll-padding-left: 12px;
+  overscroll-behavior-x: contain;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  &.bt-drag {
+    cursor: grabbing;
+    scroll-snap-type: none;
+    scroll-behavior: auto;
+
+    .bt-item {
+      pointer-events: none;
+    }
+  }
+}
+
+.bt-item {
+  position: relative;
+  flex: 0 0 clamp(240px, 26vw, 330px);
+  aspect-ratio: 1 / 1;
+  scroll-snap-align: start;
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 24px;
+  overflow: hidden;
+  background: var(--bt-bg2);
+  cursor: zoom-in;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.5s;
+  z-index: 0;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+    -webkit-user-drag: none;
+    user-select: none;
+  }
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 50%, rgba(4, 11, 28, 0.7) 100%);
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+
+  &:hover,
+  &:focus-visible {
+    transform: scale(1.07);
+    box-shadow: 0 30px 50px -24px rgba(10, 31, 68, 0.45);
+    z-index: 1;
+  }
+
+  &:hover img {
+    transform: scale(1.06);
+  }
+
+  &:hover::after,
+  &:focus-visible::after {
+    opacity: 1;
+  }
+}
+
+/* Фото товара на белом фоне: показывается целиком */
+.bt-item.bt-contain {
+  background: #f2f3f6;
+
+  img {
+    object-fit: contain;
+    padding: 9%;
+    mix-blend-mode: multiply;
+  }
+}
+
+html[data-theme="dark"] .bt-item.bt-contain {
+  background: #eef1f5;
+}
+
+.bt-cap {
+  position: absolute;
+  left: 18px;
+  right: 56px;
+  bottom: 16px;
+  z-index: 1;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.4s, transform 0.4s;
+}
+
+.bt-zoom {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  z-index: 1;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  color: #0a1f44;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transform: scale(0.7);
+  transition: opacity 0.35s, transform 0.35s cubic-bezier(0.3, 1.5, 0.5, 1);
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.bt-item:hover,
+.bt-item:focus-visible {
+  .bt-cap,
+  .bt-zoom {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.bt-g-bar {
+  height: 3px;
+  border-radius: 3px;
+  background: var(--bt-line);
+  overflow: hidden;
+  max-width: 240px;
+
+  i {
+    display: block;
+    height: 100%;
+    width: 30%;
+    background: var(--bt-brand);
+    border-radius: 3px;
+    transition: transform 0.2s;
+  }
+}
+
+@media (hover: none) {
+  .bt-cap {
+    opacity: 1;
+    transform: none;
+  }
+  .bt-item::after {
+    opacity: 1;
+  }
+  .bt-track {
+    cursor: auto;
+  }
+}
+
+@media (max-width: 760px) {
+  .bt-item {
+    flex-basis: 72vw;
+    border-radius: 18px;
+  }
+  .bt-gallery {
+    padding-block: 72px;
+  }
+  .bt-g-nav button {
+    width: 46px;
+    height: 46px;
+  }
+  .bt-track {
+    gap: 12px;
+    padding-block: 22px;
+  }
+}
+
+/* ---------- Окно просмотра ---------- */
+
+.bt-lb {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  background: rgba(4, 11, 28, 0.94);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: #fff;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s, visibility 0.3s;
+  font-family: var(--bt-body);
+
+  &.bt-open {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  button {
+    border: 0;
+    cursor: pointer;
+    color: #fff;
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 50%;
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    transition: background 0.2s;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    svg {
+      width: 22px;
+      height: 22px;
+    }
+  }
+}
+
+.bt-lb-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: calc(16px + env(safe-area-inset-top, 0px)) max(20px, env(safe-area-inset-right, 0px)) 8px
+    max(20px, env(safe-area-inset-left, 0px));
+  font-size: 14px;
+  color: #a9bce0;
+}
+
+.bt-lb-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  padding: 8px 72px;
+
+  img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.6);
+    transition: opacity 0.25s, transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+
+    &.bt-swap {
+      opacity: 0;
+      transform: scale(0.97);
+    }
+  }
+}
+
+.bt-lb-cap {
+  text-align: center;
+  padding: 14px 20px calc(22px + env(safe-area-inset-bottom, 0px));
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.bt-lb .bt-lb-prev,
+.bt-lb .bt-lb-next {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.bt-lb .bt-lb-prev {
+  left: 16px;
+}
+.bt-lb .bt-lb-next {
+  right: 16px;
+}
+
+@media (max-width: 600px) {
+  .bt-lb-stage {
+    padding: 8px 12px;
+  }
+  .bt-lb .bt-lb-prev,
+  .bt-lb .bt-lb-next {
+    top: auto;
+    bottom: -56px;
+    transform: none;
+  }
+  .bt-lb .bt-lb-prev {
+    left: calc(50% - 60px);
+  }
+  .bt-lb .bt-lb-next {
+    right: calc(50% - 60px);
+  }
+  // Кнопки — под фото, подпись — под кнопками
+  .bt-lb-cap {
+    padding-top: 76px;
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* ---------- Преимущества дилерства ---------- */
+
+.bt-dealer {
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(70% 90% at 100% 0%, var(--bt-navy3) 0%, var(--bt-navy) 55%, #040b1c 100%);
+  color: var(--bt-on);
+  padding-block: 110px;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(transparent 0 calc(100% - 1px), rgba(255, 255, 255, 0.05) 0) 0 0 / 56px 56px,
+      linear-gradient(90deg, transparent 0 calc(100% - 1px), rgba(255, 255, 255, 0.05) 0) 0 0 / 56px 56px;
+    -webkit-mask: radial-gradient(60% 70% at 80% 20%, #000 20%, transparent 80%);
+    mask: radial-gradient(60% 70% at 80% 20%, #000 20%, transparent 80%);
+  }
+
+  .bt-wrap {
+    position: relative;
+  }
+
+  .bt-eyebrow {
+    color: var(--bt-ok);
+  }
+
+  .bt-h2 {
+    color: #fff;
+  }
+}
+
+.bt-d-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 56px;
+  align-items: start;
+}
+
+.bt-d-head {
+  text-align: left;
+  margin: 0;
+  position: sticky;
+  top: 110px;
+
+  p {
+    margin: 20px 0 0;
+    font-size: 18px;
+    color: var(--bt-onm);
+    max-width: 34ch;
+  }
+
+  .bt-btn {
+    margin-top: 32px;
+  }
+}
+
+.bt-perks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.bt-perk {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 26px 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  transition: padding 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 6px -14px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.07);
+    opacity: 0;
+    transform: scale(0.97);
+    transition: opacity 0.35s, transform 0.35s;
+    z-index: 0;
+  }
+
+  &:hover::before {
+    opacity: 1;
+    transform: none;
+  }
+
+  &:hover {
+    padding-left: 16px;
+  }
+
+  > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  h3 {
+    margin: 0;
+    flex: 1;
+    font-family: var(--bt-display);
+    font-size: clamp(20px, 2.2vw, 28px);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    color: #fff;
+  }
+}
+
+.bt-perk-ic {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, var(--bt-brand), #00c46a);
+  color: #fff;
+  box-shadow: 0 12px 26px -12px var(--bt-brand);
+  transition: transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1);
+
+  svg {
+    width: 26px;
+    height: 26px;
+  }
+
+  path,
+  rect,
+  circle {
+    stroke-dasharray: 80;
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 1.4s 0.3s ease;
+  }
+}
+
+.bt-perk:hover .bt-perk-ic {
+  transform: rotate(-8deg) scale(1.08);
+}
+
+/* Значки «прорисовываются», когда пункт появляется при прокрутке (класс rv-pre — от страницы курса) */
+.bt-perk.rv-pre .bt-perk-ic {
+  path,
+  rect,
+  circle {
+    stroke-dashoffset: 80;
+  }
+}
+
+.bt-perk-ok {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid rgba(48, 209, 88, 0.6);
+  color: var(--bt-ok);
+  transition: background 0.3s, color 0.3s;
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.bt-perk:hover .bt-perk-ok {
+  background: var(--bt-ok);
+  color: #06142e;
+}
+
+@media (max-width: 900px) {
+  .bt-d-grid {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+  .bt-d-head {
+    position: static;
+  }
+}
+
+@media (max-width: 520px) {
+  .bt-perk {
+    gap: 16px;
+    padding: 20px 4px;
+  }
+  .bt-perk-ic {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+
+    svg {
+      width: 22px;
+      height: 22px;
+    }
+  }
+  .bt-perk-ok {
+    display: none;
+  }
+  .bt-dealer {
+    padding-block: 72px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bt-gallery *,
+  .bt-dealer *,
+  .bt-lb,
+  .bt-lb * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

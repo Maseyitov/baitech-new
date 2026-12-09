@@ -13,6 +13,7 @@ import { useQuery } from "@tanstack/react-query";
 import { FiSearch, FiClock, FiX, FiTrendingUp, FiGrid } from "react-icons/fi";
 import { productApi } from "@/lib/products/api/useProducts";
 import { useSearchProductsPool } from "@/lib/products/hooks/useSearchProductsPool";
+import { getDealerPrice } from "@/lib/dealer/price";
 import {
   searchProductsSmart,
   getQuerySuggestions,
@@ -114,6 +115,8 @@ const formatNumber = (num) => Math.round(num).toLocaleString("ru-RU");
 
 // Что показать вместо цены: обычную цену, цену со скидкой или «Свяжитесь с нами»
 const getPriceInfo = (product) => {
+  const dealerPrice = getDealerPrice(product);
+  if (dealerPrice) return { type: "regular", current: dealerPrice };
   const price = Number(product.price);
   if (!Number.isFinite(price) || price <= 0) return null;
   if (price >= HIGH_PRICE_LIMIT) return { type: "contact" };

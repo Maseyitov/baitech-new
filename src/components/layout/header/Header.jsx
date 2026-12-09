@@ -1,7 +1,10 @@
 ﻿"use client";
 import "./style.scss";
 import Image from "next/image";
+import ThemeToggle from "./ThemeToggle";
+import WinterLogo from "../winter-logo/WinterLogo";
 import logo from "../../../../assets/svg/logo.svg";
+import logoLight from "../../../../assets/svg/baitech-logo.svg";
 import {
   FiSearch,
   FiUser,
@@ -14,12 +17,12 @@ import { HiOutlineShoppingCart } from "react-icons/hi";
 import { IoLanguageOutline } from "react-icons/io5";
 import { FaWhatsapp, FaInstagram } from "react-icons/fa";
 import Link from "next/link";
-import ModalAuth from "../../ui/modal-auth/ModalAuth";
 import SearchBox from "../search-box/SearchBox";
 import { useEffect, useRef, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { useCart } from "@/lib/cart/hooks/hooks";
+import { useHydrated } from "@/lib/useHydrated";
 import { useSiteSettings } from "@/lib/settings/hook";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -30,7 +33,6 @@ const getStoredToken = () =>
   localStorage.getItem("acces_token");
 
 export default function Header() {
-  const [isOpen, setIsOpen] = useState(false);
   const [isAuth, setIsAuth] = useState(false);
   const [isLangMenuOpen, setIsLangMenuOpen] = useState(false);
   const [isContactsOpen, setIsContactsOpen] = useState(false);
@@ -38,14 +40,18 @@ export default function Header() {
   const router = useRouter();
   const pathname = usePathname();
 
-  const modalRef = useRef(null);
   const langMenuRef = useRef(null);
   const contactsRef = useRef(null);
   const mobileSearchRef = useRef(null);
   const mobileToggleRef = useRef(null);
   const { t, i18n } = useTranslation();
-  const { data: items = [] } = useCart();
-  const { settings, isLoading } = useSiteSettings();
+  // Пока шапка «оживает», рисуем её как на сервере — без данных из кэша
+  const hydrated = useHydrated();
+  const { data: cartItems = [] } = useCart();
+  const siteSettings = useSiteSettings();
+  const items = hydrated ? cartItems : [];
+  const settings = hydrated ? siteSettings.settings : undefined;
+  const isLoading = hydrated ? siteSettings.isLoading : true;
   const queryClient = useQueryClient();
 
   // При переходе на другую страницу мобильный поиск закрывается
@@ -68,9 +74,6 @@ export default function Header() {
 
   useEffect(() => {
     const handleClickOutside = (event) => {
-      if (modalRef.current && !modalRef.current.contains(event.target)) {
-        setIsOpen(false);
-      }
       if (langMenuRef.current && !langMenuRef.current.contains(event.target)) {
         setIsLangMenuOpen(false);
       }
@@ -93,12 +96,9 @@ export default function Header() {
     };
   }, []);
 
+  // Вошёл — сразу в личный кабинет, иначе на страницу входа
   const handleUserClick = () => {
-    if (isAuth) {
-      setIsOpen(!isOpen);
-    } else {
-      router.push("/login");
-    }
+    router.push(isAuth ? "/profile" : "/login");
   };
 
   const currentLangCode = (
@@ -154,9 +154,27 @@ export default function Header() {
           <div>
             {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- логотип: полная загрузка главной, как было */}
             <a href="/" aria-label="Байтех — на главную">
-              <Image src={logo} alt="Байтех" width={150} height={50} priority />
+              <Image
+                src={logo}
+                alt="Байтех"
+                width={150}
+                height={50}
+                priority
+                className="header__logo-day header__logo-plain"
+              />
+              <Image
+                src={logoLight}
+                alt=""
+                aria-hidden="true"
+                width={150}
+                height={50}
+                className="header__logo-night header__logo-plain"
+              />
+              <WinterLogo className="header__logo-winter" />
             </a>
           </div>
+
+          <ThemeToggle />
 
           <div className="contacts-wrapper" ref={contactsRef}>
             <button
@@ -342,9 +360,6 @@ export default function Header() {
 
           <div className="relative">
             <FiUser onClick={handleUserClick} />
-            {isAuth && isOpen && (
-              <ModalAuth onClose={() => setIsOpen(false)} ref={modalRef} />
-            )}
           </div>
         </div>
       </div>
