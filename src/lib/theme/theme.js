@@ -83,3 +83,28 @@ export const followSystemTheme = () => {
   query.addEventListener("change", onChange);
   return () => query.removeEventListener("change", onChange);
 };
+
+// Тема, которую нужно показать: выбор пользователя или тема системы
+const wantedTheme = () => {
+  let stored = null;
+  try {
+    stored = localStorage.getItem(STORAGE_KEY);
+  } catch {}
+  if (stored === "dark" || stored === "light") return stored;
+  return window.matchMedia("(prefers-color-scheme: dark)").matches
+    ? "dark"
+    : "light";
+};
+
+// Страховка: если React пересоздаст <html> (например, после ошибки
+// восстановления разметки) и атрибут темы пропадёт — сразу ставим его обратно
+export const guardTheme = () => {
+  const root = document.documentElement;
+  const restore = () => {
+    if (!root.getAttribute("data-theme")) apply(wantedTheme());
+  };
+  restore();
+  const observer = new MutationObserver(restore);
+  observer.observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+  return () => observer.disconnect();
+};

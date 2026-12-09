@@ -227,6 +227,19 @@ const makeBase = (cells, width, radiusLeft, radiusRight) => {
   return base;
 };
 
+// Крутые участки скруглённых углов: там снег не держится и соскальзывает вниз
+const makeSteep = (base) => {
+  const cells = base.length;
+  const steep = new Uint8Array(cells);
+  for (let i = 0; i < cells; i++) {
+    const a = base[Math.max(0, i - 1)];
+    const b = base[Math.min(cells - 1, i + 1)];
+    const span = (Math.min(cells - 1, i + 1) - Math.max(0, i - 1)) * CELL;
+    if (Math.abs(b - a) / span > 0.9) steep[i] = 1;
+  }
+  return steep;
+};
+
 // Плавная «случайная» волна: сугроб нигде не бывает идеально ровным
 const makeCap = (cells, maxHeight) => {
   const cap = new Float32Array(cells);
@@ -500,6 +513,8 @@ export default function SnowCanvas({ level = "normal" }) {
             surface.radius,
             surface.radiusRight,
           ),
+          steep: null,
+          spill: [0, 0],
           capShape: makeCap(cells, 1),
           capScale: 0,
           cap: new Float32Array(cells),
@@ -509,6 +524,7 @@ export default function SnowCanvas({ level = "normal" }) {
           x: NaN,
           y: NaN,
         };
+        state.steep = makeSteep(state.base);
         states.set(surface.el, state);
       }
       if (state.capScale !== capScale) {
@@ -527,7 +543,7 @@ export default function SnowCanvas({ level = "normal" }) {
       const spread = 0.9;
       for (let k = -2; k <= 2; k++) {
         const i = Math.round(center) + k;
-        if (i < 0 || i >= state.cells) continue;
+        if (i < 0 || i >= state.cells || state.steep[i]) continue;
         const w = Math.exp(-(k * k) / (2 * spread * spread));
         state.pile[i] = Math.min(
           state.cap[i] + 0.6,
@@ -573,6 +589,26 @@ export default function SnowCanvas({ level = "normal" }) {
           }
         }
       }
+      // С крутых участков углов снег соскальзывает целиком — без «выступов» сбоку
+      // Соскользнувший снег копится и срывается редким комком, а не струйкой
+      const { steep, spill } = state;
+      for (let i = 0; i < cells; i++) {
+        if (!steep[i] || pile[i] <= 0.02) continue;
+        const side = i < cells / 2 ? 0 : 1;
+        spill[side] += pile[i];
+        pile[i] = 0;
+        moved = true;
+        if (spill[side] > 2.5) {
+          const dir = side ? 1 : -1;
+          dropClump(
+            side ? rect.right + 2 : rect.left - 2,
+            rect.top + base[i],
+            dir * 25,
+            Math.min(spill[side], 4) * 0.5,
+          );
+          spill[side] = 0;
+        }
+      }
       // Края: удерживают немного, остальное падает вниз
       const edgeHold = EDGE_HOLD * Math.sqrt(levelRef.current.cap);
       const edges = [
@@ -580,7 +616,7 @@ export default function SnowCanvas({ level = "normal" }) {
         [cells - 1, 1, rect.right],
       ];
       for (const [i, dir, x] of edges) {
-        const hold = base[i] > 2 ? edgeHold * 0.4 : edgeHold;
+        const hold = base[i] > 2 ? 0 : edgeHold;
         if (pile[i] > hold) {
           const extra = pile[i] - hold;
           pile[i] = hold;
@@ -713,6 +749,7 @@ export default function SnowCanvas({ level = "normal" }) {
           state.cells - 1,
           Math.max(0, Math.floor((x - rect.left) / CELL)),
         );
+        if (state.steep[i]) continue; // мимо крутого края угла
         const surfaceY = rect.top + state.base[i] - state.pile[i];
         if (prevY <= surfaceY && y >= surfaceY) return item;
       }

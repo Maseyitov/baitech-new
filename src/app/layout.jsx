@@ -4,6 +4,7 @@ import QueryProvider from "../providers/QueryProvider";
 import I18nProvider from "../providers/I18nProvider";
 import ToastProvider from "../providers/ToastProvider";
 import WinterSnow from "../components/layout/winter-snow/WinterSnow";
+import ThemeGuard from "../components/layout/theme-guard/ThemeGuard";
 import { THEME_INIT_SCRIPT } from "../lib/theme/theme";
 
 
@@ -126,6 +127,7 @@ export default function RootLayout({ children }) {
             {children}
           </QueryProvider>
         </I18nProvider>
+        <ThemeGuard />
         <WinterSnow />
       </body>
     </html>

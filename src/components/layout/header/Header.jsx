@@ -21,6 +21,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { useCart } from "@/lib/cart/hooks/hooks";
+import { useHydrated } from "@/lib/useHydrated";
 import { useSiteSettings } from "@/lib/settings/hook";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -43,8 +44,13 @@ export default function Header() {
   const mobileSearchRef = useRef(null);
   const mobileToggleRef = useRef(null);
   const { t, i18n } = useTranslation();
-  const { data: items = [] } = useCart();
-  const { settings, isLoading } = useSiteSettings();
+  // Пока шапка «оживает», рисуем её как на сервере — без данных из кэша
+  const hydrated = useHydrated();
+  const { data: cartItems = [] } = useCart();
+  const siteSettings = useSiteSettings();
+  const items = hydrated ? cartItems : [];
+  const settings = hydrated ? siteSettings.settings : undefined;
+  const isLoading = hydrated ? siteSettings.isLoading : true;
   const queryClient = useQueryClient();
 
   // При переходе на другую страницу мобильный поиск закрывается

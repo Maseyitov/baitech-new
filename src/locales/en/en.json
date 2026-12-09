@@ -831,6 +831,7 @@
         "title": "Snow on the site",
         "season": "Winter only: from December 1 to the end of February",
         "levelTitle": "How the snow falls",
+        "selected": "Selected",
         "levels": {
           "light": { "title": "Light", "text": "A few flakes, almost no snow piles up" },
           "normal": { "title": "Normal", "text": "Calm snowfall, drifts grow slowly" },

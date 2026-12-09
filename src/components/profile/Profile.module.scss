@@ -697,9 +697,55 @@ $shadow: 0 8px 28px rgba(14, 46, 91, 0.08);
   }
 }
 
+// Выбранный уровень: синяя рамка, голубой фон, галочка и плашка «Выбрано»
 .levelActive {
-  border-color: #3b82c4;
-  box-shadow: 0 0 0 3px rgba(59, 130, 196, 0.18);
+  border: 2.5px solid #1e6fd9;
+  background: #eaf3ff;
+  box-shadow:
+    0 0 0 4px rgba(30, 111, 217, 0.18),
+    0 14px 28px -16px rgba(30, 111, 217, 0.7);
+
+  .levelName {
+    color: #1e6fd9;
+  }
+}
+
+.level {
+  position: relative;
+}
+
+.levelCheck {
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #1e6fd9;
+  color: #fff;
+  border: 3px solid #fff;
+  box-shadow: 0 4px 10px rgba(30, 111, 217, 0.45);
+  animation: levelPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.levelBadge {
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #1e6fd9;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  vertical-align: 2px;
+}
+
+@keyframes levelPop {
+  from {
+    transform: scale(0);
+  }
 }
 
 .levelSky {
@@ -764,7 +810,8 @@ $shadow: 0 8px 28px rgba(14, 46, 91, 0.08);
   .spin,
   .winterCard,
   .winterIcon svg,
-  .levelSky i {
+  .levelSky i,
+  .levelCheck {
     animation: none;
   }
 }

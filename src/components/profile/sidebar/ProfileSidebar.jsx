@@ -14,6 +14,7 @@ import {
   Loader2,
   Sparkles,
   Snowflake,
+  Check,
 } from "lucide-react";
 import ChangePassword from "../change-password/ChangePassword";
 import OrderHistory from "../order-history/HistoryOrders";
@@ -378,8 +379,18 @@ export default function SidebarApp() {
                   style={{ height: `${SNOW_LEVEL_FLAKES[level] / 1.4 + 3}px` }}
                 />
               </span>
+              {active && (
+                <span className={styles.levelCheck} aria-hidden="true">
+                  <Check size={16} strokeWidth={3} />
+                </span>
+              )}
               <span className={styles.levelName}>
                 {t(`profile.account.winter.levels.${level}.title`)}
+                {active && (
+                  <span className={styles.levelBadge}>
+                    {t("profile.account.winter.selected")}
+                  </span>
+                )}
               </span>
               <span className={styles.levelText}>
                 {t(`profile.account.winter.levels.${level}.text`)}
