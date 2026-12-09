@@ -14,6 +14,8 @@ import FloorPlan from "./components/FloorPlan";
 import Program from "./components/Program";
 import PathSection from "./components/PathSection";
 import Reviews from "./components/Reviews";
+import Gallery from "./components/Gallery";
+import Dealer from "./components/Dealer";
 import FaqApply from "./components/FaqApply";
 
 // Шрифт Inter, как в прототипе. Подключается через Next.js — надёжнее, чем ссылка на Google Fonts в CSS
@@ -92,6 +94,8 @@ export default function CoursesPage() {
         <Program />
         <PathSection />
         <Reviews />
+        <Gallery />
+        <Dealer />
         <FaqApply />
       </main>
     </div>

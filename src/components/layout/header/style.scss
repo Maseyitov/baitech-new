@@ -860,3 +860,38 @@ html[data-theme="dark"] {
     display: block !important;
   }
 }
+
+// Поиск в тёмной теме: поле заметно выделяется на фоне шапки
+html[data-theme="dark"] .header .header__search {
+  input {
+    background-color: #1b2433;
+    border-color: #3a4a63;
+    color: #e6ebf2;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+
+    &::placeholder {
+      color: #8f9bb0;
+    }
+
+    &:focus {
+      border-color: #5b8def;
+      box-shadow: 0 0 0 3px rgba(91, 141, 239, 0.22);
+    }
+  }
+
+  .header__search-btn {
+    color: #dfe6ef;
+
+    &:hover {
+      background-color: #2a3547;
+    }
+  }
+
+  .sp {
+    color: #aab6c8;
+  }
+
+  .sp__hint {
+    color: #c3ccd8;
+  }
+}

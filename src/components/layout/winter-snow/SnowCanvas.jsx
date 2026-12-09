@@ -4,20 +4,31 @@ import { useEffect, useRef } from "react";
 /* Снег на всём сайте.
    Снежинки падают, налипают на верхние кромки карточек, кнопок и картинок
    (с учётом скруглённых углов), осыпаются со склонов и краёв, тают.
-   Мышкой (или пальцем) снег можно смахнуть — комочки разлетаются и падают дальше. */
+   Мышкой (или пальцем) снег можно смахнуть — комочки разлетаются и падают дальше.
+
+   Падающие снежинки рисуются на слое поверх окна, а сугробы — на отдельном слое,
+   который прокручивается вместе со страницей: при прокрутке сугробы не дёргаются. */
 
 // Кандидаты в поверхности: карточки, кнопки, картинки. Текст снегом не засыпаем.
 const CANDIDATES =
-  "body div, body section, body article, body aside, body a, body li, body form, body button, body img, body footer";
+  "body div, body section, body article, body aside, body a, body li, body form, body button, body img, body footer, body span";
 // Шапка, модалки, плавающие кнопки и декорации
 const SKIP =
   "header, [role='dialog'], [aria-modal='true'], [aria-hidden='true'], .bt-wm-logo, canvas";
 
 const CELL = 3; // ширина ячейки сугроба, px
-const MAX_SURFACES = 70;
+const MAX_SURFACES = 80;
 const REPOSE = 1.15; // максимальный перепад между соседними ячейками (угол осыпания)
 const EDGE_HOLD = 1.6; // сколько снега удерживает край, прежде чем он сорвётся вниз
 const MELT = 0.012; // px в секунду
+const PILE_MARGIN = 420; // запас слоя сугробов выше и ниже окна, px
+
+// Сила снегопада
+const LEVELS = {
+  light: { count: 0.55, speed: 0.9, settle: 0.6, cap: 0.75, wind: 0.7, melt: 1.4 },
+  normal: { count: 1, speed: 1, settle: 1, cap: 1, wind: 1, melt: 1 },
+  blizzard: { count: 2.6, speed: 1.45, settle: 2.3, cap: 1.9, wind: 3.2, melt: 0.45 },
+};
 
 const rand = (min, max) => min + Math.random() * (max - min);
 
@@ -35,6 +46,9 @@ const isSolid = (el, style) =>
   style.boxShadow !== "none" ||
   (parseFloat(style.borderTopWidth) > 0 && hasAlpha(style.borderTopColor));
 
+const isDarkTheme = () =>
+  document.documentElement.getAttribute("data-theme") === "dark";
+
 // ---------- снежинки ----------
 
 const makeCanvas = (size, dpr) => {
@@ -45,56 +59,151 @@ const makeCanvas = (size, dpr) => {
   return { canvas, ctx };
 };
 
-// Мягкий снежный комочек: белый с еле заметной голубой тенью, видно и на белом фоне
-const makeSoft = (radius, dpr) => {
+// Дальний снег: мягкие размытые кружочки
+const makeDot = (radius, dpr, dark) => {
   const full = radius * 2 + 6;
   const { canvas, ctx } = makeCanvas(full, dpr);
   const c = full / 2;
-  ctx.shadowColor = "rgba(40,70,120,0.6)";
-  ctx.shadowBlur = 2;
-  const g = ctx.createRadialGradient(c, c, 0, c, c, radius);
-  g.addColorStop(0, "rgba(255,255,255,1)");
-  g.addColorStop(0.5, "rgba(248,251,255,1)");
-  g.addColorStop(1, "rgba(200,218,242,1)");
+  const g = ctx.createRadialGradient(c, c, 0, c, c, radius + 1);
+  if (dark) {
+    g.addColorStop(0, "rgba(255,255,255,1)");
+    g.addColorStop(0.55, "rgba(240,246,255,0.9)");
+    g.addColorStop(1, "rgba(200,220,245,0)");
+  } else {
+    // На светлом фоне — с голубой каймой, как в мультфильмах
+    g.addColorStop(0, "rgba(255,255,255,1)");
+    g.addColorStop(0.35, "rgba(236,245,255,1)");
+    g.addColorStop(0.7, "rgba(160,200,243,1)");
+    g.addColorStop(0.88, "rgba(92,150,222,0.9)");
+    g.addColorStop(1, "rgba(92,150,222,0)");
+  }
   ctx.fillStyle = g;
   ctx.beginPath();
-  ctx.arc(c, c, radius, 0, Math.PI * 2);
+  ctx.arc(c, c, radius + 1, 0, Math.PI * 2);
   ctx.fill();
   return { canvas, full };
 };
 
-// Шестилучевая снежинка с веточками
-const makeCrystal = (radius, dpr) => {
-  const full = radius * 2 + 6;
-  const { canvas, ctx } = makeCanvas(full, dpr);
-  const c = full / 2;
-  ctx.translate(c, c);
-  ctx.strokeStyle = "#ffffff";
-  ctx.lineCap = "round";
-  ctx.lineWidth = Math.max(1.2, radius / 5);
-  ctx.shadowColor = "rgba(35,65,115,0.7)";
-  ctx.shadowBlur = 1.8;
-  for (let k = 0; k < 6; k++) {
-    ctx.save();
-    ctx.rotate((Math.PI / 3) * k);
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.lineTo(0, -radius);
-    for (const at of [0.45, 0.72]) {
-      const len = radius * (at === 0.45 ? 0.34 : 0.24);
-      ctx.moveTo(0, -radius * at);
-      ctx.lineTo(-len * 0.8, -radius * at - len);
-      ctx.moveTo(0, -radius * at);
-      ctx.lineTo(len * 0.8, -radius * at - len);
+// Одна ветка снежинки: основной луч + симметричные веточки
+const randomArm = (radius) => {
+  const type = Math.random();
+  const branches = [];
+  if (type < 0.45) {
+    // Звёздчатый дендрит: много веточек, к концу короче
+    const n = 3 + Math.floor(Math.random() * 2);
+    for (let k = 0; k < n; k++) {
+      const at = 0.3 + (k / n) * 0.6;
+      branches.push({ at, len: radius * (0.42 - k * 0.07) * rand(0.85, 1.1) });
     }
-    ctx.stroke();
-    ctx.restore();
+  } else if (type < 0.75) {
+    // Две крупные веточки
+    branches.push({ at: 0.42, len: radius * rand(0.36, 0.46) });
+    branches.push({ at: 0.7, len: radius * rand(0.24, 0.32) });
+  } else {
+    // Пластинка с короткими шипами
+    branches.push({ at: 0.62, len: radius * rand(0.18, 0.26) });
   }
-  ctx.fillStyle = "#ffffff";
+  return {
+    branches,
+    plate: type >= 0.75 ? rand(0.3, 0.42) : type < 0.45 ? 0 : rand(0, 0.18),
+    tip: Math.random() < 0.5,
+  };
+};
+
+const traceCrystal = (ctx, radius, arm) => {
   ctx.beginPath();
-  ctx.arc(0, 0, Math.max(1, radius / 5), 0, Math.PI * 2);
-  ctx.fill();
+  for (let k = 0; k < 6; k++) {
+    const a = (Math.PI / 3) * k;
+    const cos = Math.cos(a);
+    const sin = Math.sin(a);
+    const p = (x, y) => [x * cos - y * sin, x * sin + y * cos];
+    const line = (x1, y1, x2, y2) => {
+      const [ax, ay] = p(x1, y1);
+      const [bx, by] = p(x2, y2);
+      ctx.moveTo(ax, ay);
+      ctx.lineTo(bx, by);
+    };
+    line(0, 0, 0, -radius);
+    for (const b of arm.branches) {
+      const y = -radius * b.at;
+      line(0, y, -b.len * 0.78, y - b.len * 0.72);
+      line(0, y, b.len * 0.78, y - b.len * 0.72);
+    }
+    if (arm.tip) {
+      line(-radius * 0.08, -radius * 0.9, 0, -radius);
+      line(radius * 0.08, -radius * 0.9, 0, -radius);
+    }
+  }
+};
+
+const traceHex = (ctx, r) => {
+  ctx.beginPath();
+  for (let k = 0; k < 6; k++) {
+    const a = (Math.PI / 3) * k - Math.PI / 2;
+    const x = Math.cos(a) * r;
+    const y = Math.sin(a) * r;
+    if (k === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+};
+
+// Шестилучевая снежинка: у каждой свой рисунок веточек
+const makeCrystal = (radius, dpr, dark, blur = 0) => {
+  const full = radius * 2 + 8;
+  const { canvas, ctx } = makeCanvas(full, dpr);
+  const arm = randomArm(radius);
+  const width = Math.max(1, radius / 5.5);
+  ctx.translate(full / 2, full / 2);
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  if (blur) ctx.filter = `blur(${blur}px)`;
+
+  if (dark) {
+    ctx.shadowColor = "rgba(160,200,255,0.55)";
+    ctx.shadowBlur = 3;
+  } else {
+    // Голубой контур под белым рисунком
+    ctx.strokeStyle = "rgba(78,140,215,0.95)";
+    ctx.lineWidth = width + 1.7;
+    traceCrystal(ctx, radius, arm);
+    ctx.stroke();
+    if (arm.plate) {
+      ctx.fillStyle = "rgba(78,140,215,0.95)";
+      traceHex(ctx, radius * arm.plate + 0.9);
+      ctx.fill();
+    }
+  }
+  ctx.strokeStyle = "#ffffff";
+  ctx.lineWidth = width;
+  traceCrystal(ctx, radius, arm);
+  ctx.stroke();
+  ctx.shadowColor = "transparent";
+  if (arm.plate) {
+    ctx.fillStyle = dark ? "rgba(235,243,255,0.95)" : "#f4f9ff";
+    traceHex(ctx, radius * arm.plate);
+    ctx.fill();
+    ctx.strokeStyle = dark ? "rgba(190,215,250,0.7)" : "rgba(120,170,230,0.8)";
+    ctx.lineWidth = 0.7;
+    traceHex(ctx, radius * arm.plate * 0.55);
+    ctx.stroke();
+  } else {
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.arc(0, 0, Math.max(0.9, radius / 6), 0, Math.PI * 2);
+    ctx.fill();
+  }
   return { canvas, full };
+};
+
+const makeSprites = (dpr) => {
+  const dark = isDarkTheme();
+  return {
+    dark,
+    dots: [1.2, 1.6, 2.1].map((r) => makeDot(r, dpr, dark)),
+    mid: [2.6, 3, 3.4, 3.8].map((r) => makeCrystal(r, dpr, dark, 0.35)),
+    near: [4.6, 5.2, 5.8, 6.4, 7, 7.8].map((r) => makeCrystal(r, dpr, dark)),
+  };
 };
 
 // ---------- поверхности ----------
@@ -134,8 +243,15 @@ const makeCap = (cells, maxHeight) => {
   return cap;
 };
 
-export default function SnowCanvas() {
+export default function SnowCanvas({ level = "normal" }) {
   const canvasRef = useRef(null);
+  const levelRef = useRef(LEVELS[level] || LEVELS.normal);
+  const applyLevelRef = useRef(null);
+
+  useEffect(() => {
+    levelRef.current = LEVELS[level] || LEVELS.normal;
+    applyLevelRef.current?.();
+  }, [level]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -143,44 +259,121 @@ export default function SnowCanvas() {
     const ctx = canvas.getContext("2d");
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
+    // Слой сугробов внутри документа: прокручивается вместе со страницей
+    const pileCanvas = document.createElement("canvas");
+    pileCanvas.setAttribute("aria-hidden", "true");
+    Object.assign(pileCanvas.style, {
+      position: "absolute",
+      left: "0px",
+      top: "0px",
+      pointerEvents: "none",
+      zIndex: "900",
+      contain: "strict",
+    });
+    document.body.appendChild(pileCanvas);
+    const pctx = pileCanvas.getContext("2d");
+    const pdpr = Math.min(dpr, 1.5);
+    let pileTop = 0;
+    let pileHeight = 0;
+    let pileWidth = 0;
+    let pileDirty = true;
+    let lastScrollY = -1;
+
     let width = 0;
     let height = 0;
     let flakes = [];
     let surfaces = [];
     let raf = 0;
     let lastScan = 0;
+    let lastMelt = 0;
     let lastTime = performance.now();
     let headerBottom = 0;
     let wind = 0;
+    let sprites = makeSprites(dpr);
     const states = new WeakMap(); // элемент → состояние сугроба
     const clumps = []; // комочки: сорвавшиеся с края и сметённые мышкой
     const pointer = { x: -999, y: -999, vx: 0, vy: 0, active: false, t: 0 };
 
-    const soft = [1.7, 2.3, 3].map((r) => makeSoft(r, dpr));
-    const crystals = [3.5, 4.5, 5.5].map((r) => makeCrystal(r, dpr));
-
-    // Три слоя глубины: дальние — мелкие и медленные, ближние — крупные снежинки
+    // Три слоя глубины: дальние — размытые точки, средние — маленькие снежинки,
+    // ближние — крупные снежинки с узором
     const resetFlake = (flake, anywhere) => {
+      const lv = levelRef.current;
       const layer = Math.random();
-      flake.depth = layer < 0.5 ? 0 : layer < 0.85 ? 1 : 2;
-      if (flake.depth === 2) {
-        flake.sprite = crystals[Math.floor(Math.random() * crystals.length)];
-        flake.size = flake.sprite.full * 0.5;
-      } else {
-        flake.sprite = soft[flake.depth === 0 ? 0 : 1 + (Math.random() < 0.5)];
-        flake.size = flake.sprite.full * 0.35;
-      }
-      flake.alpha = [0.7, 0.92, 1][flake.depth];
-      flake.speed = [26, 42, 58][flake.depth] * rand(0.8, 1.2);
-      flake.x = rand(-20, width + 20);
+      flake.depth = layer < 0.5 ? 0 : layer < 0.83 ? 1 : 2;
+      const pool = [sprites.dots, sprites.mid, sprites.near][flake.depth];
+      flake.index = Math.floor(Math.random() * pool.length);
+      flake.size = pool[flake.index].full * 0.4;
+      flake.alpha = [0.75, 0.92, 1][flake.depth] * rand(0.85, 1);
+      flake.speed = [24, 38, 54][flake.depth] * rand(0.8, 1.2) * lv.speed;
+      flake.x = rand(-40, width + 40);
       flake.y = anywhere ? rand(-height * 0.2, height) : rand(-30, -8);
       flake.vx = 0;
       flake.phase = rand(0, Math.PI * 2);
       flake.swing = rand(0.5, 1.4);
       flake.amp = rand(8, 22);
       flake.rot = rand(0, Math.PI * 2);
-      flake.spin = rand(-0.8, 0.8);
+      flake.spin = rand(-0.9, 0.9);
+      flake.tilt = rand(0, Math.PI * 2); // покачивание: снежинка поворачивается в полёте
       return flake;
+    };
+
+    const flakeTarget = () =>
+      Math.round(
+        Math.min(width < 640 ? 55 : 130, (width * height) / 8500) *
+          levelRef.current.count,
+      );
+
+    const applyLevel = () => {
+      const target = flakeTarget();
+      while (flakes.length < target) flakes.push(resetFlake({}, true));
+      flakes.length = target;
+      for (const flake of flakes)
+        flake.speed =
+          [24, 38, 54][flake.depth] * rand(0.8, 1.2) * levelRef.current.speed;
+    };
+    applyLevelRef.current = applyLevel;
+
+    // ---------- слой сугробов ----------
+
+    const documentHeight = () => {
+      const body = document.body;
+      const rect = body.getBoundingClientRect();
+      const margin = parseFloat(getComputedStyle(body).marginBottom) || 0;
+      return Math.max(height, rect.bottom + window.scrollY + margin);
+    };
+
+    // Держим слой сугробов вокруг видимой части страницы
+    const placePileLayer = (force) => {
+      const docHeight = documentHeight();
+      const wantHeight = Math.min(height + PILE_MARGIN * 2, docHeight);
+      const wantWidth = document.documentElement.clientWidth;
+      if (force || wantHeight !== pileHeight || wantWidth !== pileWidth) {
+        pileHeight = wantHeight;
+        pileWidth = wantWidth;
+        pileCanvas.width = Math.floor(pileWidth * pdpr);
+        pileCanvas.height = Math.floor(pileHeight * pdpr);
+        pileCanvas.style.width = `${pileWidth}px`;
+        pileCanvas.style.height = `${pileHeight}px`;
+        pileDirty = true;
+      }
+      const scrollY = window.scrollY;
+      const visibleTop = scrollY - pileTop;
+      if (
+        force ||
+        visibleTop < 120 ||
+        visibleTop + height > pileHeight - 120 ||
+        pileTop + pileHeight > docHeight
+      ) {
+        const next = Math.max(
+          0,
+          Math.min(scrollY - PILE_MARGIN, docHeight - pileHeight),
+        );
+        if (next !== pileTop) {
+          pileTop = next;
+          pileCanvas.style.top = `${pileTop}px`;
+          pileDirty = true;
+        }
+      }
     };
 
     const resize = () => {
@@ -191,11 +384,8 @@ export default function SnowCanvas() {
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const target = Math.round(
-        Math.min(width < 640 ? 55 : 130, (width * height) / 8500),
-      );
-      while (flakes.length < target) flakes.push(resetFlake({}, true));
-      flakes.length = target;
+      applyLevel();
+      placePileLayer(true);
       lastScan = 0;
     };
 
@@ -234,14 +424,30 @@ export default function SnowCanvas() {
         return result;
       };
 
+      // Внутри карточки (выше есть блок с фоном или рамкой) снег не лежит:
+      // его закрывает верх самой карточки
+      const insideCard = (el, rect) => {
+        let node = el.parentElement;
+        for (let depth = 0; node && depth < 8; depth++) {
+          const tag = node.tagName;
+          if (tag === "BODY" || tag === "MAIN" || tag === "SECTION") return false;
+          const r = node.getBoundingClientRect();
+          if (r.width > width * 0.92) return false;
+          if (r.top < rect.top - 3 && isSolid(node, getComputedStyle(node)))
+            return true;
+          node = node.parentElement;
+        }
+        return false;
+      };
+
       const found = [];
       const edges = new Set();
+      const viewTop = pileTop - window.scrollY;
       for (const el of document.querySelectorAll(CANDIDATES)) {
         if (found.length >= MAX_SURFACES) break;
         const rect = el.getBoundingClientRect();
         if (rect.width < 44 || rect.height < 24) continue;
-        if (rect.bottom < 0 || rect.top > height + 60) continue;
-        if (rect.top < headerBottom - 4) continue;
+        if (rect.bottom < viewTop || rect.top > viewTop + pileHeight) continue;
         const style = getComputedStyle(el);
         if (style.visibility === "hidden" || Number(style.opacity) < 0.4)
           continue;
@@ -256,17 +462,7 @@ export default function SnowCanvas() {
         // Вложенные блоки с общей кромкой — одна поверхность
         const key = `${Math.round(rect.left / 4)}:${Math.round(rect.top / 4)}`;
         if (edges.has(key)) continue;
-        // Внутри карточки снег не лежит: там его закрывает сама карточка
-        if (
-          found.some(
-            (outer) =>
-              outer.el.contains(el) &&
-              rect.top > outer.el.getBoundingClientRect().top + 4 &&
-              outer.el.tagName !== "SECTION" &&
-              outer.big !== true,
-          )
-        )
-          continue;
+        if (insideCard(el, rect)) continue;
         edges.add(key);
         const radius = Math.min(
           parseFloat(style.borderTopLeftRadius) || 0,
@@ -278,18 +474,15 @@ export default function SnowCanvas() {
           rect.height / 2,
           rect.width / 2,
         );
-        found.push({
-          el,
-          radius,
-          radiusRight,
-          big: rect.height > height * 0.8 || rect.width > width * 0.95,
-        });
+        found.push({ el, radius, radiusRight });
       }
       surfaces = found;
+      pileDirty = true;
     };
 
     const stateFor = (surface, rect) => {
       const cells = Math.max(2, Math.ceil(rect.width / CELL));
+      const capScale = levelRef.current.cap;
       let state = states.get(surface.el);
       if (
         !state ||
@@ -297,7 +490,6 @@ export default function SnowCanvas() {
         state.radius !== surface.radius ||
         state.radiusRight !== surface.radiusRight
       ) {
-        const maxHeight = Math.min(13, 4 + rect.width / 70);
         state = {
           cells,
           radius: surface.radius,
@@ -308,12 +500,23 @@ export default function SnowCanvas() {
             surface.radius,
             surface.radiusRight,
           ),
-          cap: makeCap(cells, maxHeight),
+          capShape: makeCap(cells, 1),
+          capScale: 0,
+          cap: new Float32Array(cells),
           pile: new Float32Array(cells),
           active: false,
           sum: 0,
+          x: NaN,
+          y: NaN,
         };
         states.set(surface.el, state);
+      }
+      if (state.capScale !== capScale) {
+        state.capScale = capScale;
+        const maxHeight = Math.min(13, 4 + rect.width / 70) * capScale;
+        for (let i = 0; i < cells; i++)
+          state.cap[i] = state.capShape[i] * maxHeight;
+        state.active = true;
       }
       return state;
     };
@@ -332,11 +535,12 @@ export default function SnowCanvas() {
         );
       }
       state.active = true;
+      pileDirty = true;
     };
 
     // Комочек срывается с края и падает дальше
     const dropClump = (x, y, vx, amount) => {
-      if (clumps.length > 220) return;
+      if (clumps.length > 260) return;
       clumps.push({
         x,
         y,
@@ -348,7 +552,7 @@ export default function SnowCanvas() {
     };
 
     // Осыпание: снег стекает со склонов и скруглённых углов, лишнее срывается с края
-    const relax = (state, rect, dt) => {
+    const relax = (state, rect, meltDt) => {
       const { pile, base, cells } = state;
       let moved = false;
       for (let pass = 0; pass < 2; pass++) {
@@ -370,12 +574,13 @@ export default function SnowCanvas() {
         }
       }
       // Края: удерживают немного, остальное падает вниз
+      const edgeHold = EDGE_HOLD * Math.sqrt(levelRef.current.cap);
       const edges = [
         [0, -1, rect.left],
         [cells - 1, 1, rect.right],
       ];
       for (const [i, dir, x] of edges) {
-        const hold = base[i] > 2 ? EDGE_HOLD * 0.4 : EDGE_HOLD;
+        const hold = base[i] > 2 ? edgeHold * 0.4 : edgeHold;
         if (pile[i] > hold) {
           const extra = pile[i] - hold;
           pile[i] = hold;
@@ -385,15 +590,17 @@ export default function SnowCanvas() {
       }
       // Тает понемногу; сверх «шапки» тает быстрее — сугроб не превращается в ровную полосу
       let sum = 0;
+      const melt = MELT * levelRef.current.melt * meltDt;
       for (let i = 0; i < cells; i++) {
         let p = pile[i];
         if (p <= 0) continue;
-        p -= MELT * dt * (p > state.cap[i] ? 6 : 1);
+        if (melt > 0) p -= melt * (p > state.cap[i] ? 6 : 1);
         pile[i] = p > 0.02 ? p : 0;
         sum += pile[i];
       }
+      if (moved || melt > 0) pileDirty = true;
       state.sum = sum;
-      state.active = moved || sum > 0;
+      state.active = moved;
     };
 
     // Мышь/палец сметает снег
@@ -401,7 +608,9 @@ export default function SnowCanvas() {
       const speed = Math.hypot(pointer.vx, pointer.vy);
       if (!pointer.active || speed < 90 || state.sum <= 0) return;
       const radius = 34;
-      if (pointer.y < rect.top - 26 || pointer.y > rect.top + 22) return;
+      if (pointer.y < rect.top - 30 || pointer.y > rect.top + 22) return;
+      if (pointer.x < rect.left - radius || pointer.x > rect.right + radius)
+        return;
       const from = Math.max(
         0,
         Math.floor((pointer.x - radius - rect.left) / CELL),
@@ -419,7 +628,7 @@ export default function SnowCanvas() {
         const removed = p * Math.min(1, k * 1.4);
         state.pile[i] -= removed;
         taken += removed;
-        if (taken > 1.2 && clumps.length < 220) {
+        if (taken > 1.2 && clumps.length < 260) {
           clumps.push({
             x: rect.left + i * CELL,
             y: rect.top + state.base[i] - state.pile[i] - 1,
@@ -432,12 +641,15 @@ export default function SnowCanvas() {
         }
       }
       state.active = true;
+      pileDirty = true;
     };
 
     // ---------- рисование ----------
 
-    const drawPile = (state, rect) => {
+    // Сугроб рисуется в координатах слоя сугробов (left, top — кромка блока)
+    const drawPile = (state, left, top, rectWidth) => {
       const { pile, base, cells } = state;
+      const dark = sprites.dark;
       let i = 0;
       while (i < cells) {
         while (i < cells && pile[i] < 0.3) i++;
@@ -445,44 +657,50 @@ export default function SnowCanvas() {
         const start = i;
         while (i < cells && pile[i] >= 0.3) i++;
         const end = i - 1;
-        const xAt = (j) =>
-          rect.left + Math.min(rect.width, j * CELL + CELL / 2);
+        const xAt = (j) => left + Math.min(rectWidth, j * CELL + CELL / 2);
 
         // Верхний контур сглажен, нижний повторяет кромку блока и чуть заходит
         // на неё, чтобы снег лежал, а не висел над блоком
-        const top = new Path2D();
+        const outline = new Path2D();
         let px = xAt(start) - CELL / 2;
-        let py = rect.top + base[start];
-        top.moveTo(px, py);
+        let py = top + base[start];
+        outline.moveTo(px, py);
         for (let j = start; j <= end; j++) {
           const x = xAt(j);
-          const y = rect.top + base[j] - pile[j];
-          top.quadraticCurveTo(px, py, (px + x) / 2, (py + y) / 2);
+          const y = top + base[j] - pile[j];
+          outline.quadraticCurveTo(px, py, (px + x) / 2, (py + y) / 2);
           px = x;
           py = y;
         }
-        top.quadraticCurveTo(px, py, xAt(end) + CELL / 2, rect.top + base[end]);
-        const path = new Path2D(top);
+        outline.quadraticCurveTo(px, py, xAt(end) + CELL / 2, top + base[end]);
+        const path = new Path2D(outline);
         for (let j = end; j >= start; j--) {
-          path.lineTo(xAt(j), rect.top + base[j] + 1.2);
+          path.lineTo(xAt(j), top + base[j] + 1.2);
         }
         path.closePath();
 
         let peak = 0;
         for (let j = start; j <= end; j++) peak = Math.max(peak, pile[j]);
-        const g = ctx.createLinearGradient(0, rect.top - peak, 0, rect.top + 1);
+        const g = pctx.createLinearGradient(0, top - peak, 0, top + 1);
         g.addColorStop(0, "#ffffff");
-        g.addColorStop(0.65, "#f4f8fd");
-        g.addColorStop(1, "#dfe8f4");
-        ctx.fillStyle = g;
-        ctx.shadowColor = "rgba(50,80,130,0.28)";
-        ctx.shadowBlur = 3;
-        ctx.shadowOffsetY = 1;
-        ctx.fill(path);
-        ctx.shadowColor = "transparent";
-        ctx.strokeStyle = "rgba(120,150,195,0.35)";
-        ctx.lineWidth = 0.8;
-        ctx.stroke(top);
+        if (dark) {
+          g.addColorStop(0.65, "#f4f8fd");
+          g.addColorStop(1, "#dfe8f4");
+        } else {
+          g.addColorStop(0.55, "#f2f8ff");
+          g.addColorStop(1, "#cfe2f9");
+        }
+        pctx.fillStyle = g;
+        pctx.shadowColor = dark ? "rgba(0,0,0,0.35)" : "rgba(40,90,160,0.3)";
+        pctx.shadowBlur = 3;
+        pctx.shadowOffsetY = 1;
+        pctx.fill(path);
+        pctx.shadowColor = "transparent";
+        pctx.strokeStyle = dark
+          ? "rgba(150,180,220,0.45)"
+          : "rgba(70,130,205,0.8)";
+        pctx.lineWidth = dark ? 0.8 : 1.15;
+        pctx.stroke(outline);
       }
     };
 
@@ -490,6 +708,7 @@ export default function SnowCanvas() {
       for (const item of rects) {
         const { rect, state } = item;
         if (x < rect.left || x > rect.right) continue;
+        if (rect.top < headerBottom + 6 || rect.top > height) continue;
         const i = Math.min(
           state.cells - 1,
           Math.max(0, Math.floor((x - rect.left) / CELL)),
@@ -500,14 +719,40 @@ export default function SnowCanvas() {
       return null;
     };
 
+    const drawFlake = (flake) => {
+      const pool = [sprites.dots, sprites.mid, sprites.near][flake.depth];
+      const { canvas: img, full } = pool[flake.index] || pool[0];
+      ctx.globalAlpha = flake.alpha;
+      if (flake.depth === 0) {
+        ctx.drawImage(img, flake.x - full / 2, flake.y - full / 2, full, full);
+        return;
+      }
+      // Снежинка кувыркается: сжатие по одной оси даёт объём
+      const squash = 0.55 + Math.abs(Math.cos(flake.tilt)) * 0.45;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.translate(flake.x * dpr, flake.y * dpr);
+      ctx.rotate(flake.rot);
+      ctx.scale(dpr, dpr * squash);
+      ctx.drawImage(img, -full / 2, -full / 2, full, full);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+
     const frame = (now) => {
       const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
+      const lv = levelRef.current;
       if (now - lastScan > 1000) {
         lastScan = now;
+        placePileLayer(false);
         scan();
+      } else {
+        placePileLayer(false);
       }
-      wind = Math.sin(now / 7000) * 10 + Math.sin(now / 2300) * 4;
+      // Ветер с порывами; в метель — сильный и косой
+      const gust = Math.max(0, Math.sin(now / 3100) * Math.sin(now / 1700));
+      wind =
+        (Math.sin(now / 7000) * 10 + Math.sin(now / 2300) * 4) * lv.wind +
+        (lv.wind > 2 ? 40 + gust * 70 : 0);
       ctx.clearRect(0, 0, width, height);
 
       if (now - pointer.t > 70) {
@@ -515,17 +760,52 @@ export default function SnowCanvas() {
         pointer.vy *= 0.75;
       }
 
-      // Сугробы
+      // Таяние — раз в полсекунды, чтобы не перерисовывать сугробы каждый кадр
+      let meltDt = 0;
+      if (now - lastMelt > 500) {
+        meltDt = lastMelt ? Math.min(1, (now - lastMelt) / 1000) : 0;
+        lastMelt = now;
+      }
+
+      // Сугробы: физика в координатах окна, рисование — в координатах страницы
+      const offsetY = window.scrollY - pileTop;
       const rects = [];
       for (const surface of surfaces) {
         const rect = surface.el.getBoundingClientRect();
-        if (rect.width < 44 || rect.top < headerBottom + 6 || rect.top > height)
-          continue;
+        if (rect.width < 44) continue;
         const state = stateFor(surface, rect);
+        const x = rect.left;
+        const y = rect.top + offsetY;
+        if (state.x !== x || state.y !== y) {
+          // Блок сдвинулся (карусель, наведение, подгрузка) — сугроб едет вместе с ним
+          if (state.sum > 0) pileDirty = true;
+          state.x = x;
+          state.y = y;
+        }
         sweep(state, rect);
-        if (state.active) relax(state, rect, dt);
-        if (state.sum > 0) drawPile(state, rect);
-        rects.push({ rect, state });
+        if (state.active || (meltDt && state.sum > 0)) relax(state, rect, meltDt);
+        rects.push({ rect, state, surface });
+      }
+
+      // Под закреплённой шапкой снега не видно: при прокрутке подрезаем по её краю
+      if (headerBottom > 0 && window.scrollY !== lastScrollY) pileDirty = true;
+      lastScrollY = window.scrollY;
+
+      if (pileDirty) {
+        pileDirty = false;
+        pctx.setTransform(pdpr, 0, 0, pdpr, 0, 0);
+        pctx.clearRect(0, 0, pileWidth, pileHeight);
+        pctx.save();
+        const clipTop = Math.max(0, offsetY + headerBottom);
+        pctx.beginPath();
+        pctx.rect(0, clipTop, pileWidth, pileHeight - clipTop);
+        pctx.clip();
+        for (const { rect, state } of rects) {
+          if (state.sum <= 0) continue;
+          if (state.y < -20 || state.y > pileHeight + 20) continue;
+          drawPile(state, state.x, state.y, rect.width);
+        }
+        pctx.restore();
       }
 
       // Снежинки
@@ -533,6 +813,7 @@ export default function SnowCanvas() {
         const prevY = flake.y;
         flake.phase += dt * flake.swing;
         flake.rot += dt * flake.spin;
+        flake.tilt += dt * flake.spin * 1.3;
         flake.vx *= 0.95;
 
         const dx = flake.x - pointer.x;
@@ -550,8 +831,13 @@ export default function SnowCanvas() {
           (depthWind + Math.sin(flake.phase) * flake.amp * 0.6 + flake.vx) * dt;
         flake.y += flake.speed * dt;
 
-        if (flake.y > height + 12 || flake.x < -40 || flake.x > width + 40) {
+        if (flake.y > height + 12 || flake.x < -60 || flake.x > width + 60) {
           resetFlake(flake, false);
+          // При сильном ветре снег прилетает и сбоку
+          if (wind > 30 && Math.random() < 0.5) {
+            flake.x = rand(-50, -10);
+            flake.y = rand(-20, height * 0.8);
+          }
           continue;
         }
 
@@ -559,29 +845,16 @@ export default function SnowCanvas() {
         if (flake.depth > 0) {
           const hit = landOn(rects, flake.x, prevY, flake.y);
           if (hit) {
-            deposit(hit.state, flake.x - hit.rect.left, flake.size * 0.9);
+            deposit(
+              hit.state,
+              flake.x - hit.rect.left,
+              flake.size * 0.9 * lv.settle,
+            );
             resetFlake(flake, false);
             continue;
           }
         }
-
-        const { canvas: img, full } = flake.sprite;
-        ctx.globalAlpha = flake.alpha;
-        if (flake.depth === 2) {
-          ctx.save();
-          ctx.translate(flake.x, flake.y);
-          ctx.rotate(flake.rot);
-          ctx.drawImage(img, -full / 2, -full / 2, full, full);
-          ctx.restore();
-        } else {
-          ctx.drawImage(
-            img,
-            flake.x - full / 2,
-            flake.y - full / 2,
-            full,
-            full,
-          );
-        }
+        drawFlake(flake);
       }
       ctx.globalAlpha = 1;
 
@@ -605,7 +878,7 @@ export default function SnowCanvas() {
             continue;
           }
         }
-        const img = soft[c.r > 1.8 ? 2 : 1];
+        const img = sprites.dots[c.r > 1.8 ? 2 : 1];
         ctx.drawImage(
           img.canvas,
           c.x - img.full / 2,
@@ -638,6 +911,17 @@ export default function SnowCanvas() {
       if (event.pointerType !== "mouse") onPointerLeave();
     };
 
+    // Смена темы — перерисовываем снежинки и сугробы в нужных цветах
+    const themeObserver = new MutationObserver(() => {
+      if (isDarkTheme() === sprites.dark) return;
+      sprites = makeSprites(dpr);
+      pileDirty = true;
+    });
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
+
     resize();
     raf = requestAnimationFrame(frame);
     window.addEventListener("resize", resize);
@@ -648,6 +932,9 @@ export default function SnowCanvas() {
 
     return () => {
       cancelAnimationFrame(raf);
+      themeObserver.disconnect();
+      pileCanvas.remove();
+      applyLevelRef.current = null;
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerdown", onPointerMove);

@@ -49,6 +49,30 @@ export const setSnowEnabled = (enabled) => {
 export const useSnowEnabled = () =>
   useSyncExternalStore(subscribe, read, () => false);
 
+// Сила снегопада: слабый, обычный, метель
+export const SNOW_LEVELS = ["light", "normal", "blizzard"];
+const LEVEL_KEY = "winter_snow_level";
+
+const readLevel = () => {
+  try {
+    const level = localStorage.getItem(LEVEL_KEY);
+    return SNOW_LEVELS.includes(level) ? level : "normal";
+  } catch {
+    return "normal";
+  }
+};
+
+export const setSnowLevel = (level) => {
+  if (!SNOW_LEVELS.includes(level)) return;
+  try {
+    localStorage.setItem(LEVEL_KEY, level);
+  } catch {}
+  window.dispatchEvent(new Event(EVENT));
+};
+
+export const useSnowLevel = () =>
+  useSyncExternalStore(subscribe, readLevel, () => "normal");
+
 // Сезон проверяем только в браузере, чтобы не расходиться с сервером
 export const useWinterSeason = () =>
   useSyncExternalStore(

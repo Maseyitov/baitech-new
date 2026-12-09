@@ -10,6 +10,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "react-hot-toast";
 import { useLogin, useRegister } from "@/lib/auth/hooks/hooks";
 import { useTranslation } from "react-i18next";
+import { takeAfterAuth } from "@/lib/auth/afterAuth";
 
 const LoginPage = ({ type = "login" }) => {
   const { t } = useTranslation();
@@ -69,7 +70,7 @@ const LoginPage = ({ type = "login" }) => {
           }
           localStorage.setItem('userRole', response?.user?.role || 'user');
           toast.success(t('loginPage.messages.loginSuccess'));
-          router.push('/');
+          router.push(takeAfterAuth('/'));
         }
 
         if (response?.user) {

@@ -556,11 +556,17 @@ $shadow: 0 8px 28px rgba(14, 46, 91, 0.08);
   }
 }
 
+.winter {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 720px;
+}
+
 .winterCard {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-top: 14px;
   padding: 14px 16px;
   border-radius: 18px;
   background: linear-gradient(135deg, #eef6ff 0%, #f6fbff 100%);
@@ -640,6 +646,109 @@ $shadow: 0 8px 28px rgba(14, 46, 91, 0.08);
   }
 }
 
+.levelsTitle {
+  margin: 6px 0 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: #0f2547;
+}
+
+.levels {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+
+  @media (max-width: 640px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.levelsOff {
+  opacity: 0.5;
+}
+
+.level {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 10px 14px;
+  border: 1.5px solid #d6e6f8;
+  border-radius: 18px;
+  background: #fff;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+
+  &:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px -14px rgba(59, 130, 196, 0.6);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #3b82c4;
+    outline-offset: 2px;
+  }
+}
+
+.levelActive {
+  border-color: #3b82c4;
+  box-shadow: 0 0 0 3px rgba(59, 130, 196, 0.18);
+}
+
+.levelSky {
+  position: relative;
+  display: block;
+  height: 64px;
+  margin-bottom: 6px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #2b4d7e 0%, #5b86bd 100%);
+
+  i {
+    position: absolute;
+    top: -6px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #fff;
+    animation: levelFall 2s linear infinite;
+  }
+}
+
+.levelDrift {
+  position: absolute;
+  left: -6%;
+  right: -6%;
+  bottom: -2px;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  background: linear-gradient(180deg, #fff 0%, #dbe8f7 100%);
+}
+
+.levelName {
+  font-size: 15px;
+  font-weight: 700;
+  color: #0f2547;
+}
+
+.levelText {
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: #5b6b80;
+}
+
+@keyframes levelFall {
+  to {
+    transform: translate(10px, 76px);
+  }
+}
+
 @keyframes winterSpin {
   to {
     transform: rotate(360deg);
@@ -654,7 +763,8 @@ $shadow: 0 8px 28px rgba(14, 46, 91, 0.08);
   .guestCard,
   .spin,
   .winterCard,
-  .winterIcon svg {
+  .winterIcon svg,
+  .levelSky i {
     animation: none;
   }
 }

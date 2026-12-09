@@ -7,6 +7,7 @@ import CloseRegister from '@/components/ui/auth/closeregister';
 import Button from '@/components/ui/auth/AuthButton';
 import { useResendActivationCode, useVerifyRegistration } from '@/lib/auth/hooks/hooks';
 import { useTranslation } from 'react-i18next';
+import { takeAfterAuth } from '@/lib/auth/afterAuth';
 
 export function CodeVerifyContent() {
   const { t } = useTranslation();
@@ -166,7 +167,7 @@ export function CodeVerifyContent() {
       
       toast.success(t('codeVerify.messages.codeConfirmed'));
       
-      setTimeout(() => router.push('/'), 1500);
+      setTimeout(() => router.push(takeAfterAuth('/')), 1500);
       
     } catch (error) {
       console.error('❌ Ошибка:', error);

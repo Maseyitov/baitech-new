@@ -1,7 +1,7 @@
 .product-card {
   background: #F5F7FA;
   border: 1px solid #E5E5E5;
-  border-radius: 8px;
+  border-radius: 14px;
   padding: 13px;
   height: 100%;
   display: flex;
@@ -42,7 +42,7 @@
     align-items: center;
     justify-content: center;
     margin-bottom: 15px;
-    border-radius: 8px;
+    border-radius: 12px;
     overflow: hidden;
     background: white;
 
@@ -85,7 +85,9 @@
     -webkit-line-clamp: 2;
     overflow: hidden;
     overflow-wrap: anywhere;
-    min-height: 38px;
+    // Всегда две строки: карточки в ряду одинаковые, кнопки на одной линии
+    height: 2.7em;
+    flex-shrink: 0;
 
     &:hover {
       text-decoration: underline;
@@ -99,12 +101,12 @@
     color: #5E5E5E;
     margin: 2px 0 0;
     padding: 0;
-    min-height: 36px;
-    max-height: 54px;
+    height: 2.7em;
+    flex-shrink: 0;
     line-height: 1.35;
     display: -webkit-box;
     -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
+    -webkit-line-clamp: 2;
     overflow: hidden;
     overflow-wrap: anywhere;
     word-break: break-word;
@@ -114,6 +116,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    margin-top: auto;
     padding-top: 5px;
   }
 
@@ -476,4 +479,9 @@
 
 .product-card__whatsapp--full {
   margin-top: 0;
+}
+
+// В тёмной теме фон под фото белый, как у самих фото товаров
+html[data-theme="dark"] .product-card__image {
+  background: #fff;
 }

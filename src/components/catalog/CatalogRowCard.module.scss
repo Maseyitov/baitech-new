@@ -389,3 +389,9 @@ $border: #e7ebf1;
     transition: none;
   }
 }
+
+// В тёмной теме фон под фото белый, как у самих фото товаров
+:global(html[data-theme="dark"]) .imageBox {
+  background: #fff;
+  border-color: #2c374a;
+}

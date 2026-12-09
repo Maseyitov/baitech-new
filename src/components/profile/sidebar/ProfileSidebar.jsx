@@ -32,8 +32,11 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { getAccessToken } from "@/lib/cart/api/guestOrder";
 import {
+  SNOW_LEVELS,
   setSnowEnabled,
+  setSnowLevel,
   useSnowEnabled,
+  useSnowLevel,
   useWinterSeason,
 } from "@/lib/winter/winter";
 import styles from "../Profile.module.scss";
@@ -48,7 +51,14 @@ const TABS = [
   { id: "bonuses", label: "profile.menu.bonuses", icon: Gift },
   { id: "dealer", label: "profile.menu.dealer", icon: Handshake },
 ];
-const TAB_IDS = TABS.map((tab) => tab.id);
+// Зимой появляется вкладка с настройками снега
+const WINTER_TAB = {
+  id: "winter",
+  label: "profile.menu.winter",
+  icon: Snowflake,
+};
+const TAB_IDS = [...TABS.map((tab) => tab.id), WINTER_TAB.id];
+const SNOW_LEVEL_FLAKES = { light: 3, normal: 6, blizzard: 11 };
 
 const initialsOf = (profile) =>
   [profile?.name, profile?.surname]
@@ -90,6 +100,8 @@ export default function SidebarApp() {
   const patchMutation = usePatchProfile();
   const isWinter = useWinterSeason();
   const snowEnabled = useSnowEnabled();
+  const snowLevel = useSnowLevel();
+  const tabs = isWinter ? [...TABS, WINTER_TAB] : TABS;
 
   const [profileForm, setProfileForm] = useState({
     name: "",
@@ -111,7 +123,10 @@ export default function SidebarApp() {
 
   // Открытая вкладка хранится в адресе (?tab=...), чтобы работали ссылки и «Назад»
   const tabParam = searchParams.get("tab");
-  const activePage = TAB_IDS.includes(tabParam) ? tabParam : "profile";
+  const activePage =
+    TAB_IDS.includes(tabParam) && (tabParam !== "winter" || isWinter)
+      ? tabParam
+      : "profile";
 
   // На телефоне меню — горизонтальная лента: подкручиваем к открытой вкладке
   const menuRef = useRef(null);
@@ -191,7 +206,7 @@ export default function SidebarApp() {
     );
   }
 
-  const activeTab = TABS.find((tab) => tab.id === activePage) || TABS[0];
+  const activeTab = tabs.find((tab) => tab.id === activePage) || TABS[0];
   const fullName = [profile?.name, profile?.surname].filter(Boolean).join(" ");
 
   const renderProfileForm = () =>
@@ -302,6 +317,80 @@ export default function SidebarApp() {
     );
   };
 
+  const renderWinter = () => (
+    <div className={styles.winter}>
+      <div className={styles.winterCard}>
+        <span className={styles.winterIcon}>
+          <Snowflake size={20} />
+        </span>
+        <div className={styles.winterText}>
+          <p className={styles.winterTitle}>
+            {t("profile.account.winter.title")}
+          </p>
+          <p className={styles.winterNote}>
+            {t("profile.account.winter.season")}
+          </p>
+        </div>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={snowEnabled}
+          aria-label={t("profile.account.winter.title")}
+          className={`${styles.switch} ${snowEnabled ? styles.switchOn : ""}`}
+          onClick={() => setSnowEnabled(!snowEnabled)}
+        >
+          <span />
+        </button>
+      </div>
+
+      <p className={styles.levelsTitle}>
+        {t("profile.account.winter.levelTitle")}
+      </p>
+      <div
+        className={`${styles.levels} ${snowEnabled ? "" : styles.levelsOff}`}
+        role="radiogroup"
+        aria-label={t("profile.account.winter.levelTitle")}
+      >
+        {SNOW_LEVELS.map((level) => {
+          const active = snowLevel === level;
+          return (
+            <button
+              key={level}
+              type="button"
+              role="radio"
+              aria-checked={active}
+              disabled={!snowEnabled}
+              className={`${styles.level} ${active ? styles.levelActive : ""}`}
+              onClick={() => setSnowLevel(level)}
+            >
+              <span className={styles.levelSky} aria-hidden="true">
+                {Array.from({ length: SNOW_LEVEL_FLAKES[level] }, (_, i) => (
+                  <i
+                    key={i}
+                    style={{
+                      left: `${((i * 37) % 90) + 5}%`,
+                      animationDelay: `${(i * 0.37) % 2}s`,
+                    }}
+                  />
+                ))}
+                <b
+                  className={styles.levelDrift}
+                  style={{ height: `${SNOW_LEVEL_FLAKES[level] / 1.4 + 3}px` }}
+                />
+              </span>
+              <span className={styles.levelName}>
+                {t(`profile.account.winter.levels.${level}.title`)}
+              </span>
+              <span className={styles.levelText}>
+                {t(`profile.account.winter.levels.${level}.text`)}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+
   const renderPageContent = () => {
     switch (activeTab.id) {
       case "profile":
@@ -320,6 +409,8 @@ export default function SidebarApp() {
         return renderBonuses();
       case "dealer":
         return <DealerTab profile={profile} />;
+      case "winter":
+        return renderWinter();
       default:
         return null;
     }
@@ -376,7 +467,7 @@ export default function SidebarApp() {
             className={styles.menu}
             aria-label={t("profile.account.title")}
           >
-            {TABS.map((tab) => {
+            {tabs.map((tab) => {
               const Icon = tab.icon;
               const isActive = tab.id === activeTab.id;
               return (
@@ -402,31 +493,6 @@ export default function SidebarApp() {
             </button>
           </nav>
 
-          {isWinter && (
-            <div className={styles.winterCard}>
-              <span className={styles.winterIcon}>
-                <Snowflake size={20} />
-              </span>
-              <div className={styles.winterText}>
-                <p className={styles.winterTitle}>
-                  {t("profile.account.winter.title")}
-                </p>
-                <p className={styles.winterNote}>
-                  {t("profile.account.winter.season")}
-                </p>
-              </div>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={snowEnabled}
-                aria-label={t("profile.account.winter.title")}
-                className={`${styles.switch} ${snowEnabled ? styles.switchOn : ""}`}
-                onClick={() => setSnowEnabled(!snowEnabled)}
-              >
-                <span />
-              </button>
-            </div>
-          )}
         </aside>
 
         <main className={styles.content}>

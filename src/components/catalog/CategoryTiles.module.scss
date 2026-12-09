@@ -153,7 +153,7 @@
   padding: 14px;
   background: #fff;
   border: 1px solid #e0e0e0;
-  border-radius: 8px;
+  border-radius: 14px;
   overflow: hidden;
   transition:
     border-color 0.15s,
@@ -163,6 +163,7 @@
     max-width: 100%;
     max-height: 100%;
     object-fit: contain;
+    border-radius: 10px;
   }
 
   @media (max-width: 576px) {
@@ -364,4 +365,11 @@
   .rootArrow {
     transition: none;
   }
+}
+
+// В тёмной теме рамка с фото остаётся белой: фото товаров на белом фоне
+// не выглядят белыми квадратами на тёмной плитке
+:global(html[data-theme="dark"]) .imageBox {
+  background: #fff;
+  border-color: #2c374a;
 }
