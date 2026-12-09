@@ -146,8 +146,6 @@ const mapperForVar = (name) => {
   return null;
 };
 
-const VAR_RE = /var\(\s*(--[\w-]+)\s*(?:,[^)]*)?\)/g;
-
 // Переменные со всего проекта: стили часто объявляют их в одном файле, а используют в другом
 let projectVars = null;
 const loadProjectVars = () => {
@@ -174,15 +172,46 @@ const loadProjectVars = () => {
   return projectVars;
 };
 
-// Подставляет значения переменных: сначала из этого файла, потом из проекта
-const resolveVars = (value, vars, selector) =>
-  value.replace(VAR_RE, (match, name) => {
+// Подставляет значения переменных: сначала из этого файла, потом из проекта.
+// Скобки считаются с вложенностью: var(--a, var(--b)) разбирается целиком.
+const resolveVars = (value, vars, selector) => {
+  let out = "";
+  let i = 0;
+  while (i < value.length) {
+    const start = value.indexOf("var(", i);
+    if (start === -1) {
+      out += value.slice(i);
+      break;
+    }
+    out += value.slice(i, start);
+    let depth = 0;
+    let end = start + 3;
+    for (; end < value.length; end++) {
+      if (value[end] === "(") depth++;
+      else if (value[end] === ")" && --depth === 0) break;
+    }
+    if (end >= value.length) {
+      out += value.slice(start);
+      break;
+    }
+    const inner = value.slice(start + 4, end);
+    const comma = inner.indexOf(",");
+    const name = (comma === -1 ? inner : inner.slice(0, comma)).trim();
+    const fallback = comma === -1 ? null : inner.slice(comma + 1).trim();
     const list = vars.get(name) || loadProjectVars().get(name);
-    if (!list) return match;
-    const head = selector.trim().split(/[\s>+~,]/)[0];
-    const own = list.find((v) => v.head === head) || list[0];
-    return own.value;
-  });
+    if (list) {
+      const head = selector.trim().split(/[\s>+~,]/)[0];
+      const own = list.find((v) => v.head === head) || list[0];
+      out += own.value;
+    } else if (fallback && !fallback.includes("var(")) {
+      out += fallback;
+    } else {
+      out += value.slice(start, end + 1);
+    }
+    i = end + 1;
+  }
+  return out;
+};
 
 const mapperFor = (prop) => {
   if (prop.startsWith("--")) return mapperForVar(prop);
@@ -192,9 +221,9 @@ const mapperFor = (prop) => {
   return null;
 };
 
-const darkSelector = (sel) =>
-  sel
-    .split(",")
+// rule.selectors делит по запятым с учётом скобок и экранирования (\, в классах Tailwind)
+const darkSelector = (selectors) =>
+  selectors
     .map((part) => {
       const s = part.trim();
       if (!s) return s;
@@ -216,6 +245,9 @@ module.exports = () => ({
   postcssPlugin: "postcss-dark-theme",
   OnceExit(root) {
     // Файл со своей тёмной версией помечается комментарием /*! dark-theme: off */
+    // Сторонние стили (node_modules) не трогаем
+    const file = root.source?.input?.file || "";
+    if (/[\\/]node_modules[\\/]/.test(file)) return;
     let off = false;
     root.walkComments((comment) => {
       if (comment.text.includes("dark-theme: off")) off = true;
@@ -269,7 +301,7 @@ module.exports = () => ({
             decls.push(node.clone());
         });
       }
-      const selector = darkSelector(rule.selector);
+      const selector = darkSelector(rule.selectors);
       if (!selector) return;
       const clone = rule.clone({ selector, nodes: [] });
       clone.__dark = true;
