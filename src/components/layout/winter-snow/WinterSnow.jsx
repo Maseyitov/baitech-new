@@ -1,10 +1,31 @@
 "use client";
 import dynamic from "next/dynamic";
 import { useSyncExternalStore } from "react";
+import { usePathname } from "next/navigation";
 import { useSnowEnabled, useWinterSeason } from "@/lib/winter/winter";
 
 // Сам снег грузится отдельным файлом и только зимой
 const SnowCanvas = dynamic(() => import("./SnowCanvas"), { ssr: false });
+
+// В админке снега нет
+const ADMIN_PATHS = [
+  "/admin",
+  "/add-product",
+  "/edit-product",
+  "/camera",
+  "/courses",
+  "/order-table",
+  "/our-banner",
+  "/productss",
+  "/resalts",
+  "/setting-web",
+  "/stats",
+  "/users-table",
+];
+const isAdminPath = (path = "") =>
+  ADMIN_PATHS.some(
+    (p) => path === p || path.startsWith(`${p}/`) || path.startsWith(`${p}-`),
+  );
 
 const MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 const subscribeMotion = (callback) => {
@@ -14,6 +35,7 @@ const subscribeMotion = (callback) => {
 };
 
 export default function WinterSnow() {
+  const pathname = usePathname();
   const isWinter = useWinterSeason();
   const enabled = useSnowEnabled();
   const reducedMotion = useSyncExternalStore(
@@ -22,6 +44,7 @@ export default function WinterSnow() {
     () => true,
   );
 
-  if (!isWinter || !enabled || reducedMotion) return null;
+  if (!isWinter || !enabled || reducedMotion || isAdminPath(pathname))
+    return null;
   return <SnowCanvas />;
 }

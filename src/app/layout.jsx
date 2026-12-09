@@ -3,6 +3,7 @@ import "./globals.css";
 import QueryProvider from "../providers/QueryProvider";
 import I18nProvider from "../providers/I18nProvider";
 import ToastProvider from "../providers/ToastProvider";
+import WinterSnow from "../components/layout/winter-snow/WinterSnow";
 
 
 const geistSans = Geist({
@@ -121,7 +122,7 @@ export default function RootLayout({ children }) {
             {children}
           </QueryProvider>
         </I18nProvider>
-
+        <WinterSnow />
       </body>
     </html>
   );
