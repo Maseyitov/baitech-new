@@ -556,13 +556,105 @@ $shadow: 0 8px 28px rgba(14, 46, 91, 0.08);
   }
 }
 
+.winterCard {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #eef6ff 0%, #f6fbff 100%);
+  border: 1px solid #d6e6f8;
+  animation: fadeUp 0.5s ease both;
+}
+
+.winterIcon {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #fff;
+  color: #3b82c4;
+  box-shadow: 0 4px 12px rgba(59, 130, 196, 0.15);
+
+  svg {
+    animation: winterSpin 8s linear infinite;
+  }
+}
+
+.winterText {
+  flex: 1;
+  min-width: 0;
+}
+
+.winterTitle {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: #0f2547;
+}
+
+.winterNote {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: #5b6b80;
+}
+
+.switch {
+  position: relative;
+  flex-shrink: 0;
+  width: 46px;
+  height: 26px;
+  border: 0;
+  border-radius: 999px;
+  background: #c9d3df;
+  cursor: pointer;
+  transition: background 0.25s ease;
+
+  span {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 2px 6px rgba(15, 37, 71, 0.25);
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #3b82c4;
+    outline-offset: 2px;
+  }
+}
+
+.switchOn {
+  background: #3b82c4;
+
+  span {
+    transform: translateX(20px);
+  }
+}
+
+@keyframes winterSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .sidebar,
   .content,
   .contentHeader,
   .contentBody,
   .guestCard,
-  .spin {
+  .spin,
+  .winterCard,
+  .winterIcon svg {
     animation: none;
   }
 }

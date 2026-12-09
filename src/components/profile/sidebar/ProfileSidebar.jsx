@@ -13,6 +13,7 @@ import {
   ShieldCheck,
   Loader2,
   Sparkles,
+  Snowflake,
 } from "lucide-react";
 import ChangePassword from "../change-password/ChangePassword";
 import OrderHistory from "../order-history/HistoryOrders";
@@ -30,6 +31,11 @@ import { toast } from "react-hot-toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { getAccessToken } from "@/lib/cart/api/guestOrder";
+import {
+  setSnowEnabled,
+  useSnowEnabled,
+  useWinterSeason,
+} from "@/lib/winter/winter";
 import styles from "../Profile.module.scss";
 
 const TABS = [
@@ -82,6 +88,8 @@ export default function SidebarApp() {
   const bonusBalance = Number(profile?.bonus_balance ?? 0);
 
   const patchMutation = usePatchProfile();
+  const isWinter = useWinterSeason();
+  const snowEnabled = useSnowEnabled();
 
   const [profileForm, setProfileForm] = useState({
     name: "",
@@ -393,6 +401,32 @@ export default function SidebarApp() {
               <span>{t("profile.account.logout")}</span>
             </button>
           </nav>
+
+          {isWinter && (
+            <div className={styles.winterCard}>
+              <span className={styles.winterIcon}>
+                <Snowflake size={20} />
+              </span>
+              <div className={styles.winterText}>
+                <p className={styles.winterTitle}>
+                  {t("profile.account.winter.title")}
+                </p>
+                <p className={styles.winterNote}>
+                  {t("profile.account.winter.season")}
+                </p>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={snowEnabled}
+                aria-label={t("profile.account.winter.title")}
+                className={`${styles.switch} ${snowEnabled ? styles.switchOn : ""}`}
+                onClick={() => setSnowEnabled(!snowEnabled)}
+              >
+                <span />
+              </button>
+            </div>
+          )}
         </aside>
 
         <main className={styles.content}>
