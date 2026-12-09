@@ -9,8 +9,8 @@ export default function CategorySeoText({ text }) {
 
   return (
     <section
-      className="xl:p-[0px] p-[20px]"
-      style={{ maxWidth: "1279px", margin: "0 auto 50px", color: "#00162acc", fontSize: "15px", lineHeight: 1.6 }}
+      className="xl:p-[0px] p-[20px] text-[#00162acc]"
+      style={{ maxWidth: "1279px", margin: "0 auto 50px", fontSize: "15px", lineHeight: 1.6 }}
     >
       {paragraphs.map((p, i) => (
         <p key={i} style={{ marginBottom: "12px", whiteSpace: "pre-line" }}>

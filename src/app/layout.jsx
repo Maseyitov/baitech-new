@@ -4,6 +4,7 @@ import QueryProvider from "../providers/QueryProvider";
 import I18nProvider from "../providers/I18nProvider";
 import ToastProvider from "../providers/ToastProvider";
 import WinterSnow from "../components/layout/winter-snow/WinterSnow";
+import { THEME_INIT_SCRIPT } from "../lib/theme/theme";
 
 
 const geistSans = Geist({
@@ -111,6 +112,9 @@ const localBusinessJsonLd = {
 export default function RootLayout({ children }) {
   return (
     <html lang="ru" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body className={`${geistSans.variable} ${geistMono.variable} ${sora.variable}`}>
         <script
           type="application/ld+json"

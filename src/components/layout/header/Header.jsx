@@ -1,7 +1,9 @@
 ﻿"use client";
 import "./style.scss";
 import Image from "next/image";
+import ThemeToggle from "./ThemeToggle";
 import logo from "../../../../assets/svg/logo.svg";
+import logoLight from "../../../../assets/svg/baitech-logo.svg";
 import {
   FiSearch,
   FiUser,
@@ -145,9 +147,26 @@ export default function Header() {
           <div>
             {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- логотип: полная загрузка главной, как было */}
             <a href="/" aria-label="Байтех — на главную">
-              <Image src={logo} alt="Байтех" width={150} height={50} priority />
+              <Image
+                src={logo}
+                alt="Байтех"
+                width={150}
+                height={50}
+                priority
+                className="header__logo-day"
+              />
+              <Image
+                src={logoLight}
+                alt=""
+                aria-hidden="true"
+                width={150}
+                height={50}
+                className="header__logo-night"
+              />
             </a>
           </div>
+
+          <ThemeToggle />
 
           <div className="contacts-wrapper" ref={contactsRef}>
             <button

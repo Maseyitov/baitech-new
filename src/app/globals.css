@@ -114,3 +114,57 @@ input {
     animation: none;
   }
 }
+
+/* ---------- Тёмная тема ----------
+   Тёмные версии правил создаёт postcss-dark-theme.cjs при сборке.
+   Здесь — основа страницы и утилиты Tailwind, которые берут цвета из переменных. */
+html[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+html[data-theme="dark"] body {
+  background: #0d131d;
+  color: #dfe6ef;
+}
+
+html[data-theme="dark"] .bg-white { background-color: #151c28; }
+html[data-theme="dark"] .bg-gray-50 { background-color: #121924; }
+html[data-theme="dark"] .bg-gray-100 { background-color: #18202d; }
+html[data-theme="dark"] .bg-gray-200 { background-color: #1f2836; }
+html[data-theme="dark"] .hover\:bg-gray-50:hover,
+html[data-theme="dark"] .hover\:bg-gray-100:hover { background-color: #1f2836; }
+html[data-theme="dark"] .text-black { color: #e6ebf2; }
+html[data-theme="dark"] .text-gray-900 { color: #e3e8ef; }
+html[data-theme="dark"] .text-gray-800 { color: #d4dbe5; }
+html[data-theme="dark"] .text-gray-700 { color: #c3ccd8; }
+html[data-theme="dark"] .text-gray-600 { color: #aeb8c7; }
+html[data-theme="dark"] .text-gray-500 { color: #9aa6b8; }
+html[data-theme="dark"] .text-gray-400 { color: #8a96a8; }
+html[data-theme="dark"] .border-gray-100,
+html[data-theme="dark"] .border-gray-200 { border-color: #263042; }
+html[data-theme="dark"] .border-gray-300 { border-color: #2f3a4d; }
+html[data-theme="dark"] .bg-blue-50 { background-color: #13213a; }
+html[data-theme="dark"] .bg-red-50,
+html[data-theme="dark"] .hover\:bg-red-50:hover { background-color: #2a1619; }
+html[data-theme="dark"] .border-blue-200 { border-color: #24416b; }
+html[data-theme="dark"] .border-red-200 { border-color: #5a2a30; }
+html[data-theme="dark"] .text-slate-800 { color: #d4dbe5; }
+html[data-theme="dark"] .hover\:text-gray-700:hover,
+html[data-theme="dark"] .hover\:text-gray-600:hover { color: #e3e8ef; }
+html[data-theme="dark"] .from-gray-300 { --tw-gradient-from: #273142; }
+html[data-theme="dark"] .to-gray-200 { --tw-gradient-to: #1f2836; }
+
+/* Плавная смена цветов там, где нет круговой анимации */
+html.theme-fade,
+html.theme-fade * {
+  transition:
+    background-color 0.4s ease,
+    color 0.4s ease,
+    border-color 0.4s ease !important;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}

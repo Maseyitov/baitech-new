@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import s from '@/components/seo-landing/SeoLanding.module.css';
 
 export const metadata = {
   title: 'Видеонаблюдение в Бишкеке — камеры для дома и бизнеса',
@@ -23,35 +24,35 @@ export const metadata = {
 
 export default function VideoSurveillanceLandingPage() {
   return (
-    <main style={{ maxWidth: 1200, margin: '0 auto', padding: '40px 20px 80px' }}>
-      <nav style={{ marginBottom: 24, color: '#475569', fontSize: 14 }}>
+    <main className={s.page}>
+      <nav className={s.crumbs}>
         <Link href="/">Главная</Link>
         {' / '}
         <span>Видеонаблюдение</span>
       </nav>
 
-      <h1 style={{ fontSize: 'clamp(2rem, 4vw, 3.5rem)', lineHeight: 1.1, marginBottom: 20, color: '#0f172a' }}>
+      <h1 className={s.title}>
         Видеонаблюдение в Бишкеке для дома, офиса и бизнеса
       </h1>
 
-      <p style={{ fontSize: 18, lineHeight: 1.7, color: '#334155', marginBottom: 28 }}>
+      <p className={s.lead}>
         Установка видеонаблюдения в Бишкеке под ключ — от выбора камер до настройки записи,
         удалённого доступа и интеграции с системами безопасности. Мы помогаем подобрать решение под
         ваши задачи: домашняя безопасность, офис, склад, производство и коммерческие объекты.
       </p>
 
-      <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 40 }}>
-        <Link href="/catalog/cameras" style={{ background: '#0E2E5B', color: '#fff', padding: '12px 18px', borderRadius: 10, textDecoration: 'none' }}>
+      <div className={s.actions}>
+        <Link href="/catalog/cameras" className={s.btnPrimary}>
           Смотреть камеры
         </Link>
-        <Link href="/solution" style={{ background: '#e2e8f0', color: '#0f172a', padding: '12px 18px', borderRadius: 10, textDecoration: 'none' }}>
+        <Link href="/solution" className={s.btnSecondary}>
           Все решения
         </Link>
       </div>
 
-      <section style={{ marginBottom: 36 }}>
-        <h2 style={{ fontSize: 28, marginBottom: 14, color: '#0f172a' }}>Что включает система видеонаблюдения</h2>
-        <ul style={{ fontSize: 18, lineHeight: 1.8, color: '#334155', paddingLeft: 20 }}>
+      <section className={s.section}>
+        <h2 className={s.sectionTitle}>Что включает система видеонаблюдения</h2>
+        <ul className={s.list}>
           <li>IP-камеры и уличные камеры для наружного наблюдения;</li>
           <li>видеорегистраторы и хранение данных в облаке или локально;</li>
           <li>удалённый доступ через смартфон и компьютер;</li>
@@ -60,8 +61,8 @@ export default function VideoSurveillanceLandingPage() {
       </section>
 
       <section>
-        <h2 style={{ fontSize: 28, marginBottom: 14, color: '#0f172a' }}>Почему выбирают Baitech</h2>
-        <p style={{ fontSize: 18, lineHeight: 1.7, color: '#334155' }}>
+        <h2 className={s.sectionTitle}>Почему выбирают Baitech</h2>
+        <p className={s.text}>
           Мы подбираем камеры видеонаблюдения с учётом объекта, уровня освещения, зоны покрытия и
           бюджета. Поддерживаем установку, настройку и дальнейшее обслуживание систем безопасности.
         </p>

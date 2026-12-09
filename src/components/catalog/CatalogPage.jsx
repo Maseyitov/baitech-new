@@ -475,7 +475,7 @@ function MobileFilterSheet({
               padding: "4px 16px 8px",
             }}
           >
-            <span style={{ fontWeight: 700, fontSize: 18, color: "#111" }}>
+            <span className="text-[#111]" style={{ fontWeight: 700, fontSize: 18 }}>
               {tr.filterTitle}
             </span>
             <button

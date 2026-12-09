@@ -1,6 +1,8 @@
 {
   "header": {
     "contact": "Контакты",
+    "themeDark": "Тёмная тема",
+    "themeLight": "Светлая тема",
     "phones": "Телефоны",
     "address": "Адрес",
     "socials": "Мы в соцсетях",

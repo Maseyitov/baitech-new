@@ -1,6 +1,8 @@
 {
   "header": {
     "contact": "Contacts",
+    "themeDark": "Dark theme",
+    "themeLight": "Light theme",
     "phones": "Phones",
     "address": "Address",
     "socials": "Social Media",

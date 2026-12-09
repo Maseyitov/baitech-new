@@ -1,6 +1,8 @@
 {
   "header": {
     "contact": "Байланыш",
+    "themeDark": "Караңгы тема",
+    "themeLight": "Жарык тема",
     "phones": "Телефондор",
     "address": "Дарек",
     "socials": "Биз соцтармактарда",

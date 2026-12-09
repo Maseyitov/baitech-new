@@ -845,3 +845,18 @@
     animation: none;
   }
 }
+
+// В тёмной теме — светлый логотип (тот же, что в подвале)
+.header__logo-night {
+  display: none !important;
+}
+
+html[data-theme="dark"] {
+  .header__logo-day {
+    display: none !important;
+  }
+
+  .header__logo-night {
+    display: block !important;
+  }
+}
