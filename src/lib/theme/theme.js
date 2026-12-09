@@ -1,12 +1,13 @@
 "use client";
 import { useSyncExternalStore } from "react";
+import { isWinterSeason } from "../winter/winter";
 
 const STORAGE_KEY = "theme";
 const EVENT = "theme-change";
 
 // Ставит тему до первой отрисовки, чтобы страница не мигала светлой.
 // Без выбора пользователя берём тему системы.
-export const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("${STORAGE_KEY}");if(t!=="dark"&&t!=="light"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.setAttribute("data-theme",t)}catch(e){document.documentElement.setAttribute("data-theme","light")}})();`;
+export const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("${STORAGE_KEY}");if(t!=="dark"&&t!=="light"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.setAttribute("data-theme",t)}catch(e){document.documentElement.setAttribute("data-theme","light")}try{var m=+new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Bishkek",month:"numeric"}).format(new Date());if(m===12||m<3)document.documentElement.setAttribute("data-season","winter")}catch(e){}})();`;
 
 const readTheme = () =>
   document.documentElement.getAttribute("data-theme") === "dark"
@@ -102,9 +103,14 @@ export const guardTheme = () => {
   const root = document.documentElement;
   const restore = () => {
     if (!root.getAttribute("data-theme")) apply(wantedTheme());
+    if (isWinterSeason() && root.getAttribute("data-season") !== "winter")
+      root.setAttribute("data-season", "winter");
   };
   restore();
   const observer = new MutationObserver(restore);
-  observer.observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+  observer.observe(root, {
+    attributes: true,
+    attributeFilter: ["data-theme", "data-season"],
+  });
   return () => observer.disconnect();
 };

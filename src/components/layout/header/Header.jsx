@@ -2,6 +2,7 @@
 import "./style.scss";
 import Image from "next/image";
 import ThemeToggle from "./ThemeToggle";
+import WinterLogo from "../winter-logo/WinterLogo";
 import logo from "../../../../assets/svg/logo.svg";
 import logoLight from "../../../../assets/svg/baitech-logo.svg";
 import {
@@ -159,7 +160,7 @@ export default function Header() {
                 width={150}
                 height={50}
                 priority
-                className="header__logo-day"
+                className="header__logo-day header__logo-plain"
               />
               <Image
                 src={logoLight}
@@ -167,8 +168,9 @@ export default function Header() {
                 aria-hidden="true"
                 width={150}
                 height={50}
-                className="header__logo-night"
+                className="header__logo-night header__logo-plain"
               />
+              <WinterLogo className="header__logo-winter" />
             </a>
           </div>
 

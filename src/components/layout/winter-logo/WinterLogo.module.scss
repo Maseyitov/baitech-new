@@ -1,0 +1,92 @@
+.logo {
+  position: relative;
+  display: block;
+  aspect-ratio: 2000 / 839;
+  user-select: none;
+  pointer-events: none;
+
+  img {
+    position: absolute;
+    display: block;
+    max-width: none;
+    height: auto;
+    margin: 0;
+  }
+}
+
+.day,
+.night {
+  inset: 0;
+  width: 100%;
+}
+
+.night {
+  visibility: hidden;
+}
+
+:global(html[data-theme="dark"]) .logo,
+.dark {
+  .day {
+    visibility: hidden;
+  }
+
+  .night {
+    visibility: visible;
+  }
+}
+
+.toy {
+  animation: swing 3s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.hat {
+  transform-origin: 82% 92%;
+  animation: hat 7s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes swing {
+  from {
+    transform: rotate(9deg);
+  }
+
+  to {
+    transform: rotate(-9deg);
+  }
+}
+
+@keyframes hat {
+  0%,
+  58%,
+  100% {
+    transform: none;
+  }
+
+  68% {
+    transform: translate(-2%, -24%) rotate(-11deg);
+  }
+
+  76% {
+    transform: translate(-2%, -26%) rotate(-8deg);
+  }
+
+  86% {
+    transform: none;
+  }
+
+  90% {
+    transform: translateY(-5%);
+  }
+
+  94% {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toy,
+  .hat {
+    animation: none;
+  }
+}

@@ -895,3 +895,31 @@ html[data-theme="dark"] .header .header__search {
     color: #c3ccd8;
   }
 }
+
+// Зимой (декабрь–февраль) — новогодний логотип с анимацией
+.header .header__logo .header__logo-winter {
+  display: none;
+  width: 150px;
+  flex-shrink: 0;
+
+  // Общие правила картинок лого (фикс. ширина/высота на мобильных) сюда не относятся
+  img {
+    width: 100%;
+    height: auto;
+    margin: 0;
+  }
+
+  @media (max-width: 768px) {
+    width: 110px;
+  }
+}
+
+html[data-season="winter"] .header__logo {
+  .header__logo-plain {
+    display: none !important;
+  }
+
+  .header__logo-winter {
+    display: block;
+  }
+}
