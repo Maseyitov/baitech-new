@@ -182,7 +182,7 @@ function PartnerItem({ partner, hidden }) {
             alt=""
             width={160}
             height={160}
-            quality={90}
+            quality={80}
             draggable={false}
             style={{
               objectFit: partner.fit || "contain",
