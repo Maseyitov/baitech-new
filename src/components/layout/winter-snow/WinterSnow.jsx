@@ -10,6 +10,10 @@ import {
 
 // Сам снег грузится отдельным файлом и только зимой
 const SnowCanvas = dynamic(() => import("./SnowCanvas"), { ssr: false });
+// Снеговик живёт на кнопках главной страницы
+const Snowman = dynamic(() => import("./Snowman"), { ssr: false });
+// Гринч и Олаф, которые иногда выглядывают из-за края экрана
+const Peekers = dynamic(() => import("./Peekers"), { ssr: false });
 
 // В админке снега нет
 const ADMIN_PATHS = [
@@ -51,5 +55,11 @@ export default function WinterSnow() {
 
   if (!isWinter || !enabled || reducedMotion || isAdminPath(pathname))
     return null;
-  return <SnowCanvas level={level} />;
+  return (
+    <>
+      <SnowCanvas level={level} />
+      {pathname === "/" && <Snowman />}
+      <Peekers />
+    </>
+  );
 }

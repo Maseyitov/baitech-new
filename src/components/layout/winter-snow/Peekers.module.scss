@@ -1,0 +1,23 @@
+/*! dark-theme: off */
+// Слой для выглядывающих персонажей: поверх страницы, но клики проходят насквозь
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: 890; // под падающим снегом (900) и шапкой
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.peeker {
+  position: absolute;
+  visibility: hidden;
+  will-change: transform;
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    user-select: none;
+    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.25));
+  }
+}

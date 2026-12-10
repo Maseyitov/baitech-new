@@ -153,7 +153,7 @@ export default function NavItem() {
 
   return (
     <>
-      <nav className={`${styles.navContainer} container`}>
+      <nav className={`${styles.navContainer} container`} data-snowman-row="">
         {menuItems.map((item, index) =>
           item.isCatalog ? (
             <button

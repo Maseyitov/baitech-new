@@ -1,7 +1,7 @@
 .logo {
   position: relative;
   display: block;
-  aspect-ratio: 2000 / 839;
+  aspect-ratio: 2000 / 867;
   user-select: none;
   pointer-events: none;
 
@@ -48,11 +48,11 @@
 
 @keyframes swing {
   from {
-    transform: rotate(9deg);
+    transform: rotate(6deg);
   }
 
   to {
-    transform: rotate(-9deg);
+    transform: rotate(-6deg);
   }
 }
 

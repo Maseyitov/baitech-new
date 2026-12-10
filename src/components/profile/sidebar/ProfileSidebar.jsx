@@ -40,6 +40,7 @@ import {
   useSnowLevel,
   useWinterSeason,
 } from "@/lib/winter/winter";
+import SnowmanStatus from "../snowman/SnowmanStatus";
 import styles from "../Profile.module.scss";
 
 const TABS = [
@@ -399,6 +400,8 @@ export default function SidebarApp() {
           );
         })}
       </div>
+
+      <SnowmanStatus snowEnabled={snowEnabled} />
     </div>
   );
 

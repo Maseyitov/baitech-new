@@ -836,6 +836,20 @@
           "light": { "title": "Light", "text": "A few flakes, almost no snow piles up" },
           "normal": { "title": "Normal", "text": "Calm snowfall, drifts grow slowly" },
           "blizzard": { "title": "Blizzard", "text": "Lots of snow and wind, drifts grow fast" }
+        },
+        "snowman": {
+          "title": "Snowman",
+          "alive": "Walking on the buttons of the home page",
+          "noSnow": "Appears on the home page when snow is on",
+          "dead": "Broke apart. Will be rebuilt in {{time}}",
+          "falls": "Falls in a row",
+          "fallsOf": "{{n}} of {{total}}",
+          "mood": "Mood",
+          "kind": "Friendly",
+          "offended": "Offended — will come back red",
+          "cooling": "Angry, calms down in {{time}}",
+          "hours": "{{h}} h {{m}} min",
+          "hint": "Drop him off the buttons 3 times and he gets offended: he comes back red, won't let you pick him up and slowly turns white again over a day."
         }
       },
       "logout": "Log out",
