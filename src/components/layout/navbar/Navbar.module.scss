@@ -104,6 +104,29 @@ $green-border: #2f9e74; // рамка при наведении
   }
 }
 
+// В тёмной теме активная кнопка такая же зелёная, как в светлой
+// (без этого плагин тёмной темы приглушил бы её до тёмного оттенка)
+:global(html[data-theme="dark"]) .navItemActive {
+  background-color: $green;
+  border-color: $green;
+  box-shadow: 0 4px 14px rgba(0, 166, 81, 0.35);
+
+  .label,
+  .icon {
+    color: $active-text;
+  }
+
+  &:hover {
+    background-color: color.adjust($green, $lightness: -5%);
+    border-color: color.adjust($green, $lightness: -5%);
+
+    .label,
+    .icon {
+      color: $active-text;
+    }
+  }
+}
+
 .navItemCatalog {
   display: flex;
   align-items: center;
