@@ -151,10 +151,12 @@
       }
     }
 
+    // Ширина по содержимому: рядом с лого стоит переключатель темы,
+    // при фиксированной ширине он наезжал на кнопку поиска
     @media (max-width: 768px) {
-      width: 110px;
       min-width: 110px;
       height: 44px;
+      gap: 10px;
     }
   }
 
@@ -921,5 +923,64 @@ html[data-season="winter"] .header__logo {
 
   .header__logo-winter {
     display: block;
+  }
+}
+
+// Узкие телефоны: рядом с лого стоит переключатель темы — ужимаем отступы,
+// чтобы поиск, язык, Instagram, корзина и профиль помещались в одну строку
+@media (max-width: 480px) {
+  .header .header__logo {
+    gap: 8px;
+  }
+
+  .header .header__icons {
+    gap: 10px;
+  }
+
+  .header .language-selector .language-button {
+    padding: 6px 8px;
+
+    > svg:first-child {
+      display: none; // значок «перевод»: язык и так видно по «RU»
+    }
+  }
+}
+
+@media (max-width: 400px) {
+  .header .header__logo > button {
+    zoom: 0.85;
+  }
+}
+
+@media (max-width: 375px) {
+  .header .header__container {
+    gap: 8px;
+  }
+
+  .header .header__icons {
+    gap: 8px;
+  }
+
+  .header .header__logo {
+    min-width: 100px;
+
+    > div img,
+    .header__logo-winter {
+      width: 100px;
+    }
+
+    > div img {
+      height: 40px;
+    }
+  }
+
+  .header .language-selector .language-button {
+    padding: 6px;
+  }
+}
+
+@media (max-width: 340px) {
+  .header .header__instagram {
+    display: none;
   }
 }
