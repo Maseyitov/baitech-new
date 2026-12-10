@@ -7,7 +7,8 @@ import { useSyncExternalStore } from "react";
 const KEY = "winter_snowman";
 const EVENT = "winter-snowman-change";
 
-export const RESPAWN_MS = 30 * 60 * 1000; // уронили — вернётся через 30 минут
+// Уронили — вернётся через 5, 10, затем 15 минут (1-е, 2-е, 3-е падение подряд)
+const RESPAWN_MIN = [5, 10, 15];
 export const COOL_MS = 24 * 60 * 60 * 1000; // обида проходит за сутки
 export const FALLS_TO_ANGER = 3;
 const FALLS_FORGET_MS = 24 * 60 * 60 * 1000; // сутки без падений — счёт с нуля
@@ -36,7 +37,8 @@ export const recordSnowmanFall = (now = Date.now()) => {
   const state = load();
   let falls = now - state.lastFall > FALLS_FORGET_MS ? 0 : state.falls;
   falls += 1;
-  const deadUntil = now + RESPAWN_MS;
+  const minutes = RESPAWN_MIN[Math.min(falls, RESPAWN_MIN.length) - 1];
+  const deadUntil = now + minutes * 60 * 1000;
   let { angrySince } = state;
   if (falls >= FALLS_TO_ANGER) {
     // Обиделся: вернётся красным и будет остывать сутки
