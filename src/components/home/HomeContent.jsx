@@ -106,6 +106,7 @@ function HomeInner() {
       key = localStorage.getItem(STORAGE_KEY) || DEFAULT_SECTION;
       name = localStorage.getItem(NAME_KEY);
     } catch {}
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage есть только в браузере: читаем после монтирования, иначе разметка разойдётся с серверной
     setSaved({ key, name });
   }, [categoryName]);
 

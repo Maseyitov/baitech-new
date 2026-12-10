@@ -55,9 +55,11 @@ export default function Header() {
   const queryClient = useQueryClient();
 
   // При переходе на другую страницу мобильный поиск закрывается
-  useEffect(() => {
+  const [searchPath, setSearchPath] = useState(pathname);
+  if (pathname !== searchPath) {
+    setSearchPath(pathname);
     setIsMobileSearchOpen(false);
-  }, [pathname]);
+  }
 
   useEffect(() => {
     const checkAuth = () => setIsAuth(!!getStoredToken());

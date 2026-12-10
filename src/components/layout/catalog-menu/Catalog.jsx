@@ -85,10 +85,19 @@ export default function Catalog({ onClose }) {
   }, []);
 
   // При смене категории правая часть прокручивается в начало, окно закрывается
+  const categoryId = currentCategory?.id;
+  const [shownCategoryId, setShownCategoryId] = useState(categoryId);
+  if (categoryId !== shownCategoryId) {
+    setShownCategoryId(categoryId);
+    setHoveredSub(null);
+    setSubBrands([]);
+    setPopupPos(null);
+  }
   useEffect(() => {
     if (contentRef.current) contentRef.current.scrollTop = 0;
-    closePopup();
-  }, [currentCategory?.id, closePopup]);
+    clearTimeout(hideTimer.current);
+    lastHoveredId.current = null;
+  }, [categoryId]);
 
   // Таймер не должен сработать после закрытия меню
   useEffect(() => () => clearTimeout(hideTimer.current), []);

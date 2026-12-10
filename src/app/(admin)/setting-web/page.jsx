@@ -18,18 +18,19 @@ const SettingWeb = () => {
     work_hours: '' 
   });
 
-  useEffect(() => {
-    if (settings) {
-      setFormData({
-        phone: settings.phone || '',
-        address: settings.address || '',
-        email: settings.email || '',
-        instagram: settings.instagram || '',
-        whatsapp: settings.whatsapp || '',
-        work_hours: settings.work_hours || ''
-      });
-    }
-  }, [settings]);
+  // Настройки загрузились или обновились — заполняем форму
+  const [formFor, setFormFor] = useState(null);
+  if (settings && settings !== formFor) {
+    setFormFor(settings);
+    setFormData({
+      phone: settings.phone || '',
+      address: settings.address || '',
+      email: settings.email || '',
+      instagram: settings.instagram || '',
+      whatsapp: settings.whatsapp || '',
+      work_hours: settings.work_hours || ''
+    });
+  }
 
   const handleChange = (e) => {
     const { name, value } = e.target;

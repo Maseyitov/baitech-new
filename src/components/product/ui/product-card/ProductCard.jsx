@@ -67,18 +67,23 @@ const ProductCard = ({ productId }) => {
   const isInCart = !!cartItem;
   const isAvailable = product?.is_available;
 
-  useEffect(() => {
-    if (cartItem?.quantity) {
-      setCount(cartItem.quantity);
-    }
-  }, [cartItem]);
+  // Количество берём из корзины, когда она обновилась
+  const [syncedItem, setSyncedItem] = useState(undefined);
+  if (cartItem !== syncedItem) {
+    setSyncedItem(cartItem);
+    if (cartItem?.quantity) setCount(cartItem.quantity);
+  }
 
-  useEffect(() => {
-    if (!product) return;
-    const imgs =
-      product.existing_images?.map((img) => img.image).filter(Boolean) || [];
-    setActiveImage(imgs[0] || PRODUCT_PLACEHOLDER);
-  }, [product]);
+  // Новый товар — показываем его первое фото
+  const [shownProduct, setShownProduct] = useState(undefined);
+  if (product !== shownProduct) {
+    setShownProduct(product);
+    if (product) {
+      const imgs =
+        product.existing_images?.map((img) => img.image).filter(Boolean) || [];
+      setActiveImage(imgs[0] || PRODUCT_PLACEHOLDER);
+    }
+  }
 
   const images =
     product?.existing_images?.map((img) => img.image).filter(Boolean) || [];

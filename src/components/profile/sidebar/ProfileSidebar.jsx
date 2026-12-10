@@ -112,16 +112,17 @@ export default function SidebarApp() {
     number: "",
   });
 
-  useEffect(() => {
-    if (profile) {
-      setProfileForm({
-        name: profile.name || "",
-        surname: profile.surname || "",
-        email: profile.email || "",
-        number: profile.number || "",
-      });
-    }
-  }, [profile]);
+  // Профиль загрузился или обновился — заполняем форму
+  const [formFor, setFormFor] = useState(null);
+  if (profile && profile !== formFor) {
+    setFormFor(profile);
+    setProfileForm({
+      name: profile.name || "",
+      surname: profile.surname || "",
+      email: profile.email || "",
+      number: profile.number || "",
+    });
+  }
 
   // Открытая вкладка хранится в адресе (?tab=...), чтобы работали ссылки и «Назад»
   const tabParam = searchParams.get("tab");

@@ -103,11 +103,12 @@ export function useSectionCategories(categories) {
 
   useEffect(() => {
     try {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage есть только в браузере: читаем после монтирования, иначе разметка разойдётся с серверной
       setSavedKey(localStorage.getItem(STORAGE_KEY) || DEFAULT_SECTION);
     } catch {}
   }, [pathname, urlCategory]);
 
-  const list = categories || [];
+  const list = useMemo(() => categories || [], [categories]);
 
   const sectionKey = useMemo(() => {
     if (pathname === "/" && urlCategory) {

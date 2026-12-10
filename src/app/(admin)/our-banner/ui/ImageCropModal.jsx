@@ -55,6 +55,7 @@ const ImageCropModal = ({ isOpen, setIsOpen, onSave, category, isUploading, init
 
   useEffect(() => {
     if (initialData && isOpen) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- форма заполняется данными баннера при открытии окна
       setDescription(initialData.description || "");
       const cat = initialData.category || category || "main";
       setSelectedCategory(cat);

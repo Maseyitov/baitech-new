@@ -70,9 +70,12 @@ export default function CatalogRowCard({
   );
   const isInCart = !!cartItem;
 
-  useEffect(() => {
+  // Количество берём из корзины, когда она обновилась
+  const [syncedItem, setSyncedItem] = useState(undefined);
+  if (cartItem !== syncedItem) {
+    setSyncedItem(cartItem);
     if (cartItem?.quantity) setCount(cartItem.quantity);
-  }, [cartItem]);
+  }
 
   const isAvailable = product?.is_available;
   const discount = Number(product?.discount || 0);

@@ -295,13 +295,16 @@ function MobileFilterSheet({
     max: priceRange.max,
   });
 
-  useEffect(() => {
+  // При каждом открытии черновик начинается с текущих фильтров
+  const [wasOpen, setWasOpen] = useState(isOpen);
+  if (isOpen !== wasOpen) {
+    setWasOpen(isOpen);
     if (isOpen) {
       setDraftCat(cat);
       setDraftFilters(selected);
       setDraftPrice({ min: priceRange.min, max: priceRange.max });
     }
-  }, [isOpen]);
+  }
 
   const draftProgressLeft =
     ((draftPrice.min - PRICE_MIN_LIMIT) /

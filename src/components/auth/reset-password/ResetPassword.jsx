@@ -15,16 +15,14 @@ export function ResetPasswordCodeContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   
-  const [email, setEmail] = useState('');
 
   const verifyCodeMutation = usePasswordResetVerify();
 
+  // Почта приходит в адресе страницы (?email=...)
+  const email = searchParams.get('email') || '';
+
   useEffect(() => {
-    const emailFromUrl = searchParams.get('email');
-    
-    if (emailFromUrl) {
-      setEmail(emailFromUrl);
-    } else {
+    if (!searchParams.get('email')) {
       toast.error(t('resetPasswordCode.messages.emailNotFound'));
       setTimeout(() => router.push('/forgot-password'), 2000);
     }

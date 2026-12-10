@@ -1,7 +1,8 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
+import { useHydrated } from "@/lib/useHydrated";
 
 const CALCULATOR_URL = "/calculator"; // ← адрес вашей страницы калькулятора
 
@@ -9,9 +10,7 @@ export default function FloatingCalculator({ href = CALCULATOR_URL }) {
   const router = useRouter();
   const [pressed, setPressed] = useState(false);
   const [ripples, setRipples] = useState([]);
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => setMounted(true), []);
+  const mounted = useHydrated();
 
   const handleClick = (e) => {
     const rect = e.currentTarget.getBoundingClientRect();

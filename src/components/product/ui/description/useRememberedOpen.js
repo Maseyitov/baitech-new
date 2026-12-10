@@ -42,6 +42,7 @@ export function useRememberedOpen(productId, block, defaultOpen = false) {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- сохранённое состояние блока — в localStorage, читаем в браузере после монтирования
     setReady(false);
     const saved =
       productId != null ? readAll()[String(productId)]?.[block] : undefined;

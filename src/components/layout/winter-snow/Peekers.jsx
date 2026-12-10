@@ -415,7 +415,13 @@ function PeekersLayer() {
             laughing = now;
             setFace(a, "laugh");
             bubble.textContent = pick(["хе-хе-хе!", "хи-хи!", "ха-ха!"]);
-            bubble.style.left = `${ax + (side === "left" ? -60 : 14)}px`;
+            // Облачко не должно выходить за край экрана (иначе прокрутка вбок)
+            const bw = bubble.offsetWidth;
+            const minX = window.scrollX + 6;
+            const maxX =
+              window.scrollX + document.documentElement.clientWidth - bw - 6;
+            const bx = ax + (side === "left" ? -bw - 8 : 14);
+            bubble.style.left = `${Math.max(minX, Math.min(maxX, bx))}px`;
             bubble.style.top = `${ay - H * 0.62}px`;
             bubble.classList.add(styles.bubbleOn);
           }
@@ -462,6 +468,10 @@ function PeekersLayer() {
       });
       cancelAnimationFrame(raf);
       bubble.classList.remove(styles.bubbleOn);
+      window.setTimeout(() => {
+        if (!bubble.classList.contains(styles.bubbleOn))
+          bubble.style.left = bubble.style.top = "0px";
+      }, 250);
 
       // Прячется
       const out = actor.animate(
