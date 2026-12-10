@@ -69,9 +69,30 @@ const isFree = (block, x, y) => {
   return !!el && el !== block && el.contains(block);
 };
 
-const BLOCK_TAGS = "div, a, button, section, article, li, img";
+const BLOCK_TAGS = "div, a, button, section, article, li";
 const SKIP =
   "header, footer, [role='dialog'], [aria-modal='true'], [data-snow-skip]";
+
+// Блок-«карточка»: скруглённый и со своим фоном, рамкой или тенью
+const isCard = (cs) => {
+  if ((parseFloat(cs.borderTopLeftRadius) || 0) < 6) return false;
+  const bg = cs.backgroundColor;
+  const hasBg =
+    (bg && bg !== "transparent" && !/rgba\(.*,\s*0\)$/.test(bg)) ||
+    cs.backgroundImage !== "none";
+  return hasBg || parseFloat(cs.borderTopWidth) > 0 || cs.boxShadow !== "none";
+};
+
+// Лежит внутри другой карточки (картинка, плашка, кнопка в карточке товара) —
+// из-за такого прятаться нелогично, только из-за самой карточки
+const insideCard = (el) => {
+  for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+    const r = p.getBoundingClientRect();
+    if (r.width > 900 || r.height > 720) return false;
+    if (isCard(getComputedStyle(p))) return true;
+  }
+  return false;
+};
 
 // Видимые блоки, за которыми можно спрятаться
 const findSpots = (height, sideWidth) => {
@@ -85,8 +106,9 @@ const findSpots = (height, sideWidth) => {
     if (r.left < 0 || r.right > vw || r.bottom < 0 || r.top > vh) continue;
     if (el.closest(SKIP)) continue;
     const cs = getComputedStyle(el);
-    if ((parseFloat(cs.borderTopLeftRadius) || 0) < 6) continue;
+    if (!isCard(cs)) continue;
     if (cs.visibility === "hidden" || Number(cs.opacity) < 0.9) continue;
+    if (insideCard(el)) continue;
     // Сверху: голова над верхним краем
     if (r.top > vh * 0.14 + height && r.top < vh - 50) {
       const xs = [0.3, 0.5, 0.7].map((f) => r.left + r.width * f);
@@ -109,13 +131,15 @@ const findSpots = (height, sideWidth) => {
       if (
         fitsRight &&
         isFree(el, r.right + 10, y1) &&
-        isFree(el, r.right + reach, y2)
+        isFree(el, r.right + reach, y2) &&
+        isFree(el, r.right + sideWidth, y1)
       )
         spots.push({ el, side: "right" });
       if (
         fitsLeft &&
         isFree(el, r.left - 10, y1) &&
-        isFree(el, r.left - reach, y2)
+        isFree(el, r.left - reach, y2) &&
+        isFree(el, r.left - sideWidth, y1)
       )
         spots.push({ el, side: "left" });
     }
