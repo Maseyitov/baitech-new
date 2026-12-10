@@ -183,7 +183,7 @@ function AnimatedSearchPlaceholder({ hidden }) {
 
   useEffect(() => {
     if (step !== -1) return;
-    setCount(0);
+    // первый кадр сам ставит 0: до задержки p = 0
     const delay = 700;
     const duration = 1200;
     const start = performance.now();
@@ -309,14 +309,19 @@ export default function SearchBox({
     [categoriesById, brandsById],
   );
 
-  useEffect(() => {
+  // Сменилась страница или запрос в адресе — поле берёт запрос из адреса
+  const urlKey = `${pathname}\n${urlQuery}`;
+  const [syncedUrl, setSyncedUrl] = useState(urlKey);
+  if (urlKey !== syncedUrl) {
+    setSyncedUrl(urlKey);
     setQuery(urlQuery);
     setDebouncedQuery(urlQuery.trim());
     setIsOpen(false);
     setActiveIndex(-1);
-  }, [pathname, urlQuery]);
+  }
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage есть только в браузере: читаем после монтирования, иначе разметка разойдётся с серверной
     setHistory(readHistory());
   }, []);
 
@@ -368,7 +373,10 @@ export default function SearchBox({
   }, [pool, debouncedQuery, searchOptions]);
 
   const effectiveQuery = search?.correctedQuery || debouncedQuery;
-  const products = search ? search.results.slice(0, visibleCount) : [];
+  const products = useMemo(
+    () => (search ? search.results.slice(0, visibleCount) : []),
+    [search, visibleCount],
+  );
   const totalFound = search ? search.results.length : 0;
   const hasMore = products.length < totalFound;
 
@@ -445,7 +453,6 @@ export default function SearchBox({
           type: "history",
           key: `h-${text}`,
           text,
-          onSelect: () => goToResults(text),
         }),
       );
       if (history.length < 3) {
@@ -454,7 +461,6 @@ export default function SearchBox({
             type: "popular",
             key: `p-${text}`,
             text,
-            onSelect: () => goToResults(text),
           }),
         );
       }
@@ -466,7 +472,6 @@ export default function SearchBox({
         type: "completion",
         key: `c-${text}`,
         text,
-        onSelect: () => goToResults(text),
       }),
     );
     categoryMatches.forEach((category) =>
@@ -474,7 +479,7 @@ export default function SearchBox({
         type: "category",
         key: `cat-${category.id ?? category.name}`,
         text: category.name,
-        onSelect: () => goToCategory(category.name),
+        category,
       }),
     );
     products.forEach((product) =>
@@ -482,7 +487,6 @@ export default function SearchBox({
         type: "product",
         key: `pr-${product.id}`,
         product,
-        onSelect: () => goToProduct(product),
       }),
     );
     return list;
@@ -492,16 +496,22 @@ export default function SearchBox({
     completions,
     products,
     categoryMatches,
-    goToResults,
-    goToProduct,
-    goToCategory,
   ]);
 
+  // Выбор пункта подсказки (Enter или клик)
+  const selectItem = (item) => {
+    if (item.type === "category") goToCategory(item.category.name);
+    else if (item.type === "product") goToProduct(item.product);
+    else goToResults(item.text);
+  };
+
   // Новый запрос — сбрасываем выделение и снова показываем первые 30 товаров
-  useEffect(() => {
+  const [resetFor, setResetFor] = useState(debouncedQuery);
+  if (debouncedQuery !== resetFor) {
+    setResetFor(debouncedQuery);
     setActiveIndex(-1);
     setVisibleCount(INITIAL_PRODUCTS);
-  }, [debouncedQuery]);
+  }
 
   useEffect(() => {
     if (activeIndex < 0) return;
@@ -525,7 +535,7 @@ export default function SearchBox({
     } else if (event.key === "Enter") {
       if (isOpen && activeIndex >= 0 && items[activeIndex]) {
         event.preventDefault();
-        items[activeIndex].onSelect();
+        selectItem(items[activeIndex]);
       }
       // иначе сработает обычная отправка формы
     } else if (event.key === "Escape") {
@@ -565,7 +575,7 @@ export default function SearchBox({
     onMouseEnter: () => setActiveIndex(index),
     // mousedown вместо click — чтобы поле не теряло фокус до выбора
     onMouseDown: (e) => e.preventDefault(),
-    onClick: () => items[index].onSelect(),
+    onClick: () => selectItem(items[index]),
   });
 
   const renderPrice = (product) => {

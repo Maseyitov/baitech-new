@@ -46,6 +46,7 @@ export default function NavItem() {
 
   useEffect(() => {
     try {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage есть только в браузере: читаем после монтирования, иначе разметка разойдётся с серверной
       setLastSection(
         localStorage.getItem("lastSection") || "videoSurveillance",
       );
@@ -153,7 +154,7 @@ export default function NavItem() {
 
   return (
     <>
-      <nav className={`${styles.navContainer} container`}>
+      <nav className={`${styles.navContainer} container`} data-snowman-row="">
         {menuItems.map((item, index) =>
           item.isCatalog ? (
             <button

@@ -103,17 +103,6 @@ const AddProduct = () => {
     [categories],
   );
 
-  // Плоский список всего дерева с глубиной — нужен для модалок
-  const flattenCategories = (items, depth = 0) => {
-    let flat = [];
-    items?.forEach((item) => {
-      flat.push({ ...item, depth });
-      if (item.subcategories?.length) {
-        flat = flat.concat(flattenCategories(item.subcategories, depth + 1));
-      }
-    });
-    return flat;
-  };
 
   const flatCategories = useMemo(
     () => flattenCategories(rootCategories),
@@ -712,6 +701,18 @@ const AddProduct = () => {
       </div>
     </div>
   );
+};
+
+// Плоский список всего дерева с глубиной — нужен для модалок
+const flattenCategories = (items, depth = 0) => {
+  let flat = [];
+  items?.forEach((item) => {
+    flat.push({ ...item, depth });
+    if (item.subcategories?.length) {
+      flat = flat.concat(flattenCategories(item.subcategories, depth + 1));
+    }
+  });
+  return flat;
 };
 
 export default AddProduct;

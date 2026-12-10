@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { IoSearch } from "react-icons/io5";
 import { useProducts } from "@/lib/products/hooks/hooks";
 import "./CamerCatalog.scss";
+import { useHydrated } from "@/lib/useHydrated";
 
 const PAGE_SIZE = 20;
 
@@ -25,16 +26,12 @@ const CamerCatalog = () => {
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("");
   const [page, setPage] = useState(1);
-  const [mounted, setMounted] = useState(false);
+  const mounted = useHydrated();
 
   const [isStatusModalOpen, setIsStatusModalOpen] = useState(false);
   const [isActionModalOpen, setIsActionModalOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState(null);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
  const handleSearch = () => {
   setDebouncedSearch(searchTerm);
@@ -62,12 +59,10 @@ const handleKeyDown = (e) => {
   const paginationItems = getPaginationItems(page, totalPages);
 
   // Защита от выхода за пределы страниц
-useEffect(() => {
-  if (isLoading) return; // не сбрасываем страницу пока грузятся новые данные
-  if (page > 1 && totalPages > 0 && page > totalPages) {
+  // не сбрасываем страницу, пока грузятся новые данные
+  if (!isLoading && page > 1 && totalPages > 0 && page > totalPages) {
     setPage(1);
   }
-}, [totalPages, page, isLoading]);
 
   const openActionModal = (product) => {
     setSelectedProduct(product);

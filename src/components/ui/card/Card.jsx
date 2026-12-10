@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { createPortal } from "react-dom";
 import "./style.scss";
 import Link from "next/link";
@@ -15,6 +15,7 @@ import { IoCart, IoCartOutline, IoClose, IoEyeOutline } from "react-icons/io5";
 import { FaWhatsapp } from "react-icons/fa";
 import { useSiteSettings } from "@/lib/settings/hook";
 import { getDealerPrice } from "@/lib/dealer/price";
+import { useHydrated } from "@/lib/useHydrated";
 
 const HIGH_PRICE_LIMIT = 100000;
 const PRODUCT_PLACEHOLDER = "/product-placeholder.svg";
@@ -53,7 +54,7 @@ function Card({ product }) {
   const { data: cartItems } = useCart();
   const { settings } = useSiteSettings();
   const [showImageModal, setShowImageModal] = useState(false);
-  const [mounted, setMounted] = useState(false);
+  const mounted = useHydrated();
   const productId =
     product?.id ?? product?.pk ?? product?.product_id ?? product?.product?.id;
   const productDetailPath = productId
@@ -146,10 +147,6 @@ function Card({ product }) {
       }
     }
   };
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   return (
     <>

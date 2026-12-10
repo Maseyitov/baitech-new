@@ -16,18 +16,15 @@ export function CodeVerifyContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   
-  const [email, setEmail] = useState('');
 
   const verifyMutation = useVerifyRegistration();
   const resendMutation = useResendActivationCode();
 
+  // Почта приходит в адресе страницы (?email=...)
+  const email = searchParams.get('email') || '';
+
   useEffect(() => {
-    const emailFromUrl = searchParams.get('email');
-    console.log('📧 Email из URL:', emailFromUrl);
-    
-    if (emailFromUrl) {
-      setEmail(emailFromUrl);
-    } else {
+    if (!searchParams.get('email')) {
       toast.error(t('codeVerify.messages.emailNotFound'));
       setTimeout(() => router.push('/register'), 2000);
     }

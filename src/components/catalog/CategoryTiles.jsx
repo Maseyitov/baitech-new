@@ -32,6 +32,7 @@ export function CategoryTiles({ items, getImage, onSelect, texts }) {
   // localStorage доступен только в браузере — читаем после монтирования
   useEffect(() => {
     try {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage есть только в браузере: читаем после монтирования, иначе разметка разойдётся с серверной
       setCollapsed(localStorage.getItem(COLLAPSE_KEY) === "1");
     } catch {}
     const frame = requestAnimationFrame(() => setAnimate(true));
@@ -129,10 +130,9 @@ export function CategoryTiles({ items, getImage, onSelect, texts }) {
  * Плитка одного бренда: логотип, а если файла логотипа нет — название
  */
 function BrandTile({ brand, isActive, onSelect }) {
-  const [logoFailed, setLogoFailed] = useState(false);
-  const logo = !logoFailed ? brand.logo || null : null;
-
-  useEffect(() => setLogoFailed(false), [brand.logo]);
+  // Запоминаем, у какого логотипа не загрузился файл: сменился логотип — пробуем снова
+  const [failedLogo, setFailedLogo] = useState(null);
+  const logo = brand.logo && failedLogo !== brand.logo ? brand.logo : null;
 
   // Логотип не загрузился — плитку не показываем (бренд есть в фильтре слева)
   if (!logo) return null;
@@ -149,7 +149,7 @@ function BrandTile({ brand, isActive, onSelect }) {
         src={logo}
         alt={brand.name}
         loading="lazy"
-        onError={() => setLogoFailed(true)}
+        onError={() => setFailedLogo(brand.logo)}
       />
     </button>
   );

@@ -31,9 +31,11 @@ export default function DeviceOrdersModal({ open, onClose }) {
   const [checkingAuth, setCheckingAuth] = useState(false);
 
   // Список читаем при каждом открытии — он мог измениться
-  useEffect(() => {
+  const [wasOpen, setWasOpen] = useState(false);
+  if (open !== wasOpen) {
+    setWasOpen(open);
     if (open) setOrders(getGuestOrders());
-  }, [open]);
+  }
 
   // Esc закрывает окно, страница под окном не прокручивается
   useEffect(() => {

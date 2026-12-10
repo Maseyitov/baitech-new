@@ -1,0 +1,161 @@
+/*! dark-theme: off */
+// Снеговик на кнопках главной страницы
+// Слой во всю ширину окна: что ушло за край — обрезается, а не растягивает страницу
+.clipLayer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 0;
+  overflow-x: clip;
+  overflow-y: visible;
+  pointer-events: none;
+}
+
+.root {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 905; // над снегом (900), под шапкой (1000)
+  pointer-events: none;
+  visibility: hidden;
+  will-change: transform;
+}
+
+.body {
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+
+  svg {
+    display: block;
+  }
+}
+
+.held .body {
+  cursor: grabbing;
+}
+
+// Злой не даётся в руки
+.angry .body {
+  pointer-events: none;
+}
+
+// Лепится: шары появляются по очереди, шапка падает сверху
+.build {
+  .shadow {
+    animation: smShadow 0.35s ease-out both;
+  }
+  .ball1 {
+    animation: smPop 0.35s 0.1s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+  }
+  .ball2 {
+    animation: smPop 0.35s 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+  }
+  .ball3 {
+    animation: smPop 0.35s 0.8s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+  }
+  .hat {
+    animation: smHat 0.45s 1.15s cubic-bezier(0.5, 0, 0.6, 1.4) both;
+  }
+}
+
+.ball1,
+.ball2,
+.ball3 {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.gone .body {
+  animation: smGone 0.25s ease-in forwards;
+}
+
+@keyframes smShadow {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes smPop {
+  from {
+    transform: scale(0);
+    opacity: 0;
+  }
+}
+
+@keyframes smHat {
+  from {
+    transform: translateY(-40px);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+}
+
+@keyframes smGone {
+  to {
+    transform: scale(1.3, 0.2);
+    opacity: 0;
+  }
+}
+
+// Снежные комочки, когда разбился
+.poof {
+  position: absolute;
+  z-index: 905;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+
+  i {
+    position: absolute;
+    left: -4px;
+    top: -4px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff, #dbe5f0 70%, #b5c4d6);
+    transform: scale(var(--s));
+    animation: smBit 1s cubic-bezier(0.2, 0.7, 0.4, 1) forwards;
+  }
+}
+
+@keyframes smBit {
+  70% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(var(--dx), calc(var(--dy) + 30px)) scale(var(--s));
+    opacity: 0;
+  }
+}
+
+// Пар над головой злого снеговика
+.steam {
+  position: absolute;
+  z-index: 905;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  border-radius: 50%;
+  background: rgba(235, 240, 246, 0.8);
+  filter: blur(2px);
+  pointer-events: none;
+  animation: smSteam 1.4s ease-out forwards;
+}
+
+@keyframes smSteam {
+  from {
+    transform: translateY(0) scale(0.5);
+    opacity: 0.9;
+  }
+  to {
+    transform: translateY(-26px) scale(1.8);
+    opacity: 0;
+  }
+}

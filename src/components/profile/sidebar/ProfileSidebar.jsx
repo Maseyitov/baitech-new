@@ -40,6 +40,7 @@ import {
   useSnowLevel,
   useWinterSeason,
 } from "@/lib/winter/winter";
+import SnowmanStatus from "../snowman/SnowmanStatus";
 import styles from "../Profile.module.scss";
 
 const TABS = [
@@ -111,16 +112,17 @@ export default function SidebarApp() {
     number: "",
   });
 
-  useEffect(() => {
-    if (profile) {
-      setProfileForm({
-        name: profile.name || "",
-        surname: profile.surname || "",
-        email: profile.email || "",
-        number: profile.number || "",
-      });
-    }
-  }, [profile]);
+  // Профиль загрузился или обновился — заполняем форму
+  const [formFor, setFormFor] = useState(null);
+  if (profile && profile !== formFor) {
+    setFormFor(profile);
+    setProfileForm({
+      name: profile.name || "",
+      surname: profile.surname || "",
+      email: profile.email || "",
+      number: profile.number || "",
+    });
+  }
 
   // Открытая вкладка хранится в адресе (?tab=...), чтобы работали ссылки и «Назад»
   const tabParam = searchParams.get("tab");
@@ -399,6 +401,8 @@ export default function SidebarApp() {
           );
         })}
       </div>
+
+      <SnowmanStatus snowEnabled={snowEnabled} />
     </div>
   );
 

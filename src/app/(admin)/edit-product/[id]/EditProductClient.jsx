@@ -68,18 +68,6 @@ const EditProduct = () => {
     [categories],
   );
 
-  // Рекурсивно ищем путь от корня до нужной категории: [уровень1, уровень2, ...]
-  const findCategoryPath = (nodes, targetId, path = []) => {
-    for (const node of nodes || []) {
-      const newPath = [...path, node];
-      if (String(node.id) === String(targetId)) return newPath;
-      if (node.subcategories?.length) {
-        const found = findCategoryPath(node.subcategories, targetId, newPath);
-        if (found) return found;
-      }
-    }
-    return null;
-  };
 
   // Заполняем форму при загрузке товара
   useEffect(() => {
@@ -91,6 +79,7 @@ const EditProduct = () => {
         ? findCategoryPath(rootCategories, categoryId)
         : null;
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- форма заполняется один раз, когда товар загрузился с сервера
     setFormData({
       name: product.name || "",
       article: product.article || "",
@@ -510,6 +499,19 @@ const EditProduct = () => {
       </form>
     </div>
   );
+};
+
+// Рекурсивно ищем путь от корня до нужной категории: [уровень1, уровень2, ...]
+const findCategoryPath = (nodes, targetId, path = []) => {
+  for (const node of nodes || []) {
+    const newPath = [...path, node];
+    if (String(node.id) === String(targetId)) return newPath;
+    if (node.subcategories?.length) {
+      const found = findCategoryPath(node.subcategories, targetId, newPath);
+      if (found) return found;
+    }
+  }
+  return null;
 };
 
 export default EditProduct;

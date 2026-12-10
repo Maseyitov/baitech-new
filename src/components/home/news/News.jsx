@@ -1,5 +1,5 @@
 "use client";
-import React, { useRef } from "react";
+import React, { useState } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay, Navigation } from "swiper/modules";
 import "swiper/css";
@@ -32,8 +32,9 @@ export function News() {
   const newsItems = data || [];
   const shouldLoop = (isLoading ? 3 : newsItems.length) > 3;
 
-  const prevRef = useRef(null);
-  const nextRef = useRef(null);
+  // Кнопки листания — в состоянии, чтобы Swiper получил их после отрисовки
+  const [prevEl, setPrevEl] = useState(null);
+  const [nextEl, setNextEl] = useState(null);
 
   const handleNewsClick = (item) => {
     router.push(`/news/${item.id}`);
@@ -58,7 +59,7 @@ export function News() {
         <div className="news-slider">
           <button
             type="button"
-            ref={prevRef}
+            ref={setPrevEl}
             className="news__nav news__nav--prev"
             aria-label="Previous news"
             onClick={(e) => e.preventDefault()}
@@ -67,7 +68,7 @@ export function News() {
           </button>
           <button
             type="button"
-            ref={nextRef}
+            ref={setNextEl}
             className="news__nav news__nav--next"
             aria-label="Next news"
             onClick={(e) => e.preventDefault()}
@@ -86,14 +87,7 @@ export function News() {
             autoplay={
               shouldLoop ? { delay: 3000, stopOnInteraction: false } : false
             }
-            navigation={{
-              prevEl: prevRef.current,
-              nextEl: nextRef.current,
-            }}
-            onBeforeInit={(swiper) => {
-              swiper.params.navigation.prevEl = prevRef.current;
-              swiper.params.navigation.nextEl = nextRef.current;
-            }}
+            navigation={{ prevEl, nextEl }}
             breakpoints={{
               640: { slidesPerView: 2, spaceBetween: 20 },
               1024: { slidesPerView: 3, spaceBetween: 20 },

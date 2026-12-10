@@ -24,8 +24,9 @@ export function useInView({ threshold = 0.15, rootMargin = "0px" } = {}) {
     const el = ref.current;
     if (!el) return;
     if (typeof IntersectionObserver === "undefined") {
-      setInView(true);
-      return;
+      // Очень старый браузер — просто показываем сразу
+      const id = requestAnimationFrame(() => setInView(true));
+      return () => cancelAnimationFrame(id);
     }
     const io = new IntersectionObserver(
       ([e]) => {
@@ -62,17 +63,12 @@ export function Reveal({
 export function CountUp({ to, duration = 1200 }) {
   const reduced = useReducedMotion();
   const [ref, inView] = useInView({ threshold: 0.6 });
-  const [value, setValue] = useState(to);
+  const [value, setValue] = useState(0);
+  // Без анимации — сразу итог; пока не на экране — 0
+  const shown = reduced ? to : inView ? value : 0;
 
   useEffect(() => {
-    if (reduced) {
-      setValue(to);
-      return;
-    }
-    if (!inView) {
-      setValue(0);
-      return;
-    }
+    if (reduced || !inView) return;
     let raf;
     const t0 = performance.now();
     const step = (t) => {
@@ -84,7 +80,7 @@ export function CountUp({ to, duration = 1200 }) {
     return () => cancelAnimationFrame(raf);
   }, [inView, to, duration, reduced]);
 
-  return <span ref={ref}>{value}</span>;
+  return <span ref={ref}>{shown}</span>;
 }
 
 /** Плавная прокрутка к секции (учитывает липкое подменю и «уменьшить движение») */

@@ -168,3 +168,34 @@ html.theme-fade * {
   animation: none;
   mix-blend-mode: normal;
 }
+
+/* Цвета мобильной панели фильтров каталога (стили там встроенные, поэтому через переменные) */
+:root {
+  --mfs-bg: #fff;
+  --mfs-handle: #d1d5db;
+  --mfs-soft: #f3f4f6;
+  --mfs-line: #f3f4f6;
+  --mfs-line2: #e5e7eb;
+  --mfs-text: #111;
+  --mfs-text2: #374151;
+  --mfs-muted: #6b7280;
+  --mfs-faint: #9ca3af;
+  --mfs-sel: #eff6ff;
+  --mfs-field: #f9fafb;
+  --mfs-disabled: #93c5fd;
+}
+
+html[data-theme="dark"] {
+  --mfs-bg: #161d29;
+  --mfs-handle: #3a4558;
+  --mfs-soft: #232c3b;
+  --mfs-line: #263042;
+  --mfs-line2: #334055;
+  --mfs-text: #e6ebf2;
+  --mfs-text2: #cfd6e1;
+  --mfs-muted: #9aa6b8;
+  --mfs-faint: #8391a6;
+  --mfs-sel: #1c2c4a;
+  --mfs-field: #1d2533;
+  --mfs-disabled: #2f4a7a;
+}

@@ -42,7 +42,7 @@ export default function Header() {
     );
     sections.forEach((s) => io.observe(s));
     return () => io.disconnect();
-  }, []);
+  }, [LINKS]);
 
   const close = () => setOpen(false);
 

@@ -63,6 +63,7 @@ import {
   buildBrandNameMap,
 } from "@/lib/products/search";
 import { useSearchProductsPool } from "@/lib/products/hooks/useSearchProductsPool";
+import { buildCategoryFix } from "@/lib/catalog/categoryFix";
 
 const CATALOG_TEXTS = {
   ru: {
@@ -294,13 +295,16 @@ function MobileFilterSheet({
     max: priceRange.max,
   });
 
-  useEffect(() => {
+  // При каждом открытии черновик начинается с текущих фильтров
+  const [wasOpen, setWasOpen] = useState(isOpen);
+  if (isOpen !== wasOpen) {
+    setWasOpen(isOpen);
     if (isOpen) {
       setDraftCat(cat);
       setDraftFilters(selected);
       setDraftPrice({ min: priceRange.min, max: priceRange.max });
     }
-  }, [isOpen]);
+  }
 
   const draftProgressLeft =
     ((draftPrice.min - PRICE_MIN_LIMIT) /
@@ -428,7 +432,7 @@ function MobileFilterSheet({
           right: 0,
           bottom: 0,
           zIndex: 100001,
-          background: "#fff",
+          background: "var(--mfs-bg, #fff)",
           borderRadius: "20px 20px 0 0",
           maxHeight: "92dvh",
           display: "flex",
@@ -462,7 +466,7 @@ function MobileFilterSheet({
               width: 36,
               height: 4,
               borderRadius: 2,
-              background: "#D1D5DB",
+              background: "var(--mfs-handle, #D1D5DB)",
               marginBottom: 8,
             }}
           />
@@ -486,21 +490,21 @@ function MobileFilterSheet({
                 height: 32,
                 borderRadius: "50%",
                 border: "none",
-                background: "#F3F4F6",
+                background: "var(--mfs-soft, #F3F4F6)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
                 cursor: "pointer",
               }}
             >
-              <X size={16} color="#374151" />
+              <X size={16} color="currentColor" style={{ color: "var(--mfs-text2, #374151)" }} />
             </button>
           </div>
         </div>
 
         <div
           style={{
-            borderBottom: "1px solid #F3F4F6",
+            borderBottom: "1px solid var(--mfs-line, #F3F4F6)",
             flexShrink: 0,
             overflowX: "auto",
             scrollbarWidth: "none",
@@ -529,7 +533,7 @@ function MobileFilterSheet({
                   background: "none",
                   fontSize: 14,
                   fontWeight: activeSection === s.key ? 600 : 400,
-                  color: activeSection === s.key ? "#2563EB" : "#6B7280",
+                  color: activeSection === s.key ? "#2563EB" : "var(--mfs-muted, #6B7280)",
                   cursor: "pointer",
                   whiteSpace: "nowrap",
                   transition: "all 0.15s",
@@ -558,7 +562,7 @@ function MobileFilterSheet({
                     style={{
                       fontSize: 13,
                       fontWeight: 600,
-                      color: "#9CA3AF",
+                      color: "var(--mfs-faint, #9CA3AF)",
                       textTransform: "uppercase",
                       letterSpacing: "0.06em",
                       marginBottom: 10,
@@ -579,9 +583,9 @@ function MobileFilterSheet({
                           borderRadius: 20,
                           border: selected
                             ? "2px solid #2563EB"
-                            : "1.5px solid #E5E7EB",
-                          background: selected ? "#EFF6FF" : "#F9FAFB",
-                          color: selected ? "#2563EB" : "#374151",
+                            : "1.5px solid var(--mfs-line2, #E5E7EB)",
+                          background: selected ? "var(--mfs-sel, #EFF6FF)" : "var(--mfs-field, #F9FAFB)",
+                          color: selected ? "#2563EB" : "var(--mfs-text2, #374151)",
                           fontSize: 14,
                           fontWeight: selected ? 600 : 400,
                           cursor: "pointer",
@@ -608,7 +612,7 @@ function MobileFilterSheet({
                     style={{
                       fontSize: 13,
                       fontWeight: 600,
-                      color: "#9CA3AF",
+                      color: "var(--mfs-faint, #9CA3AF)",
                       textTransform: "uppercase",
                       letterSpacing: "0.06em",
                       marginBottom: 10,
@@ -626,12 +630,12 @@ function MobileFilterSheet({
                     style={{
                       width: "100%",
                       padding: "10px 36px 10px 14px",
-                      border: "1.5px solid #E5E7EB",
+                      border: "1.5px solid var(--mfs-line2, #E5E7EB)",
                       borderRadius: 10,
                       fontSize: 14,
                       outline: "none",
                       boxSizing: "border-box",
-                      background: "#F9FAFB",
+                      background: "var(--mfs-field, #F9FAFB)",
                     }}
                   />
                   <Search
@@ -641,7 +645,7 @@ function MobileFilterSheet({
                       right: 12,
                       top: "50%",
                       transform: "translateY(-50%)",
-                      color: "#9CA3AF",
+                      color: "var(--mfs-faint, #9CA3AF)",
                       pointerEvents: "none",
                     }}
                   />
@@ -671,14 +675,14 @@ function MobileFilterSheet({
                             padding: "12px 14px",
                             borderRadius: 10,
                             cursor: "pointer",
-                            background: selected ? "#EFF6FF" : "transparent",
+                            background: selected ? "var(--mfs-sel, #EFF6FF)" : "transparent",
                             transition: "background 0.12s",
                           }}
                         >
                           <span
                             style={{
                               fontSize: 15,
-                              color: selected ? "#2563EB" : "#111",
+                              color: selected ? "#2563EB" : "var(--mfs-text, #111)",
                               fontWeight: selected ? 600 : 400,
                             }}
                           >
@@ -689,7 +693,7 @@ function MobileFilterSheet({
                               width: 22,
                               height: 22,
                               borderRadius: 11,
-                              border: selected ? "none" : "1.5px solid #D1D5DB",
+                              border: selected ? "none" : "1.5px solid var(--mfs-line2, #D1D5DB)",
                               background: selected ? "#2563EB" : "transparent",
                               display: "flex",
                               alignItems: "center",
@@ -706,7 +710,7 @@ function MobileFilterSheet({
                     <div
                       style={{
                         padding: "16px 0",
-                        color: "#9CA3AF",
+                        color: "var(--mfs-faint, #9CA3AF)",
                         fontSize: 14,
                         textAlign: "center",
                       }}
@@ -726,7 +730,7 @@ function MobileFilterSheet({
                     style={{
                       fontSize: 13,
                       fontWeight: 600,
-                      color: "#9CA3AF",
+                      color: "var(--mfs-faint, #9CA3AF)",
                       textTransform: "uppercase",
                       letterSpacing: "0.06em",
                       marginBottom: 10,
@@ -744,12 +748,12 @@ function MobileFilterSheet({
                     style={{
                       width: "100%",
                       padding: "10px 36px 10px 14px",
-                      border: "1.5px solid #E5E7EB",
+                      border: "1.5px solid var(--mfs-line2, #E5E7EB)",
                       borderRadius: 10,
                       fontSize: 14,
                       outline: "none",
                       boxSizing: "border-box",
-                      background: "#F9FAFB",
+                      background: "var(--mfs-field, #F9FAFB)",
                     }}
                   />
                   <Search
@@ -759,7 +763,7 @@ function MobileFilterSheet({
                       right: 12,
                       top: "50%",
                       transform: "translateY(-50%)",
-                      color: "#9CA3AF",
+                      color: "var(--mfs-faint, #9CA3AF)",
                       pointerEvents: "none",
                     }}
                   />
@@ -785,7 +789,7 @@ function MobileFilterSheet({
                   style={{
                     fontSize: 13,
                     fontWeight: 600,
-                    color: "#9CA3AF",
+                    color: "var(--mfs-faint, #9CA3AF)",
                     textTransform: "uppercase",
                     letterSpacing: "0.06em",
                     marginBottom: 8,
@@ -810,7 +814,7 @@ function MobileFilterSheet({
                   style={{
                     fontSize: 13,
                     fontWeight: 600,
-                    color: "#9CA3AF",
+                    color: "var(--mfs-faint, #9CA3AF)",
                     textTransform: "uppercase",
                     letterSpacing: "0.06em",
                     marginBottom: 10,
@@ -876,11 +880,11 @@ function MobileFilterSheet({
         <div
           style={{
             padding: "12px 16px",
-            borderTop: "1px solid #F3F4F6",
+            borderTop: "1px solid var(--mfs-line, #F3F4F6)",
             display: "flex",
             gap: 10,
             flexShrink: 0,
-            background: "#fff",
+            background: "var(--mfs-bg, #fff)",
           }}
         >
           {hasDraftActive && (
@@ -890,9 +894,9 @@ function MobileFilterSheet({
                 flex: 1,
                 padding: "14px",
                 borderRadius: 12,
-                border: "1.5px solid #E5E7EB",
-                background: "#fff",
-                color: "#374151",
+                border: "1.5px solid var(--mfs-line2, #E5E7EB)",
+                background: "var(--mfs-bg, #fff)",
+                color: "var(--mfs-text2, #374151)",
                 fontSize: 15,
                 fontWeight: 600,
                 cursor: "pointer",
@@ -908,7 +912,7 @@ function MobileFilterSheet({
               padding: "14px",
               borderRadius: 12,
               border: "none",
-              background: hasDraftChanges ? "#2563EB" : "#93C5FD",
+              background: hasDraftChanges ? "#2563EB" : "var(--mfs-disabled, #93C5FD)",
               color: "#fff",
               fontSize: 15,
               fontWeight: 600,
@@ -1057,14 +1061,27 @@ export default function CatalogPage() {
   });
   const backendFilterDefs = categoryFilters?.attributes ?? null;
 
+  // Проверка данных бэка: товар не в своей категории (NVR в «DVR»,
+  // купольная в «Поворотных») переносим, серию ECO Dahua добираем
+  const categoryFix = useMemo(
+    () => buildCategoryFix(categories, brandsById),
+    [categories, brandsById],
+  );
+
   // Товары выбранной категории по дереву (ещё без фильтра бренда)
   const ownCategoryProducts = useMemo(() => {
     if (categoryNotFound) return [];
     if (!categoryIds) return poolProducts;
-    return poolProducts.filter((p) =>
-      categoryIds.has(String(getId(p.category))),
-    );
-  }, [poolProducts, categoryIds, categoryNotFound]);
+    const group = categoryFix.shapeGroup(activeNode.id);
+    return poolProducts.filter((p) => {
+      const effective = String(categoryFix.categoryOf(p));
+      return (
+        categoryIds.has(effective) ||
+        categoryFix.extraCategories(p).some((id) => categoryIds.has(id)) ||
+        (group !== null && categoryFix.inShapeGroup(p, group, effective))
+      );
+    });
+  }, [poolProducts, categoryIds, categoryNotFound, categoryFix, activeNode]);
 
   // Общие категории («Цилиндрические IP-камеры») бэк собирает из брендовых
   // подкатегорий, и по дереву их товары не найти. Если счётчик бэка больше
@@ -1088,16 +1105,20 @@ export default function CatalogPage() {
       return ownCategoryProducts;
     }
     const members = new Set(backendMemberIds);
+    const own = new Set(ownCategoryProducts);
     return poolProducts.filter(
       (p) =>
-        members.has(String(p.id)) || categoryIds.has(String(getId(p.category))),
+        own.has(p) ||
+        (members.has(String(p.id)) &&
+          categoryFix.conflicts(p, activeNode.id).length === 0),
     );
   }, [
     needsBackendMembers,
     backendMemberIds,
     ownCategoryProducts,
     poolProducts,
-    categoryIds,
+    categoryFix,
+    activeNode,
   ]);
 
   // + фильтры: бренды и характеристики (галочки)
@@ -1246,14 +1267,14 @@ export default function CatalogPage() {
     poolProducts.forEach((p) => {
       const image = p.image || p.existing_images?.[0]?.image;
       if (!image) return;
-      const id = String(getId(p.category));
+      const id = String(categoryFix.categoryOf(p));
       const prev = map.get(id);
       if (!prev || (!prev.available && p.is_available !== false)) {
         map.set(id, { image, available: p.is_available !== false });
       }
     });
     return map;
-  }, [poolProducts]);
+  }, [poolProducts, categoryFix]);
 
   // Фото по слову из названия категории (для общих категорий без своих товаров)
   const imageByNameStem = (category) => {
@@ -1746,9 +1767,9 @@ export default function CatalogPage() {
               border:
                 activeFilterCount > 0
                   ? "1.5px solid #2563EB"
-                  : "1.5px solid #D1D5DB",
-              background: activeFilterCount > 0 ? "#2563EB" : "#fff",
-              color: activeFilterCount > 0 ? "#fff" : "#374151",
+                  : "1.5px solid var(--mfs-line2, #D1D5DB)",
+              background: activeFilterCount > 0 ? "#2563EB" : "var(--mfs-bg, #fff)",
+              color: activeFilterCount > 0 ? "#fff" : "var(--mfs-text2, #374151)",
               fontSize: 14,
               fontWeight: 600,
               cursor: "pointer",
@@ -1779,7 +1800,7 @@ export default function CatalogPage() {
           <div
             style={{
               width: 1,
-              background: "#E5E7EB",
+              background: "var(--mfs-line2, #E5E7EB)",
               flexShrink: 0,
               margin: "4px 0",
             }}
@@ -1796,9 +1817,9 @@ export default function CatalogPage() {
               flexShrink: 0,
               padding: "9px 14px",
               borderRadius: 20,
-              border: cat ? "1.5px solid #2563EB" : "1.5px solid #D1D5DB",
-              background: cat ? "#EFF6FF" : "#F9FAFB",
-              color: cat ? "#2563EB" : "#374151",
+              border: cat ? "1.5px solid #2563EB" : "1.5px solid var(--mfs-line2, #D1D5DB)",
+              background: cat ? "var(--mfs-sel, #EFF6FF)" : "var(--mfs-field, #F9FAFB)",
+              color: cat ? "#2563EB" : "var(--mfs-text2, #374151)",
               fontSize: 14,
               fontWeight: cat ? 600 : 400,
               cursor: "pointer",
@@ -1837,9 +1858,9 @@ export default function CatalogPage() {
               flexShrink: 0,
               padding: "9px 14px",
               borderRadius: 20,
-              border: bnd ? "1.5px solid #2563EB" : "1.5px solid #D1D5DB",
-              background: bnd ? "#EFF6FF" : "#F9FAFB",
-              color: bnd ? "#2563EB" : "#374151",
+              border: bnd ? "1.5px solid #2563EB" : "1.5px solid var(--mfs-line2, #D1D5DB)",
+              background: bnd ? "var(--mfs-sel, #EFF6FF)" : "var(--mfs-field, #F9FAFB)",
+              color: bnd ? "#2563EB" : "var(--mfs-text2, #374151)",
               fontSize: 14,
               fontWeight: bnd ? 600 : 400,
               cursor: "pointer",
@@ -1886,10 +1907,10 @@ export default function CatalogPage() {
               border:
                 minPriceFilter || maxPriceFilter
                   ? "1.5px solid #2563EB"
-                  : "1.5px solid #D1D5DB",
+                  : "1.5px solid var(--mfs-line2, #D1D5DB)",
               background:
-                minPriceFilter || maxPriceFilter ? "#EFF6FF" : "#F9FAFB",
-              color: minPriceFilter || maxPriceFilter ? "#2563EB" : "#374151",
+                minPriceFilter || maxPriceFilter ? "var(--mfs-sel, #EFF6FF)" : "var(--mfs-field, #F9FAFB)",
+              color: minPriceFilter || maxPriceFilter ? "#2563EB" : "var(--mfs-text2, #374151)",
               fontSize: 14,
               fontWeight: minPriceFilter || maxPriceFilter ? 600 : 400,
               cursor: "pointer",
@@ -2028,7 +2049,7 @@ export default function CatalogPage() {
                     style={{
                       width: "100%",
                       padding: "8px 32px 8px 12px",
-                      border: "1px solid #ddd",
+                      border: "1px solid var(--mfs-line2, #ddd)",
                       borderRadius: "4px",
                       fontSize: "13px",
                       outline: "none",

@@ -1,0 +1,141 @@
+/*! dark-theme: off */
+// Гринч и Олаф за блоками. Слой без z-index: персонаж под слоем сугробов
+// (снег — 900), снег в месте, где он вылез, разгребается. Клики проходят насквозь.
+.layer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%; // во всю ширину окна: что ушло за край — обрезается
+  height: 0;
+  overflow-x: clip;
+  overflow-y: visible;
+  pointer-events: none;
+}
+
+// Окно над краем блока: всё, что ниже края, спрятано «за блоком»
+.clip {
+  position: absolute;
+  z-index: 895;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.actor {
+  position: absolute;
+  will-change: transform;
+}
+
+// Сбоку тело уходит вниз за край окна — плавно растворяем низ, без резкого среза
+.clipSide .actor {
+  mask-image: linear-gradient(to bottom, #000 58%, transparent 88%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 58%, transparent 88%);
+}
+
+// Слева от блока смотрит в другую сторону (отражаем картинку на месте)
+.mirror .face,
+.mirror .shade,
+.mirror .eyes {
+  transform: scaleX(-1);
+}
+
+.face {
+  position: absolute;
+  max-width: none;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.14s linear;
+  user-select: none;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.25));
+}
+
+.faceOn {
+  opacity: 1;
+}
+
+// Тень у края блока: персонаж темнее там, где уходит за блок
+.shade {
+  position: absolute;
+  inset: 0;
+  mask-size: 100% 100%;
+  -webkit-mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+  -webkit-mask-repeat: no-repeat;
+}
+
+.shadeTop {
+  background: linear-gradient(
+    to top,
+    transparent calc(36% - 1px),
+    rgba(8, 14, 26, 0.55) 36%,
+    transparent 47%
+  );
+}
+
+.shadeSide {
+  background: linear-gradient(to right, rgba(8, 14, 26, 0.5), transparent 16%);
+}
+
+.eyes {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transition: opacity 0.1s linear;
+}
+
+// «Хе-хе-хе!»
+.bubble {
+  position: absolute;
+  z-index: 903;
+  padding: 3px 8px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #157a2c;
+  font:
+    700 12px/1.2 system-ui,
+    sans-serif;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  opacity: 0;
+  transform: translateY(4px) scale(0.9);
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease;
+}
+
+.bubbleOn {
+  opacity: 1;
+  transform: none;
+}
+
+// Снег, который сыпется с края
+.flake {
+  position: absolute;
+  z-index: 902;
+  width: 5px;
+  height: 5px;
+  margin: -2px 0 0 -2px;
+  border-radius: 50%;
+  background: #f2f6fb;
+  transform: scale(var(--s));
+  animation: peekFlake 0.95s ease-in forwards;
+}
+
+@keyframes peekFlake {
+  to {
+    transform: translate(var(--dx), var(--dy)) scale(var(--s));
+    opacity: 0;
+  }
+}
+
+// В тёмной теме чуть темнее и холоднее, чтобы не выглядели вклеенными
+:global([data-theme="dark"]) {
+  .face {
+    filter: brightness(0.88) saturate(0.95)
+      drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
+  }
+}

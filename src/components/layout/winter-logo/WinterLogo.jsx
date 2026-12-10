@@ -2,16 +2,19 @@ import styles from "./WinterLogo.module.scss";
 
 const SRC = "/images/winter-logo/";
 
-// Положение слоёв в процентах от всего логотипа; ox — точка подвеса по ширине слоя
+// Положение слоёв в процентах от всего логотипа;
+// ox/oy — точка подвеса (верх ниточки) внутри слоя
 const TOYS = [
-  { name: "orn", left: 17.9, top: 71.514, width: 5.95, ox: 53.4, time: 3.4, delay: -1.2 },
-  { name: "star", left: 45.5, top: 49.225, width: 4.8, ox: 56.1, time: 2.6, delay: -0.4 },
-  { name: "tree", left: 53.75, top: 35.995, width: 5.35, ox: 49.5, time: 3.1, delay: -2 },
-  { name: "ginger", left: 62, top: 35.995, width: 6, ox: 49.6, time: 2.8, delay: -0.9 },
-  { name: "red", left: 72.9, top: 53.754, width: 4.45, ox: 47.8, time: 2.3, delay: -1.6 },
+  { name: "b1", left: 20.25, top: 70.588, width: 6.45, ox: 49.6, oy: 2.7, time: 3.4, delay: -1.2 },
+  { name: "b2", left: 46.5, top: 54.441, width: 4.85, ox: 49.5, oy: 2.1, time: 2.7, delay: -0.4 },
+  { name: "b3", left: 53.55, top: 39.908, width: 7.55, ox: 49.7, oy: 1, time: 3.6, delay: -2 },
+  { name: "b4", left: 62.6, top: 39.908, width: 5.95, ox: 49.6, oy: 1.9, time: 3.1, delay: -0.9 },
+  { name: "b5", left: 73.45, top: 56.517, width: 3.85, ox: 49.4, oy: 3.3, time: 2.4, delay: -1.6 },
+  { name: "pair", left: 79.3, top: 68.512, width: 6.8, ox: 41.2, oy: 1.8, time: 3.3, delay: -2.6 },
+  { name: "b6", left: 89.4, top: 33.795, width: 8.65, ox: 49.7, oy: 1.7, time: 3.9, delay: -0.2 },
 ];
 
-const HAT = { left: 2.55, top: 2.503, width: 15.5 };
+const HAT = { left: 1.75, top: 6.344, width: 20 };
 
 const place = ({ left, top, width }) => ({
   left: `${left}%`,
@@ -19,7 +22,7 @@ const place = ({ left, top, width }) => ({
   width: `${width}%`,
 });
 
-// Новогодний логотип: шапка приподнимается, игрушки покачиваются.
+// Новогодний логотип: шапка приподнимается, шары качаются на ниточках.
 // dark — светлые буквы для тёмного фона (подвал); иначе следует теме сайта.
 export default function WinterLogo({ dark = false, className = "" }) {
   return (
@@ -40,7 +43,7 @@ export default function WinterLogo({ dark = false, className = "" }) {
           draggable="false"
           style={{
             ...place(toy),
-            transformOrigin: `${toy.ox}% 0`,
+            transformOrigin: `${toy.ox}% ${toy.oy}%`,
             animationDuration: `${toy.time}s`,
             animationDelay: `${toy.delay}s`,
           }}

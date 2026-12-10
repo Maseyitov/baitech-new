@@ -6,8 +6,8 @@ const STORAGE_KEY = "theme";
 const EVENT = "theme-change";
 
 // Ставит тему до первой отрисовки, чтобы страница не мигала светлой.
-// Без выбора пользователя берём тему системы.
-export const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("${STORAGE_KEY}");if(t!=="dark"&&t!=="light"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.setAttribute("data-theme",t)}catch(e){document.documentElement.setAttribute("data-theme","light")}try{var m=+new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Bishkek",month:"numeric"}).format(new Date());if(m===12||m<3)document.documentElement.setAttribute("data-season","winter")}catch(e){}})();`;
+// Первый визит — тёмная тема; выбор пользователя сохраняется.
+export const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("${STORAGE_KEY}");if(t!=="dark"&&t!=="light"){t="dark"}document.documentElement.setAttribute("data-theme",t)}catch(e){document.documentElement.setAttribute("data-theme","dark")}try{var m=+new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Bishkek",month:"numeric"}).format(new Date());if(m===12||m<3)document.documentElement.setAttribute("data-season","winter")}catch(e){}})();`;
 
 const readTheme = () =>
   document.documentElement.getAttribute("data-theme") === "dark"
@@ -70,31 +70,13 @@ export const setTheme = (theme, origin) => {
     .catch(() => {});
 };
 
-// Если пользователь сам не выбирал тему — следуем за системой
-export const followSystemTheme = () => {
-  const query = window.matchMedia("(prefers-color-scheme: dark)");
-  const onChange = (event) => {
-    let stored = null;
-    try {
-      stored = localStorage.getItem(STORAGE_KEY);
-    } catch {}
-    if (stored === "dark" || stored === "light") return;
-    apply(event.matches ? "dark" : "light");
-  };
-  query.addEventListener("change", onChange);
-  return () => query.removeEventListener("change", onChange);
-};
-
-// Тема, которую нужно показать: выбор пользователя или тема системы
+// Тема, которую нужно показать: выбор пользователя, иначе тёмная
 const wantedTheme = () => {
   let stored = null;
   try {
     stored = localStorage.getItem(STORAGE_KEY);
   } catch {}
-  if (stored === "dark" || stored === "light") return stored;
-  return window.matchMedia("(prefers-color-scheme: dark)").matches
-    ? "dark"
-    : "light";
+  return stored === "light" ? "light" : "dark";
 };
 
 // Страховка: если React пересоздаст <html> (например, после ошибки

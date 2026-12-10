@@ -90,20 +90,25 @@ export default function CheckoutModal({ items, allItems, onClose }) {
     return sum + (Number(item.total_price) || price * item.quantity);
   }, 0);
 
-  useEffect(() => {
-    setPayment(isBonusOrder && isAuth ? "bonus" : "qr");
-  }, [isBonusOrder, isAuth]);
+  // Способ оплаты по умолчанию — заново, когда меняется состав заказа
+  const bonusPay = isBonusOrder && isAuth;
+  const [paymentFor, setPaymentFor] = useState(null);
+  if (paymentFor !== bonusPay) {
+    setPaymentFor(bonusPay);
+    setPayment(bonusPay ? "bonus" : "qr");
+  }
 
   // У вошедшего имя и телефон подставляем из аккаунта (их можно поправить)
-  useEffect(() => {
-    if (!isAuth) return;
+  const [filledFrom, setFilledFrom] = useState(null);
+  if (isAuth && profile !== filledFrom) {
+    setFilledFrom(profile);
     const { name, phone } = getCustomerFromProfile(profile);
     setForm((f) => ({
       ...f,
       name: f.name || name,
       phone_number: f.phone_number || phone,
     }));
-  }, [isAuth, profile]);
+  }
 
   // Адреса из профиля — только для залогиненного
   useEffect(() => {

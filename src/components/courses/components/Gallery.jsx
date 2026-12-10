@@ -77,6 +77,8 @@ export default function Gallery() {
     const drag = dragRef.current;
     const onDown = (e) => {
       if (e.pointerType !== "mouse" || e.button !== 0) return;
+      // На компьютере фото стоят сеткой — листать нечего
+      if (track.scrollWidth <= track.clientWidth + 1) return;
       drag.down = true;
       drag.moved = false;
       drag.x = e.clientX;
@@ -228,25 +230,17 @@ export default function Gallery() {
   return (
     <section className="bt-gallery" id="gallery" aria-labelledby="bt-gallery-title">
       <div className="bt-wrap">
-        <div className="bt-g-head rv">
-          <div>
-            <h2 className="bt-g-title" id="bt-gallery-title">
-              {G.title}
-            </h2>
-            <p className="bt-lead">{G.lead}</p>
-          </div>
-          <div className="bt-g-nav">
-            <button type="button" aria-label={G.prev} aria-controls="bt-grid" disabled={edges.start} onClick={() => scrollBy(-1)}>
-              <Arrow dir="left" />
-            </button>
-            <button type="button" aria-label={G.next} aria-controls="bt-grid" disabled={edges.end} onClick={() => scrollBy(1)}>
-              <Arrow dir="right" />
-            </button>
-          </div>
+        <div className="head-c bt-g-head rv rv-blur">
+          <span className="eyebrow">{G.eyebrow}</span>
+          <h2 id="bt-gallery-title">{G.title}</h2>
+          <p>{G.lead}</p>
         </div>
         <div className="bt-track rv" id="bt-grid" ref={trackRef} tabIndex={0} aria-label={G.label} onKeyDown={onTrackKey}>
           {PHOTOS.map((photo, i) => (
             <button key={i} type="button" className={`bt-item${photo.contain ? " bt-contain" : ""}`} onClick={() => open(i)}>
+              <span className="bt-num" aria-hidden="true">
+                {String(i + 1).padStart(2, "0")}
+              </span>
               <img src={srcOf(photo.src)} alt={caption(i)} loading="lazy" draggable={false} />
               <span className="bt-cap">{caption(i)}</span>
               <span className="bt-zoom" aria-hidden="true">
@@ -257,8 +251,18 @@ export default function Gallery() {
             </button>
           ))}
         </div>
-        <div className="bt-g-bar" aria-hidden="true">
-          <i ref={barRef} />
+        <div className="bt-g-foot">
+          <div className="bt-g-bar" aria-hidden="true">
+            <i ref={barRef} />
+          </div>
+          <div className="bt-g-nav">
+            <button type="button" aria-label={G.prev} aria-controls="bt-grid" disabled={edges.start} onClick={() => scrollBy(-1)}>
+              <Arrow dir="left" />
+            </button>
+            <button type="button" aria-label={G.next} aria-controls="bt-grid" disabled={edges.end} onClick={() => scrollBy(1)}>
+              <Arrow dir="right" />
+            </button>
+          </div>
         </div>
       </div>
       {mounted && createPortal(lightbox, document.body)}

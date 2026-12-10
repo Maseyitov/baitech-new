@@ -1,0 +1,150 @@
+/*! dark-theme: off */
+// Карточка снеговика во вкладке «Зима» (тёмная тема — внизу файла)
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 6px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #eef6ff 0%, #f6fbff 100%);
+  border: 1px solid #d6e6f8;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.icon {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 4px 12px rgba(59, 130, 196, 0.15);
+}
+
+.iconAngry {
+  box-shadow: 0 4px 12px rgba(217, 38, 44, 0.25);
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: #0f2547;
+}
+
+.note {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: #5b6b80;
+  font-variant-numeric: tabular-nums;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 13.5px;
+}
+
+.label {
+  color: #5b6b80;
+}
+
+.falls {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+
+  i {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #c9d3df;
+  }
+
+  .fallOn {
+    background: #d9262c;
+  }
+
+  b {
+    margin-left: 4px;
+    font-weight: 600;
+    color: #0f2547;
+  }
+}
+
+.moodText {
+  font-weight: 600;
+  color: #0f2547;
+  font-variant-numeric: tabular-nums;
+}
+
+.bar {
+  height: 8px;
+  border-radius: 999px;
+  background: #dde6f0;
+  overflow: hidden;
+
+  span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    transition:
+      width 1s linear,
+      background-color 1s linear;
+  }
+}
+
+.hint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #7a889a;
+}
+
+:global([data-theme="dark"]) {
+  .card {
+    background: linear-gradient(135deg, #14243a 0%, #111c2c 100%);
+    border-color: #23364f;
+  }
+  .icon {
+    background: #1c2c44;
+    box-shadow: none;
+  }
+  .title,
+  .moodText,
+  .falls b {
+    color: #e6edf6;
+  }
+  .note,
+  .label {
+    color: #9fb0c6;
+  }
+  .hint {
+    color: #8394aa;
+  }
+  .falls i {
+    background: #34465f;
+  }
+  .falls .fallOn {
+    background: #ef4444;
+  }
+  .bar {
+    background: #24354c;
+  }
+}
