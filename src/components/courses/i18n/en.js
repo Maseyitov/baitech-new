@@ -227,7 +227,8 @@ const en = {
     ],
   },
   gallery: {
-    title: "Gallery",
+    eyebrow: "Gallery",
+    title: "The equipment you'll work with.",
     lead: "Classes, practice and the equipment our students work with.",
     prev: "Scroll back",
     next: "Scroll forward",

@@ -63,6 +63,7 @@ import {
   buildBrandNameMap,
 } from "@/lib/products/search";
 import { useSearchProductsPool } from "@/lib/products/hooks/useSearchProductsPool";
+import { buildCategoryFix } from "@/lib/catalog/categoryFix";
 
 const CATALOG_TEXTS = {
   ru: {
@@ -1057,14 +1058,27 @@ export default function CatalogPage() {
   });
   const backendFilterDefs = categoryFilters?.attributes ?? null;
 
+  // Проверка данных бэка: товар не в своей категории (NVR в «DVR»,
+  // купольная в «Поворотных») переносим, серию ECO Dahua добираем
+  const categoryFix = useMemo(
+    () => buildCategoryFix(categories, brandsById),
+    [categories, brandsById],
+  );
+
   // Товары выбранной категории по дереву (ещё без фильтра бренда)
   const ownCategoryProducts = useMemo(() => {
     if (categoryNotFound) return [];
     if (!categoryIds) return poolProducts;
-    return poolProducts.filter((p) =>
-      categoryIds.has(String(getId(p.category))),
-    );
-  }, [poolProducts, categoryIds, categoryNotFound]);
+    const group = categoryFix.shapeGroup(activeNode.id);
+    return poolProducts.filter((p) => {
+      const effective = String(categoryFix.categoryOf(p));
+      return (
+        categoryIds.has(effective) ||
+        categoryFix.extraCategories(p).some((id) => categoryIds.has(id)) ||
+        (group !== null && categoryFix.inShapeGroup(p, group, effective))
+      );
+    });
+  }, [poolProducts, categoryIds, categoryNotFound, categoryFix, activeNode]);
 
   // Общие категории («Цилиндрические IP-камеры») бэк собирает из брендовых
   // подкатегорий, и по дереву их товары не найти. Если счётчик бэка больше
@@ -1088,16 +1102,20 @@ export default function CatalogPage() {
       return ownCategoryProducts;
     }
     const members = new Set(backendMemberIds);
+    const own = new Set(ownCategoryProducts);
     return poolProducts.filter(
       (p) =>
-        members.has(String(p.id)) || categoryIds.has(String(getId(p.category))),
+        own.has(p) ||
+        (members.has(String(p.id)) &&
+          categoryFix.conflicts(p, activeNode.id).length === 0),
     );
   }, [
     needsBackendMembers,
     backendMemberIds,
     ownCategoryProducts,
     poolProducts,
-    categoryIds,
+    categoryFix,
+    activeNode,
   ]);
 
   // + фильтры: бренды и характеристики (галочки)
@@ -1246,14 +1264,14 @@ export default function CatalogPage() {
     poolProducts.forEach((p) => {
       const image = p.image || p.existing_images?.[0]?.image;
       if (!image) return;
-      const id = String(getId(p.category));
+      const id = String(categoryFix.categoryOf(p));
       const prev = map.get(id);
       if (!prev || (!prev.available && p.is_available !== false)) {
         map.set(id, { image, available: p.is_available !== false });
       }
     });
     return map;
-  }, [poolProducts]);
+  }, [poolProducts, categoryFix]);
 
   // Фото по слову из названия категории (для общих категорий без своих товаров)
   const imageByNameStem = (category) => {

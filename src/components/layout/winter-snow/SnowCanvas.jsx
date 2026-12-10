@@ -22,6 +22,9 @@ const CLASS_TTL = 4000; // как долго помним, подходит ли
 const REPOSE = 1.15; // максимальный перепад между соседними ячейками (угол осыпания)
 const EDGE_HOLD = 1.6; // сколько снега удерживает край, прежде чем он сорвётся вниз
 const MELT = 0.012; // px в секунду
+const SLIDE = 0.12; // доля перепада, которая сползает за кадр
+const EDGE_RATE = 0.07; // сколько снега за кадр может сорваться с края, px
+const FADE = 0.86; // спрятанный блок: доля снега, остающаяся после кадра
 const PILE_MARGIN = 420; // запас слоя сугробов выше и ниже окна, px
 
 // Сила снегопада
@@ -644,40 +647,41 @@ export default function SnowCanvas({ level = "normal" }) {
     const relax = (state, rect, meltDt) => {
       const { pile, base, cells } = state;
       let moved = false;
-      for (let pass = 0; pass < 2; pass++) {
-        for (let i = 0; i < cells - 1; i++) {
-          const a = base[i] - pile[i]; // y верха снега (меньше — выше)
-          const b = base[i + 1] - pile[i + 1];
-          const diff = b - a;
-          if (diff > REPOSE && pile[i] > 0.01) {
-            const m = Math.min(pile[i], (diff - REPOSE) / 2);
-            pile[i] -= m;
-            pile[i + 1] += m;
-            moved = true;
-          } else if (-diff > REPOSE && pile[i + 1] > 0.01) {
-            const m = Math.min(pile[i + 1], (-diff - REPOSE) / 2);
-            pile[i + 1] -= m;
-            pile[i] += m;
-            moved = true;
-          }
+      // Снег сползает понемногу за кадр — плавно, а не одним рывком
+      for (let i = 0; i < cells - 1; i++) {
+        const a = base[i] - pile[i]; // y верха снега (меньше — выше)
+        const b = base[i + 1] - pile[i + 1];
+        const diff = b - a;
+        if (diff > REPOSE && pile[i] > 0.01) {
+          const m = Math.min(pile[i], (diff - REPOSE) * SLIDE);
+          pile[i] -= m;
+          pile[i + 1] += m;
+          moved = true;
+        } else if (-diff > REPOSE && pile[i + 1] > 0.01) {
+          const m = Math.min(pile[i + 1], (-diff - REPOSE) * SLIDE);
+          pile[i + 1] -= m;
+          pile[i] += m;
+          moved = true;
         }
       }
-      // С крутых участков углов снег соскальзывает целиком — без «выступов» сбоку
+      // С крутых участков углов снег соскальзывает — без «выступов» сбоку
       // Соскользнувший снег копится и срывается редким комком, а не струйкой
       const { steep, spill } = state;
       for (let i = 0; i < cells; i++) {
         if (!steep[i] || pile[i] <= 0.02) continue;
         const side = i < cells / 2 ? 0 : 1;
-        spill[side] += pile[i];
-        pile[i] = 0;
+        // Соскальзывает быстрее, чем с края, но не мгновенно
+        const slip = Math.min(pile[i], EDGE_RATE * 3);
+        spill[side] += slip;
+        pile[i] -= slip;
         moved = true;
-        if (spill[side] > 2.5) {
+        if (spill[side] > 1.6) {
           const dir = side ? 1 : -1;
           dropClump(
             side ? rect.right + 2 : rect.left - 2,
             rect.top + base[i],
             dir * 25,
-            Math.min(spill[side], 4) * 0.5,
+            Math.min(spill[side], 3) * 0.5,
           );
           spill[side] = 0;
         }
@@ -691,9 +695,15 @@ export default function SnowCanvas({ level = "normal" }) {
       for (const [i, dir, x] of edges) {
         const hold = base[i] > 2 ? 0 : edgeHold;
         if (pile[i] > hold) {
-          const extra = pile[i] - hold;
-          pile[i] = hold;
-          dropClump(x + dir * 2, rect.top + base[i] - pile[i], dir * 30, extra);
+          // За кадр срывается лишь чуть-чуть, мелкими комочками
+          const extra = Math.min(pile[i] - hold, EDGE_RATE);
+          pile[i] -= extra;
+          const side = dir > 0 ? 1 : 0;
+          spill[side] += extra;
+          if (spill[side] > 0.9) {
+            dropClump(x + dir * 2, rect.top + base[i] - pile[i], dir * 22, spill[side]);
+            spill[side] = 0;
+          }
           moved = true;
         }
       }
@@ -703,7 +713,7 @@ export default function SnowCanvas({ level = "normal" }) {
       for (let i = 0; i < cells; i++) {
         let p = pile[i];
         if (p <= 0) continue;
-        if (melt > 0) p -= melt * (p > state.cap[i] ? 6 : 1);
+        if (melt > 0) p -= melt * (p > state.cap[i] ? 3 : 1);
         pile[i] = p > 0.02 ? p : 0;
         sum += pile[i];
       }
@@ -873,22 +883,34 @@ export default function SnowCanvas({ level = "normal" }) {
       pileDirty = true;
     };
 
-    // Снег осыпается комками с того места, где лежал
+    // Блок спрятали: снег за несколько кадров осыпается комочками и тает,
+    // а не пропадает разом
     const shakeOff = (state, rect) => {
-      const step = Math.max(1, Math.round(state.cells / 10));
+      const step = Math.max(1, Math.round(state.cells / 8));
+      const share = 1 - FADE;
+      let sum = 0;
       for (let i = 0; i < state.cells; i += step) {
         let amount = 0;
-        for (let j = i; j < Math.min(state.cells, i + step); j++)
-          amount += state.pile[j];
-        if (amount < 0.4) continue;
-        dropClump(
-          rect.left + (i + step / 2) * CELL,
-          rect.top + state.base[i] - state.pile[i],
-          rand(-20, 20),
-          Math.min(amount / step, 3),
-        );
+        for (let j = i; j < Math.min(state.cells, i + step); j++) {
+          const lost = state.pile[j] * share;
+          amount += lost;
+          state.pile[j] -= lost;
+          if (state.pile[j] < 0.05) state.pile[j] = 0;
+          sum += state.pile[j];
+        }
+        if (amount > 0.35 && Math.random() < 0.5) {
+          dropClump(
+            rect.left + (i + step / 2) * CELL,
+            rect.top + state.base[i] - state.pile[i],
+            rand(-16, 16),
+            Math.min(amount / step, 2),
+          );
+        }
       }
-      clearPile(state);
+      state.sum = sum;
+      state.active = false;
+      if (sum < 0.5) clearPile(state);
+      pileDirty = true;
     };
 
     const frame = (now) => {
@@ -946,6 +968,7 @@ export default function SnowCanvas({ level = "normal" }) {
           (isClipped(surface, rect) || (checkVisible && isHidden(surface.el)))
         ) {
           shakeOff(known, rect);
+          if (known.sum > 0) rects.push({ rect, state: known, surface });
           continue;
         }
         const state = stateFor(surface, rect);
