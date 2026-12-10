@@ -860,6 +860,68 @@ export default function SnowCanvas({ level = "normal" }) {
       pileDirty = true;
     };
 
+    // Гринч и Олаф вылезают из сугроба: снег в этом месте разгребается —
+    // часть сдвигается по бокам, часть разлетается комочками (если burst).
+    // detail: { x0, x1, y } — в координатах окна (y — верхний край блока)
+    const onDig = (event) => {
+      const { x0, x1, y, burst } = event.detail || {};
+      if (!(x1 > x0)) return;
+      for (const surface of surfaces) {
+        const state = states.get(surface.el);
+        if (!state || state.sum <= 0) continue;
+        const rect = surface.el.getBoundingClientRect();
+        if (Math.abs(rect.top - y) > 14) continue;
+        if (rect.right < x0 || rect.left > x1) continue;
+        const from = Math.max(0, Math.floor((x0 - rect.left) / CELL));
+        const to = Math.min(state.cells - 1, Math.ceil((x1 - rect.left) / CELL));
+        if (to < from) continue;
+        let removed = 0;
+        let taken = 0;
+        for (let i = from; i <= to; i++) {
+          const p = state.pile[i];
+          if (p <= 0.05) continue;
+          state.pile[i] = 0;
+          removed += p;
+          taken += p;
+          if (burst && taken > 1.5 && clumps.length < 260) {
+            const side = i - from < (to - from) / 2 ? -1 : 1;
+            clumps.push({
+              x: rect.left + i * CELL,
+              y: rect.top + state.base[i] - p - 1,
+              vx: side * rand(30, 110),
+              vy: -rand(70, 170),
+              r: rand(1, 2.2),
+              volume: taken,
+            });
+            taken = 0;
+          }
+        }
+        // Остальное сгребается валиком по краям ямки
+        const keep = burst ? removed * 0.4 : removed;
+        const width = Math.max(2, Math.round(10 / CELL));
+        const heap = (start, dir) => {
+          let n = 0;
+          for (let k = 0; k < width; k++) {
+            const i = start + dir * k;
+            if (i >= 0 && i < state.cells && !state.steep[i]) n++;
+          }
+          if (!n) return;
+          for (let k = 0; k < width; k++) {
+            const i = start + dir * k;
+            if (i >= 0 && i < state.cells && !state.steep[i])
+              state.pile[i] += keep / 2 / n;
+          }
+        };
+        heap(from - 1, -1);
+        heap(to + 1, 1);
+        let sum = 0;
+        for (let i = 0; i < state.cells; i++) sum += state.pile[i];
+        state.sum = sum;
+        state.active = true;
+        pileDirty = true;
+      }
+    };
+
     // ---------- рисование ----------
 
     // Сугроб рисуется в координатах слоя сугробов (left, top — кромка блока)
@@ -1233,6 +1295,7 @@ export default function SnowCanvas({ level = "normal" }) {
     window.addEventListener("pointerdown", onPointerMove, { passive: true });
     window.addEventListener("pointerup", onPointerUp, { passive: true });
     document.documentElement.addEventListener("pointerleave", onPointerLeave);
+    window.addEventListener("winter-peek-dig", onDig);
 
     return () => {
       cancelAnimationFrame(raf);
@@ -1243,6 +1306,7 @@ export default function SnowCanvas({ level = "normal" }) {
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerdown", onPointerMove);
       window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("winter-peek-dig", onDig);
       document.documentElement.removeEventListener(
         "pointerleave",
         onPointerLeave,

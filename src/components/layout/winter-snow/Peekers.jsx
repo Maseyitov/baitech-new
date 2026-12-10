@@ -4,7 +4,7 @@ import { createPortal } from "react-dom";
 import styles from "./Peekers.module.scss";
 
 // Гринч и Олаф выглядывают из-за блоков сайта, которые сейчас видны на экране.
-// Тело спрятано за блоком, руками держатся за край. Каждый сам по себе:
+// Тело спрятано за блоком; сверху вылезают из сугроба и разгребают снег. Каждый сам по себе:
 // раз в 10–20 секунд; могут показаться и одновременно. Если навести на них
 // мышку (или коснуться пальцем) — прячутся и выглядывают из-за другого блока.
 
@@ -24,8 +24,7 @@ const CAST = {
     scared: "grumpy",
     seen: 0.64, // над краем видны шапка и голова
     center: 0.52, // середина головы по ширине картинки
-    sideIn: 0, // какая часть ширины картинки уходит за боковой край блока
-    hand: { src: `${DIR}/grinch-hand.webp`, w: 92, h: 100, size: 0.3 },
+    sideIn: 0.38, // какая часть ширины картинки уходит за боковой край блока
   },
   olaf: {
     w: 420,
@@ -35,7 +34,7 @@ const CAST = {
     scared: "wow",
     seen: 0.62,
     center: 0.55,
-    sideIn: 0.42, // Олаф стоит посередине широкой картинки
+    sideIn: 0.48, // Олаф посередине широкой картинки: видна половина головы
     eyes: [
       [215, 178],
       [256, 188],
@@ -44,7 +43,6 @@ const CAST = {
       [211, 177, 24, 22],
       [256, 184, 22, 22],
     ],
-    hand: { src: `${DIR}/olaf-hand.webp`, w: 73, h: 187, size: 0.22 },
   },
 };
 
@@ -101,7 +99,7 @@ const findSpots = (height, sideWidth) => {
         spots.push({ el, side: "top" });
     }
     // Сбоку: из-за правого или левого края
-    if (sideWidth && r.height >= 44 && r.top > vh * 0.1 && r.bottom < vh - 10) {
+    if (sideWidth && r.height >= height * 0.75 && r.top > vh * 0.1 && r.bottom < vh - 10) {
       const y1 = r.top + r.height * 0.5;
       const y2 = r.top + 4;
       const reach = height * 0.45;
@@ -123,6 +121,16 @@ const findSpots = (height, sideWidth) => {
     }
   }
   return spots;
+};
+
+// Разгрести сугроб (его рисует SnowCanvas) там, где персонаж вылез из-за края
+const dig = (el, cx, half, burst) => {
+  const r = el.getBoundingClientRect();
+  window.dispatchEvent(
+    new CustomEvent("winter-peek-dig", {
+      detail: { x0: cx - half, x1: cx + half, y: r.top, burst },
+    }),
+  );
 };
 
 const pageRect = (el) => {
@@ -217,20 +225,13 @@ function PeekersLayer() {
         actor.appendChild(svg);
         eyes = { svg, pupils, lids };
       }
-      const hands = [0, 1].map(() => {
-        const img = make("img", styles.hand);
-        img.alt = "";
-        img.draggable = false;
-        img.dataset.src = c.hand.src;
-        return img;
-      });
       const bubble = make("div", styles.bubble);
-      actors[name] = { c, clip, actor, faces, shade, eyes, hands, bubble };
+      actors[name] = { c, clip, actor, faces, shade, eyes, bubble };
     });
 
     const loadImages = (a) =>
       Promise.all(
-        [...Object.values(a.faces), ...a.hands].map((img) => {
+        Object.values(a.faces).map((img) => {
           if (!img.src) img.src = img.dataset.src;
           return img.decode().catch(() => {});
         }),
@@ -278,7 +279,7 @@ function PeekersLayer() {
       if (!alive || !spot.el.isConnected) return null;
       busy.set(name, spot.el);
 
-      const { clip, actor, hands, bubble } = a;
+      const { clip, actor, bubble } = a;
       const side = spot.side;
       const r0 = pageRect(spot.el);
       const seenH = H * c.seen;
@@ -301,24 +302,6 @@ function PeekersLayer() {
           clip.style.height = `${H + 8}px`;
           actor.style.left = `${cx - (r.left + 4) - W * c.center}px`;
           actor.style.top = `${H + 8 - seenH}px`;
-          const hw = H * c.hand.size;
-          const hh = (hw * c.hand.h) / c.hand.w;
-          hands.forEach((h, i) => {
-            const dir = i ? 1 : -1;
-            const isOlaf = !!c.eyes;
-            if (isOlaf && i === 0) {
-              h.style.display = "none";
-              return;
-            }
-            h.style.display = "";
-            h.style.width = `${hw}px`;
-            h.style.height = `${hh}px`;
-            const off = isOlaf ? H * 0.4 : H * 0.36;
-            h.style.left = `${cx + dir * off - hw / 2}px`;
-            h.style.top = `${r.top - hh * (isOlaf ? 0.45 : 0.32)}px`;
-            h.style.setProperty("--rot", isOlaf ? "-58deg" : `${dir * 165}deg`);
-            h.style.setProperty("--flip", isOlaf || dir > 0 ? "-1" : "1");
-          });
         } else {
           const edge = side === "right" ? r.right : r.left;
           const top = r.top - H * 0.42;
@@ -331,17 +314,6 @@ function PeekersLayer() {
           actor.style.left = mirror ? "auto" : tuck;
           actor.style.right = mirror ? tuck : "auto";
           actor.style.top = `${Math.min(height - seenH, H * 0.28)}px`;
-          const hw = H * c.hand.size * 0.9;
-          const hh = (hw * c.hand.h) / c.hand.w;
-          hands.forEach((h, i) => {
-            h.style.display = i || c.eyes ? "none" : "";
-            h.style.width = `${hw}px`;
-            h.style.height = `${hh}px`;
-            h.style.left = `${side === "right" ? edge - hw * 0.62 : edge - hw * 0.38}px`;
-            h.style.top = `${r.top + Math.min(r.height * 0.45, H * 0.5)}px`;
-            h.style.setProperty("--rot", side === "right" ? "-82deg" : "82deg");
-            h.style.setProperty("--flip", side === "right" ? "1" : "-1");
-          });
         }
         return r;
       };
@@ -363,6 +335,12 @@ function PeekersLayer() {
         side === "top"
           ? "50% 100%"
           : `${(mirror ? 1 - c.sideIn : c.sideIn) * 100}% 70%`;
+      // Ямка в сугробе по ширине головы; пока сидит — снег не засыпает её
+      const digHere = (burst) => {
+        if (side !== "top" || !spot.el.isConnected) return;
+        const r = spot.el.getBoundingClientRect();
+        dig(spot.el, r.left + 6 + (r.width - 12) * along, H * 0.3, burst);
+      };
       const rise = actor.animate(
         [
           { transform: `${hidden} rotate(${lean}deg)` },
@@ -372,11 +350,13 @@ function PeekersLayer() {
         { duration: 650, easing: "cubic-bezier(.2,.8,.3,1)" },
       );
       window.setTimeout(() => {
-        hands.forEach((h) => h.classList.add(styles.handOn));
+        if (!spot.el.isConnected) return;
         const r = pageRect(spot.el);
-        if (side === "top")
+        if (side === "top") {
           flakes(r.left + 6 + (r.width - 12) * along, r.top, 6, H * 0.4);
-      }, 260);
+          digHere(true);
+        }
+      }, 200);
       await rise.finished.catch(() => {});
 
       // Живёт: смотрит, моргает, смеётся; мышка рядом — прячется
@@ -390,6 +370,7 @@ function PeekersLayer() {
       let blinkStart = 0;
       let tilt = 0;
       let raf = 0;
+      let lastDig = t0;
       await new Promise((resolve) => {
         const tick = (now) => {
           if (!alive || !spot.el.isConnected) return resolve();
@@ -420,6 +401,10 @@ function PeekersLayer() {
           }
           if (scared) return;
           const age = now - t0;
+          if (now - lastDig > 300) {
+            lastDig = now;
+            digHere(false);
+          }
           // Гринч наклоняет голову к курсору, Олаф смотрит глазами
           const want = dist < 500 ? Math.max(-7, Math.min(7, dx / 30)) : 0;
           tilt += (want - tilt) * 0.08;
@@ -473,7 +458,6 @@ function PeekersLayer() {
       bubble.classList.remove(styles.bubbleOn);
 
       // Прячется
-      hands.forEach((h) => h.classList.remove(styles.handOn));
       const out = actor.animate(
         [
           { transform: actor.style.transform || base() },

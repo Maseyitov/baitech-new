@@ -1,6 +1,6 @@
 /*! dark-theme: off */
-// Гринч и Олаф за блоками. Слой без z-index: персонаж уходит под сугроб
-// (снег — 900), а руки лежат поверх снега. Клики проходят насквозь.
+// Гринч и Олаф за блоками. Слой без z-index: персонаж под слоем сугробов
+// (снег — 900), снег в месте, где он вылез, разгребается. Клики проходят насквозь.
 .layer {
   position: absolute;
   left: 0;
@@ -22,6 +22,12 @@
 .actor {
   position: absolute;
   will-change: transform;
+}
+
+// Сбоку тело уходит вниз за край окна — плавно растворяем низ, без резкого среза
+.clipSide .actor {
+  mask-image: linear-gradient(to bottom, #000 58%, transparent 88%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 58%, transparent 88%);
 }
 
 // Слева от блока смотрит в другую сторону (отражаем картинку на месте)
@@ -79,25 +85,6 @@
   transition: opacity 0.1s linear;
 }
 
-// Руки на краю блока — поверх снега
-.hand {
-  position: absolute;
-  max-width: none; // общее правило img { max-width: 100% } сжало бы руку в слое нулевой ширины
-  z-index: 902;
-  opacity: 0;
-  transform: rotate(var(--rot, 0deg)) scaleX(var(--flip, 1)) translateY(6px);
-  transition:
-    opacity 0.18s ease,
-    transform 0.25s ease;
-  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35));
-  user-select: none;
-}
-
-.handOn {
-  opacity: 1;
-  transform: rotate(var(--rot, 0deg)) scaleX(var(--flip, 1));
-}
-
 // «Хе-хе-хе!»
 .bubble {
   position: absolute;
@@ -145,8 +132,7 @@
 
 // В тёмной теме чуть темнее и холоднее, чтобы не выглядели вклеенными
 :global([data-theme="dark"]) {
-  .face,
-  .hand {
+  .face {
     filter: brightness(0.88) saturate(0.95)
       drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
   }
