@@ -86,7 +86,11 @@ const isCard = (cs) => {
 // Лежит внутри другой карточки (картинка, плашка, кнопка в карточке товара) —
 // из-за такого прятаться нелогично, только из-за самой карточки
 const insideCard = (el) => {
-  for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+  for (
+    let p = el.parentElement;
+    p && p !== document.body;
+    p = p.parentElement
+  ) {
     const r = p.getBoundingClientRect();
     if (r.width > 900 || r.height > 720) return false;
     if (isCard(getComputedStyle(p))) return true;
@@ -99,29 +103,45 @@ const findSpots = (height, sideWidth) => {
   const vw = document.documentElement.clientWidth;
   const vh = window.innerHeight;
   const spots = [];
+  // Шапка может быть закреплена — голова не должна заходить под неё
+  let top0 = 8;
+  for (const h of document.querySelectorAll("header")) {
+    const hr = h.getBoundingClientRect();
+    if (hr.height && hr.top <= 0 && hr.bottom > top0) top0 = hr.bottom + 8;
+  }
   for (const el of document.body.querySelectorAll(BLOCK_TAGS)) {
     const r = el.getBoundingClientRect();
-    if (r.width < 110 || r.width > 900 || r.height < 40 || r.height > 720)
-      continue;
+    if (r.width < 110 || r.width > 900 || r.height < 40) continue;
     if (r.left < 0 || r.right > vw || r.bottom < 0 || r.top > vh) continue;
     if (el.closest(SKIP)) continue;
     const cs = getComputedStyle(el);
     if (!isCard(cs)) continue;
     if (cs.visibility === "hidden" || Number(cs.opacity) < 0.9) continue;
     if (insideCard(el)) continue;
-    // Сверху: голова над верхним краем
-    if (r.top > vh * 0.14 + height && r.top < vh - 50) {
+    // Сверху: голова над верхним краем. Сразу над краем должен быть фон
+    // (хотя бы узкий зазор, как между карточками товаров); выше голова может
+    // заходить на соседний блок — мышка рядом всё равно спугнёт персонажа
+    if (r.top > top0 + height * 0.7 && r.top < vh - 50) {
       const xs = [0.3, 0.5, 0.7].map((f) => r.left + r.width * f);
-      if (
-        xs.every(
-          (x) =>
-            isFree(el, x, r.top - 10) && isFree(el, x, r.top - height * 0.55),
-        )
-      )
-        spots.push({ el, side: "top" });
+      const high = (x) => {
+        const y = r.top - height * 0.55;
+        const hit = document.elementFromPoint(x, y);
+        return (
+          !!hit && !hit.closest(SKIP) && !hit.closest("input, textarea, select")
+        );
+      };
+      if (xs.every((x) => isFree(el, x, r.top - 6) && high(x))) {
+        const open = xs.every((x) => isFree(el, x, r.top - height * 0.55));
+        spots.push({ el, side: "top", weight: open ? 2 : 1 });
+      }
     }
     // Сбоку: из-за правого или левого края
-    if (sideWidth && r.height >= height * 0.75 && r.top > vh * 0.1 && r.bottom < vh - 10) {
+    if (
+      sideWidth &&
+      r.height >= height * 0.75 &&
+      r.top > top0 + height * 0.5 &&
+      r.bottom < vh - 10
+    ) {
       const y1 = r.top + r.height * 0.5;
       const y2 = r.top + 4;
       const reach = height * 0.45;
@@ -134,14 +154,14 @@ const findSpots = (height, sideWidth) => {
         isFree(el, r.right + reach, y2) &&
         isFree(el, r.right + sideWidth, y1)
       )
-        spots.push({ el, side: "right" });
+        spots.push({ el, side: "right", weight: 2 });
       if (
         fitsLeft &&
         isFree(el, r.left - 10, y1) &&
         isFree(el, r.left - reach, y2) &&
         isFree(el, r.left - sideWidth, y1)
       )
-        spots.push({ el, side: "left" });
+        spots.push({ el, side: "left", weight: 2 });
     }
   }
   return spots;
@@ -275,7 +295,10 @@ function PeekersLayer() {
     const flakes = (x, y, n = 6, spread = 30) => {
       for (let i = 0; i < n; i++) {
         const f = make("i", styles.flake, host);
-        f.style.left = `${x + rand(-spread, spread)}px`;
+        // не дальше края экрана — иначе на миг появится прокрутка вбок
+        const fx = x + rand(-spread, spread);
+        const maxX = window.scrollX + document.documentElement.clientWidth - 16;
+        f.style.left = `${Math.max(window.scrollX + 4, Math.min(maxX, fx))}px`;
         f.style.top = `${y + rand(-4, 2)}px`;
         f.style.setProperty("--dx", `${rand(-10, 10)}px`);
         f.style.setProperty("--dy", `${rand(26, 56)}px`);
@@ -299,7 +322,8 @@ function PeekersLayer() {
           ),
       );
       if (!spots.length) return null;
-      const spot = pick(spots);
+      // Места с пустым фоном вокруг выпадают чаще
+      const spot = pick(spots.flatMap((s) => Array(s.weight || 1).fill(s)));
       await loadImages(a);
       if (!alive || !spot.el.isConnected) return null;
       busy.set(name, spot.el);

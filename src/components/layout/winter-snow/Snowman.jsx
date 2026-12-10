@@ -47,7 +47,14 @@ const readPlatforms = () => {
 export default function Snowman() {
   // Грузится только в браузере (dynamic без SSR), рисуем прямо в body,
   // чтобы координаты считались от начала страницы
-  return createPortal(<SnowmanBody />, document.body);
+  // Обёртка обрезает всё, что ушло за край экрана (кнопки на телефоне
+  // листаются вбок) — иначе у страницы появляется прокрутка вбок
+  return createPortal(
+    <div className={styles.clipLayer} aria-hidden="true">
+      <SnowmanBody />
+    </div>,
+    document.body,
+  );
 }
 
 function SnowmanBody() {
@@ -157,7 +164,7 @@ function SnowmanBody() {
         bit.style.setProperty("--s", rand(0.5, 1.2).toFixed(2));
         layer.appendChild(bit);
       }
-      document.body.appendChild(layer);
+      (root.parentElement || document.body).appendChild(layer);
       window.setTimeout(() => layer.remove(), 1100);
     };
 
@@ -167,7 +174,7 @@ function SnowmanBody() {
       p.className = styles.steam;
       p.style.left = `${s.x + rand(-6, 6)}px`;
       p.style.top = `${s.y - H - 2}px`;
-      document.body.appendChild(p);
+      (root.parentElement || document.body).appendChild(p);
       window.setTimeout(() => p.remove(), 1400);
     };
 

@@ -1,5 +1,17 @@
 /*! dark-theme: off */
 // Снеговик на кнопках главной страницы
+// Слой во всю ширину окна: что ушло за край — обрезается, а не растягивает страницу
+.clipLayer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 0;
+  overflow-x: clip;
+  overflow-y: visible;
+  pointer-events: none;
+}
+
 .root {
   position: absolute;
   left: 0;

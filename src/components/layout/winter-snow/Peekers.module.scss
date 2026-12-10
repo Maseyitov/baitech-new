@@ -5,8 +5,10 @@
   position: absolute;
   left: 0;
   top: 0;
-  width: 0;
+  width: 100%; // во всю ширину окна: что ушло за край — обрезается
   height: 0;
+  overflow-x: clip;
+  overflow-y: visible;
   pointer-events: none;
 }
 
