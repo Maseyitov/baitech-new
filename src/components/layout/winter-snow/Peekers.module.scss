@@ -1,23 +1,153 @@
 /*! dark-theme: off */
-// Слой для выглядывающих персонажей: поверх страницы, но клики проходят насквозь
+// Гринч и Олаф за блоками. Слой без z-index: персонаж уходит под сугроб
+// (снег — 900), а руки лежат поверх снега. Клики проходят насквозь.
 .layer {
-  position: fixed;
-  inset: 0;
-  z-index: 890; // под падающим снегом (900) и шапкой
-  overflow: hidden;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
   pointer-events: none;
 }
 
-.peeker {
+// Окно над краем блока: всё, что ниже края, спрятано «за блоком»
+.clip {
   position: absolute;
+  z-index: 895;
+  overflow: hidden;
   visibility: hidden;
-  will-change: transform;
+  pointer-events: none;
+}
 
-  img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    user-select: none;
-    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.25));
+.actor {
+  position: absolute;
+  will-change: transform;
+}
+
+// Слева от блока смотрит в другую сторону (отражаем картинку на месте)
+.mirror .face,
+.mirror .shade,
+.mirror .eyes {
+  transform: scaleX(-1);
+}
+
+.face {
+  position: absolute;
+  max-width: none;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.14s linear;
+  user-select: none;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.25));
+}
+
+.faceOn {
+  opacity: 1;
+}
+
+// Тень у края блока: персонаж темнее там, где уходит за блок
+.shade {
+  position: absolute;
+  inset: 0;
+  mask-size: 100% 100%;
+  -webkit-mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+  -webkit-mask-repeat: no-repeat;
+}
+
+.shadeTop {
+  background: linear-gradient(
+    to top,
+    transparent calc(36% - 1px),
+    rgba(8, 14, 26, 0.55) 36%,
+    transparent 47%
+  );
+}
+
+.shadeSide {
+  background: linear-gradient(to right, rgba(8, 14, 26, 0.5), transparent 16%);
+}
+
+.eyes {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transition: opacity 0.1s linear;
+}
+
+// Руки на краю блока — поверх снега
+.hand {
+  position: absolute;
+  max-width: none; // общее правило img { max-width: 100% } сжало бы руку в слое нулевой ширины
+  z-index: 902;
+  opacity: 0;
+  transform: rotate(var(--rot, 0deg)) scaleX(var(--flip, 1)) translateY(6px);
+  transition:
+    opacity 0.18s ease,
+    transform 0.25s ease;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35));
+  user-select: none;
+}
+
+.handOn {
+  opacity: 1;
+  transform: rotate(var(--rot, 0deg)) scaleX(var(--flip, 1));
+}
+
+// «Хе-хе-хе!»
+.bubble {
+  position: absolute;
+  z-index: 903;
+  padding: 3px 8px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #157a2c;
+  font:
+    700 12px/1.2 system-ui,
+    sans-serif;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  opacity: 0;
+  transform: translateY(4px) scale(0.9);
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease;
+}
+
+.bubbleOn {
+  opacity: 1;
+  transform: none;
+}
+
+// Снег, который сыпется с края
+.flake {
+  position: absolute;
+  z-index: 902;
+  width: 5px;
+  height: 5px;
+  margin: -2px 0 0 -2px;
+  border-radius: 50%;
+  background: #f2f6fb;
+  transform: scale(var(--s));
+  animation: peekFlake 0.95s ease-in forwards;
+}
+
+@keyframes peekFlake {
+  to {
+    transform: translate(var(--dx), var(--dy)) scale(var(--s));
+    opacity: 0;
+  }
+}
+
+// В тёмной теме чуть темнее и холоднее, чтобы не выглядели вклеенными
+:global([data-theme="dark"]) {
+  .face,
+  .hand {
+    filter: brightness(0.88) saturate(0.95)
+      drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
   }
 }
