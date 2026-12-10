@@ -5,7 +5,7 @@ import styles from "./Peekers.module.scss";
 
 // Гринч и Олаф выглядывают из-за блоков сайта, которые сейчас видны на экране.
 // Тело спрятано за блоком; сверху вылезают из сугроба и разгребают снег. Каждый сам по себе:
-// раз в 10–20 секунд; могут показаться и одновременно. Если навести на них
+// раз в 5–20 секунд; могут показаться и одновременно. Если навести на них
 // мышку (или коснуться пальцем) — прячутся и выглядывают из-за другого блока.
 
 const DIR = "/images/winter-peek";
@@ -135,11 +135,12 @@ const dig = (el, cx, half, burst) => {
 
 const pageRect = (el) => {
   const r = el.getBoundingClientRect();
+  // Целые пиксели: дробные сдвиги каждый кадр давали мелкое дрожание
   return {
-    left: r.left + window.scrollX,
-    top: r.top + window.scrollY,
-    right: r.right + window.scrollX,
-    bottom: r.bottom + window.scrollY,
+    left: Math.round(r.left + window.scrollX),
+    top: Math.round(r.top + window.scrollY),
+    right: Math.round(r.right + window.scrollX),
+    bottom: Math.round(r.bottom + window.scrollY),
     width: r.width,
     height: r.height,
   };
@@ -418,16 +419,21 @@ function PeekersLayer() {
             bubble.style.top = `${ay - H * 0.62}px`;
             bubble.classList.add(styles.bubbleOn);
           }
-          if (laughing && now - laughing < 1500) {
+          // Сбоку стоит неподвижно: тряска и наклон у края выглядели как дрожание
+          if (side !== "top") {
+            tilt = 0;
+          } else if (laughing && now - laughing < 1500) {
             const k = now / 38;
             jx = Math.sin(k) * 1.1;
             jy = Math.abs(Math.cos(k * 1.3)) * -1.6;
-          } else if (laughing && !laughDone) {
+          }
+          if (laughing && now - laughing >= 1500 && !laughDone) {
             laughDone = true;
             setFace(a, c.rest);
             bubble.classList.remove(styles.bubbleOn);
           }
-          actor.style.transform = base(jx, jy, c.eyes ? tilt * 0.4 : tilt);
+          const next = base(jx, jy, c.eyes ? tilt * 0.4 : tilt);
+          if (actor.style.transform !== next) actor.style.transform = next;
           if (a.eyes) {
             const len = Math.max(1, dist);
             const ox = (dx / len) * Math.min(6, dist / 25);
@@ -489,7 +495,7 @@ function PeekersLayer() {
     };
 
     const loop = async (name) => {
-      let wait = rand(10000, 20000);
+      let wait = rand(5000, 20000);
       let avoid = null;
       while (alive) {
         await sleep(wait);
@@ -501,7 +507,7 @@ function PeekersLayer() {
           wait = rand(1200, 2600);
           avoid = res.el;
         } else {
-          wait = res ? rand(10000, 20000) : rand(3000, 6000);
+          wait = res ? rand(5000, 20000) : rand(3000, 6000);
           avoid = res?.el || null;
         }
       }
