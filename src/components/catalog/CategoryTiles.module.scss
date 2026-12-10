@@ -373,3 +373,19 @@
   background: #fff;
   border-color: #2c374a;
 }
+
+// Логотипы брендов рассчитаны на белый фон — в тёмной теме плитки остаются белыми
+:global(html[data-theme="dark"]) .brand {
+  background: #fff;
+  border-color: #2c374a;
+
+  &:hover {
+    border-color: #5b8def;
+    box-shadow: 0 4px 14px rgba(91, 141, 239, 0.25);
+  }
+}
+
+:global(html[data-theme="dark"]) .brandActive {
+  border-color: #5b8def;
+  box-shadow: 0 0 0 3px rgba(91, 141, 239, 0.3);
+}

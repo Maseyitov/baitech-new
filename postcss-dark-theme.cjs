@@ -69,6 +69,23 @@ const parseColor = (str) => {
     if (rgb.some(Number.isNaN)) return null;
     return [...rgb, alpha];
   }
+  // Sass в сжатом виде пишет полупрозрачные цвета как hsla(0,0%,100%,.92)
+  m = s.match(/^hsla?\(([^)]+)\)$/);
+  if (m) {
+    const parts = m[1].split(/[\s,/]+/).filter(Boolean);
+    if (parts.length < 3) return null;
+    const h = parseFloat(parts[0]);
+    const sat = parseFloat(parts[1]) / 100;
+    const light = parseFloat(parts[2]) / 100;
+    const alpha =
+      parts[3] === undefined
+        ? 1
+        : parts[3].endsWith("%")
+          ? parseFloat(parts[3]) / 100
+          : parseFloat(parts[3]);
+    if ([h, sat, light, alpha].some(Number.isNaN)) return null;
+    return [...hslToRgb(((h % 360) + 360) % 360, sat, light), alpha];
+  }
   return null;
 };
 
@@ -79,9 +96,14 @@ const format = ([r, g, b], a) =>
 
 // Фон: белое → тёмно-синеватая «карточка», светло-серое (фон страницы) → чуть темнее.
 // Тёмные и насыщенные фоны (кнопки, баннеры) не трогаем.
+// Почти бесцветный оттенок (#fbf9f9): насыщенность HSL у очень светлых цветов
+// обманчиво высокая, поэтому смотрим на реальную «цветность»
+const chroma = (s, l) => s * (1 - Math.abs(2 * l - 1));
+
 const mapBackground = (h, s, l) => {
   if (l < 0.5) return null;
   if (s > 0.55 && l < 0.75) return null; // яркие фирменные плашки
+  if (chroma(s, l) < 0.025) s = 0;
   // Тёплые оттенки на тёмном выглядят коричневыми — приглушаем их сильнее
   const warm = h < 70 || h > 330;
   const hue = s < 0.1 ? 218 : h;
@@ -103,12 +125,13 @@ const mapText = (h, s, l) => {
 const mapBorder = (h, s, l) => {
   if (l < 0.6) return null;
   if (s > 0.55 && l < 0.75) return null;
+  if (chroma(s, l) < 0.025) s = 0;
   const hue = s < 0.1 ? 218 : h;
   const sat = s < 0.1 ? 0.2 : Math.min(0.4, s * 0.5);
   return [hue, sat, 0.2 + (1 - l) * 0.45];
 };
 
-const COLOR_RE = /#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)|\b(?:white|black)\b/g;
+const COLOR_RE = /#[0-9a-fA-F]{3,8}\b|(?:rgb|hsl)a?\([^)]*\)|\b(?:white|black)\b/g;
 
 const mapValue = (value, mapper) => {
   let changed = false;

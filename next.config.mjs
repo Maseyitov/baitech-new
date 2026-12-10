@@ -1,4 +1,6 @@
-﻿/** @type {import('next').NextConfig} */
+﻿import path from "node:path";
+
+/** @type {import('next').NextConfig} */
 const nextConfig = {
   trailingSlash: true,
   
@@ -110,6 +112,17 @@ const nextConfig = {
         pathname: "/media/**",
       },
     ],
+  },
+
+  // Плагин тёмной темы — часть сборки стилей: при его изменении кэш webpack
+  // должен пересобрать и те SCSS-файлы, которые сами не менялись
+  turbopack: {},
+  webpack(config) {
+    const deps = config.cache?.buildDependencies;
+    if (deps) {
+      deps.darkTheme = [path.join(process.cwd(), "postcss-dark-theme.cjs")];
+    }
+    return config;
   },
 };
 

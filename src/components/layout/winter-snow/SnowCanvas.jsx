@@ -26,9 +26,23 @@ const PILE_MARGIN = 420; // запас слоя сугробов выше и н�
 
 // Сила снегопада
 const LEVELS = {
-  light: { count: 0.55, speed: 0.9, settle: 0.6, cap: 0.75, wind: 0.7, melt: 1.4 },
+  light: {
+    count: 0.55,
+    speed: 0.9,
+    settle: 0.6,
+    cap: 0.75,
+    wind: 0.7,
+    melt: 1.4,
+  },
   normal: { count: 1, speed: 1, settle: 1, cap: 1, wind: 1, melt: 1 },
-  blizzard: { count: 2.6, speed: 1.45, settle: 2.3, cap: 1.9, wind: 3.2, melt: 0.45 },
+  blizzard: {
+    count: 2.6,
+    speed: 1.45,
+    settle: 2.3,
+    cap: 1.9,
+    wind: 3.2,
+    melt: 0.45,
+  },
 };
 
 const rand = (min, max) => min + Math.random() * (max - min);
@@ -310,6 +324,7 @@ export default function SnowCanvas({ level = "normal" }) {
     const classes = new WeakMap(); // элемент → подходит ли под сугроб (кэш стилей)
     const piled = new Set(); // элементы, на которых уже лежит снег
     let scanScrollY = 0;
+    let lastVisCheck = 0;
     const clumps = []; // комочки: сорвавшиеся с края и сметённые мышкой
     const pointer = { x: -999, y: -999, vx: 0, vy: 0, active: false, t: 0 };
 
@@ -451,7 +466,8 @@ export default function SnowCanvas({ level = "normal" }) {
         let node = el.parentElement;
         for (let depth = 0; node && depth < 8; depth++) {
           const tag = node.tagName;
-          if (tag === "BODY" || tag === "MAIN" || tag === "SECTION") return false;
+          if (tag === "BODY" || tag === "MAIN" || tag === "SECTION")
+            return false;
           const r = node.getBoundingClientRect();
           if (r.width > width * 0.92) return false;
           if (r.top < rect.top - 3 && isSolid(node, getComputedStyle(node)))
@@ -475,6 +491,18 @@ export default function SnowCanvas({ level = "normal" }) {
         if (el.closest(SKIP) || isPinned(el)) return info;
         if (insideCard(el, rect)) return info;
         info.ok = true;
+        // Родители, которые обрезают содержимое (сворачиваемые блоки, карусели):
+        // если блок уехал за их край, его сугроб должен осыпаться
+        info.clippers = [];
+        for (
+          let n = el.parentElement, d = 0;
+          n && n !== document.body && d < 12;
+          n = n.parentElement, d++
+        ) {
+          const ns = getComputedStyle(n);
+          if (ns.overflowY !== "visible" || ns.overflowX !== "visible")
+            info.clippers.push(n);
+        }
         info.radius = parseFloat(style.borderTopLeftRadius) || 0;
         info.radiusRight = parseFloat(style.borderTopRightRadius) || 0;
         return info;
@@ -500,6 +528,8 @@ export default function SnowCanvas({ level = "normal" }) {
         const style = getComputedStyle(el);
         if (style.visibility === "hidden" || Number(style.opacity) < 0.4)
           continue;
+        // Спрятан родителем (прозрачный свёрнутый блок) — снег сюда не ложится
+        if (isHidden(el)) continue;
         // Вложенные блоки с общей кромкой — одна поверхность
         const key = `${Math.round(rect.left / 4)}:${Math.round(rect.top / 4)}`;
         if (edges.has(key)) continue;
@@ -507,6 +537,7 @@ export default function SnowCanvas({ level = "normal" }) {
         seen.add(el);
         found.push({
           el,
+          clippers: info.clippers,
           radius: Math.min(info.radius, rect.height / 2, rect.width / 2),
           radiusRight: Math.min(
             info.radiusRight,
@@ -524,7 +555,12 @@ export default function SnowCanvas({ level = "normal" }) {
           continue;
         }
         if (seen.has(el)) continue;
-        found.push({ el, radius: state.radius, radiusRight: state.radiusRight });
+        found.push({
+          el,
+          clippers: classes.get(el)?.clippers || [],
+          radius: state.radius,
+          radiusRight: state.radiusRight,
+        });
       }
       surfaces = found;
       pileDirty = true;
@@ -812,6 +848,49 @@ export default function SnowCanvas({ level = "normal" }) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
 
+    // Блок спрятан за край родителя (например, свернули список)
+    const isClipped = (surface, rect) => {
+      for (const node of surface.clippers || []) {
+        const r = node.getBoundingClientRect();
+        // Видна меньше трети высоты или верх ушёл за край — блок спрятан
+        const shown =
+          Math.min(rect.bottom, r.bottom) - Math.max(rect.top, r.top);
+        if (shown < rect.height / 3 || rect.top < r.top - 2) return true;
+        if (rect.right < r.left || rect.left > r.right) return true;
+      }
+      return false;
+    };
+
+    // Блок спрятали (visibility, прозрачность) — например, свернули список
+    const isHidden = (el) =>
+      typeof el.checkVisibility === "function" &&
+      !el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+
+    const clearPile = (state) => {
+      state.pile.fill(0);
+      state.spill[0] = state.spill[1] = 0;
+      state.sum = 0;
+      pileDirty = true;
+    };
+
+    // Снег осыпается комками с того места, где лежал
+    const shakeOff = (state, rect) => {
+      const step = Math.max(1, Math.round(state.cells / 10));
+      for (let i = 0; i < state.cells; i += step) {
+        let amount = 0;
+        for (let j = i; j < Math.min(state.cells, i + step); j++)
+          amount += state.pile[j];
+        if (amount < 0.4) continue;
+        dropClump(
+          rect.left + (i + step / 2) * CELL,
+          rect.top + state.base[i] - state.pile[i],
+          rand(-20, 20),
+          Math.min(amount / step, 3),
+        );
+      }
+      clearPile(state);
+    };
+
     const frame = (now) => {
       const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
@@ -850,9 +929,25 @@ export default function SnowCanvas({ level = "normal" }) {
       // Сугробы: физика в координатах окна, рисование — в координатах страницы
       const offsetY = window.scrollY - pileTop;
       const rects = [];
+      // Скрытие через прозрачность/visibility проверяем 10 раз в секунду
+      const checkVisible = now - lastVisCheck > 100;
+      if (checkVisible) lastVisCheck = now;
       for (const surface of surfaces) {
         const rect = surface.el.getBoundingClientRect();
-        if (rect.width < 44) continue;
+        const known = states.get(surface.el);
+        if (rect.width < 44 || rect.height < 2) {
+          // Блок скрыли — снег с него пропадает, а не ждёт его возвращения
+          if (known && known.sum > 0) clearPile(known);
+          continue;
+        }
+        if (
+          known &&
+          known.sum > 0 &&
+          (isClipped(surface, rect) || (checkVisible && isHidden(surface.el)))
+        ) {
+          shakeOff(known, rect);
+          continue;
+        }
         const state = stateFor(surface, rect);
         // Целые пиксели: дробные сдвиги при прокрутке давали дрожание и лишние перерисовки
         const x = Math.round(rect.left);
