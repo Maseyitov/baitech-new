@@ -64,6 +64,49 @@ const isSolid = (el, style) =>
   style.boxShadow !== "none" ||
   (parseFloat(style.borderTopWidth) > 0 && hasAlpha(style.borderTopColor));
 
+// Верхний край картинки непрозрачен? (PNG с прозрачным фоном, фото товара
+// на пустом поле) — смотрим реальные пиксели верхней полоски, результат помним
+const opaqueTop = new Map();
+const probe = document.createElement("canvas");
+probe.width = 24;
+probe.height = 2;
+const topIsOpaque = (img) => {
+  const src = img.currentSrc || img.src;
+  if (opaqueTop.has(src)) return opaqueTop.get(src);
+  let result = true;
+  try {
+    const ctx = probe.getContext("2d", { willReadFrequently: true });
+    ctx.clearRect(0, 0, 24, 2);
+    const h = Math.max(1, img.naturalHeight * 0.03);
+    ctx.drawImage(img, 0, 0, img.naturalWidth, h, 0, 0, 24, 2);
+    const data = ctx.getImageData(0, 0, 24, 2).data;
+    let solid = 0;
+    for (let i = 0; i < 24; i++) {
+      const a = data[(24 + i) * 4 + 3];
+      const [r, g, b] = [data[(24 + i) * 4], data[(24 + i) * 4 + 1], data[(24 + i) * 4 + 2]];
+      // Прозрачное или почти белое поле (фото товара на белом) — не кромка
+      if (a > 230 && !(r > 245 && g > 245 && b > 245)) solid++;
+    }
+    result = solid >= 18;
+  } catch {
+    // Картинка с другого сайта — пиксели не прочитать, считаем непрозрачной
+  }
+  if (opaqueTop.size > 400) opaqueTop.clear();
+  opaqueTop.set(src, result);
+  return result;
+};
+
+const looksOpaque = (img, style) => {
+  if (!img.complete || !img.naturalWidth) return false;
+  // Вписанная картинка с полями: верх рамки — пустота
+  if (style.objectFit !== "cover" && style.objectFit !== "fill") {
+    const box = img.clientWidth / Math.max(1, img.clientHeight);
+    const own = img.naturalWidth / img.naturalHeight;
+    if (Math.abs(own - box) / box > 0.02) return false;
+  }
+  return topIsOpaque(img);
+};
+
 const isDarkTheme = () =>
   document.documentElement.getAttribute("data-theme") === "dark";
 
@@ -226,24 +269,49 @@ const makeSprites = (dpr) => {
 
 // ---------- поверхности ----------
 
-// Профиль верхней кромки с учётом скругления углов: на сколько px кромка ниже top
-const makeBase = (cells, width, radiusLeft, radiusRight) => {
+// Радиус угла из CSS: «12px», «50%», «20px 10px» (эллипс) → { x, y } в px
+const cornerOf = (value, width, height) => {
+  const parts = String(value || "0").trim().split(/\s+/);
+  const read = (part, size) =>
+    part && part.endsWith("%")
+      ? (parseFloat(part) / 100) * size
+      : parseFloat(part) || 0;
+  return { x: read(parts[0], width), y: read(parts[1] ?? parts[0], height) };
+};
+
+// Как браузер: если углы не помещаются в блок, все радиусы уменьшаются
+const fitCorners = (left, right, width, height) => {
+  const k = Math.min(
+    1,
+    left.x + right.x > 0 ? width / (left.x + right.x) : 1,
+    left.y > 0 ? height / (2 * left.y) : 1,
+    right.y > 0 ? height / (2 * right.y) : 1,
+  );
+  return [
+    { x: left.x * k, y: left.y * k },
+    { x: right.x * k, y: right.y * k },
+  ];
+};
+
+// Профиль верхней кромки с учётом скругления углов (в т.ч. эллиптического):
+// на сколько px кромка ниже top
+const makeBase = (cells, width, left, right) => {
   const base = new Float32Array(cells);
+  const drop = (corner, d) =>
+    corner.y - corner.y * Math.sqrt(Math.max(0, 1 - (d / corner.x) ** 2));
   for (let i = 0; i < cells; i++) {
     const x = Math.min(width, i * CELL + CELL / 2);
     let dy = 0;
-    if (radiusLeft > 0 && x < radiusLeft) {
-      const d = radiusLeft - x;
-      dy = radiusLeft - Math.sqrt(Math.max(0, radiusLeft * radiusLeft - d * d));
-    } else if (radiusRight > 0 && x > width - radiusRight) {
-      const d = x - (width - radiusRight);
-      dy =
-        radiusRight - Math.sqrt(Math.max(0, radiusRight * radiusRight - d * d));
-    }
+    if (left.x > 0 && x < left.x) dy = drop(left, left.x - x);
+    else if (right.x > 0 && x > width - right.x)
+      dy = drop(right, x - (width - right.x));
     base[i] = dy;
   }
   return base;
 };
+
+const cornerKey = ({ left, right }) =>
+  `${left.x.toFixed(1)},${left.y.toFixed(1)},${right.x.toFixed(1)},${right.y.toFixed(1)}`;
 
 // Крутые участки скруглённых углов: там снег не держится и соскальзывает вниз
 const makeSteep = (base) => {
@@ -484,14 +552,19 @@ export default function SnowCanvas({ level = "normal" }) {
       // у сотен блоков каждую секунду давал заметные подтормаживания
       const classify = (el, rect) => {
         const style = getComputedStyle(el);
-        const info = { ok: false, radius: 0, radiusRight: 0, t: now };
+        const info = { ok: false, t: now };
         if (!isSolid(el, style)) return info;
         // Снег ложится на «предметы» (карточки, кнопки, картинки),
         // а не на фон секций во всю ширину страницы
-        const rounded = parseFloat(style.borderTopLeftRadius) >= 4;
+        const rounded =
+          parseFloat(style.borderTopLeftRadius) >= 4 ||
+          parseFloat(style.borderTopRightRadius) >= 4;
         if (!rounded && el.tagName !== "IMG" && el.tagName !== "BUTTON")
           return info;
         if (el.closest(SKIP) || isPinned(el)) return info;
+        // Картинка, вписанная с полями или с прозрачным фоном: её верхняя
+        // кромка — пустота, снег висел бы в воздухе над предметом
+        if (el.tagName === "IMG" && !looksOpaque(el, style)) return info;
         if (insideCard(el, rect)) return info;
         info.ok = true;
         // Родители, которые обрезают содержимое (сворачиваемые блоки, карусели):
@@ -506,14 +579,30 @@ export default function SnowCanvas({ level = "normal" }) {
           if (ns.overflowY !== "visible" || ns.overflowX !== "visible")
             info.clippers.push(n);
         }
-        info.radius = parseFloat(style.borderTopLeftRadius) || 0;
-        info.radiusRight = parseFloat(style.borderTopRightRadius) || 0;
+        // Видимая форма угла: своё скругление или скругление обрезающего
+        // родителя с той же кромкой (картинка в скруглённой рамке и т.п.)
+        let left = cornerOf(style.borderTopLeftRadius, rect.width, rect.height);
+        let right = cornerOf(style.borderTopRightRadius, rect.width, rect.height);
+        for (const clip of info.clippers.slice(0, 4)) {
+          const r = clip.getBoundingClientRect();
+          if (Math.abs(r.top - rect.top) > 2) continue;
+          const cs = getComputedStyle(clip);
+          if (Math.abs(r.left - rect.left) <= 2) {
+            const c = cornerOf(cs.borderTopLeftRadius, r.width, r.height);
+            if (c.x > left.x) left = c;
+          }
+          if (Math.abs(r.right - rect.right) <= 2) {
+            const c = cornerOf(cs.borderTopRightRadius, r.width, r.height);
+            if (c.x > right.x) right = c;
+          }
+        }
+        [info.left, info.right] = fitCorners(left, right, rect.width, rect.height);
         return info;
       };
 
       const found = [];
       const seen = new Set();
-      const edges = new Set();
+      const edges = new Map();
       const viewTop = pileTop - window.scrollY;
       for (const el of document.querySelectorAll(CANDIDATES)) {
         if (found.length >= MAX_SURFACES) break;
@@ -533,21 +622,29 @@ export default function SnowCanvas({ level = "normal" }) {
           continue;
         // Спрятан родителем (прозрачный свёрнутый блок) — снег сюда не ложится
         if (isHidden(el)) continue;
-        // Вложенные блоки с общей кромкой — одна поверхность
+        // Вложенные блоки с общей кромкой — одна поверхность; форму углов
+        // берём самую скруглённую, иначе снег висит над углом в воздухе
         const key = `${Math.round(rect.left / 4)}:${Math.round(rect.top / 4)}`;
-        if (edges.has(key)) continue;
-        edges.add(key);
+        const twin = edges.get(key);
+        if (twin) {
+          if (info.left.x > twin.left.x) twin.left = info.left;
+          if (
+            info.right.x > twin.right.x &&
+            Math.abs(twin.edge - rect.right) <= 3
+          )
+            twin.right = info.right;
+          continue;
+        }
         seen.add(el);
-        found.push({
+        const surface = {
           el,
           clippers: info.clippers,
-          radius: Math.min(info.radius, rect.height / 2, rect.width / 2),
-          radiusRight: Math.min(
-            info.radiusRight,
-            rect.height / 2,
-            rect.width / 2,
-          ),
-        });
+          left: info.left,
+          right: info.right,
+          edge: rect.right,
+        };
+        edges.set(key, surface);
+        found.push(surface);
       }
       // Блоки, где снег уже лежит, держим всегда — после быстрой прокрутки
       // их сугробы видны сразу, а не через секунду
@@ -561,8 +658,8 @@ export default function SnowCanvas({ level = "normal" }) {
         found.push({
           el,
           clippers: classes.get(el)?.clippers || [],
-          radius: state.radius,
-          radiusRight: state.radiusRight,
+          left: state.left,
+          right: state.right,
         });
       }
       surfaces = found;
@@ -576,18 +673,18 @@ export default function SnowCanvas({ level = "normal" }) {
       if (
         !state ||
         state.cells !== cells ||
-        state.radius !== surface.radius ||
-        state.radiusRight !== surface.radiusRight
+        state.shape !== cornerKey(surface)
       ) {
         state = {
           cells,
-          radius: surface.radius,
-          radiusRight: surface.radiusRight,
+          left: surface.left,
+          right: surface.right,
+          shape: cornerKey(surface),
           base: makeBase(
             cells,
             rect.width,
-            surface.radius,
-            surface.radiusRight,
+            surface.left,
+            surface.right,
           ),
           steep: null,
           spill: [0, 0],
@@ -794,7 +891,7 @@ export default function SnowCanvas({ level = "normal" }) {
         outline.quadraticCurveTo(px, py, xAt(end) + CELL / 2, top + base[end]);
         const path = new Path2D(outline);
         for (let j = end; j >= start; j--) {
-          path.lineTo(xAt(j), top + base[j] + 1.2);
+          path.lineTo(xAt(j), top + base[j] + 2);
         }
         path.closePath();
 
@@ -810,10 +907,13 @@ export default function SnowCanvas({ level = "normal" }) {
           g.addColorStop(1, "#cfe2f9");
         }
         // Тень — тот же контур со сдвигом: размытие тени у канваса слишком дорогое
-        pctx.fillStyle = dark ? "rgba(0,0,0,0.28)" : "rgba(40,90,160,0.22)";
-        pctx.translate(0, 1.2);
-        pctx.fill(path);
-        pctx.translate(0, -1.2);
+        // В тёмной теме тёмная полоска под снегом выглядела как щель — там тени нет
+        if (!dark) {
+          pctx.fillStyle = "rgba(40,90,160,0.22)";
+          pctx.translate(0, 1.2);
+          pctx.fill(path);
+          pctx.translate(0, -1.2);
+        }
         pctx.fillStyle = g;
         pctx.fill(path);
         pctx.strokeStyle = dark

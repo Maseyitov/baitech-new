@@ -56,9 +56,10 @@ const LEVEL_KEY = "winter_snow_level";
 const readLevel = () => {
   try {
     const level = localStorage.getItem(LEVEL_KEY);
-    return SNOW_LEVELS.includes(level) ? level : "normal";
+    // Первый визит — метель; выбор пользователя сохраняется
+    return SNOW_LEVELS.includes(level) ? level : "blizzard";
   } catch {
-    return "normal";
+    return "blizzard";
   }
 };
 

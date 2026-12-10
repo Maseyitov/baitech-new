@@ -1,7 +1,6 @@
 "use client";
-import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { followSystemTheme, setTheme, useTheme } from "@/lib/theme/theme";
+import { setTheme, useTheme } from "@/lib/theme/theme";
 import styles from "./ThemeToggle.module.scss";
 
 // Переключатель темы: день с облаками ↔ ночь со звёздами, солнце превращается в луну
@@ -9,8 +8,6 @@ export default function ThemeToggle() {
   const { t } = useTranslation();
   const theme = useTheme();
   const isDark = theme === "dark";
-
-  useEffect(() => followSystemTheme(), []);
 
   const toggle = (event) => {
     const rect = event.currentTarget.getBoundingClientRect();
