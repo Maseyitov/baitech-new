@@ -291,14 +291,19 @@ export default function Cart() {
                   {t("cart.checkout")}{" "}
                   {selectedItems.length > 0 ? `(${selectedItems.length})` : ""}
                 </button>
-                {selectedItems.length === 0 && (
+                {/* Подсказка появляется плавно и с паузой, а не сразу */}
+                <div
+                  className={`${styles.summaryHintWrap} ${selectedItems.length === 0 ? styles.summaryHintShow : ""}`}
+                  aria-live="polite"
+                >
                   <p className={styles.summaryHint}>
-                    {t("cart.summary.selectHint", {
-                      defaultValue:
-                        "Отметьте галочкой товары, которые хотите заказать",
-                    })}
+                    {selectedItems.length === 0 &&
+                      t("cart.summary.selectHint", {
+                        defaultValue:
+                          "Отметьте галочкой товары, которые хотите заказать",
+                      })}
                   </p>
-                )}
+                </div>
                 <button
                   type="button"
                   className={`${styles.btnOutline} ${styles.btnBlock} ${styles.btnSave}`}

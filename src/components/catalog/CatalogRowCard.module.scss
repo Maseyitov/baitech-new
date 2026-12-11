@@ -415,3 +415,9 @@ $border: #e7ebf1;
   background: #fff;
   border-color: #2c374a;
 }
+
+// Счётчик упёрся в минимум/максимум
+.counter button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}

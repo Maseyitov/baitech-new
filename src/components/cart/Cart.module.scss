@@ -1280,3 +1280,50 @@ $border: #e5e9f0;
     }
   }
 }
+
+// Подсказка «Отметьте галочкой…»: появляется через паузу, плавно раскрывается
+.summaryHintWrap {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  // Скрытая подсказка не занимает места (гасим gap родителя)
+  margin-top: -8px;
+  transition:
+    grid-template-rows 0.2s ease,
+    margin-top 0.2s ease,
+    opacity 0.15s ease;
+
+  > .summaryHint {
+    min-height: 0;
+    overflow: hidden;
+    margin: 0;
+  }
+}
+
+.summaryHintShow {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  margin-top: 0;
+  animation: summaryHintIn 0.5s ease 0.7s both;
+}
+
+@keyframes summaryHintIn {
+  from {
+    grid-template-rows: 0fr;
+    margin-top: -8px;
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    grid-template-rows: 1fr;
+    margin-top: 0;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .summaryHintShow {
+    animation: none;
+  }
+}

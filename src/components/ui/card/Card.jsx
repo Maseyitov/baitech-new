@@ -16,6 +16,7 @@ import { FaWhatsapp } from "react-icons/fa";
 import { useSiteSettings } from "@/lib/settings/hook";
 import { getDealerPrice } from "@/lib/dealer/price";
 import { useHydrated } from "@/lib/useHydrated";
+import { getStartQty } from "@/lib/cart/units";
 
 const HIGH_PRICE_LIMIT = 100000;
 const PRODUCT_PLACEHOLDER = "/product-placeholder.svg";
@@ -121,7 +122,8 @@ function Card({ product }) {
     if (isInCart) {
       deleteFromCart(cartItem.id);
     } else {
-      addToCart({ product_id: productId, quantity: 1 });
+      // Кабель — сразу целую бухту (305 м и т. п.), не 1 метр
+      addToCart({ product_id: productId, quantity: getStartQty(product) });
     }
   };
 
