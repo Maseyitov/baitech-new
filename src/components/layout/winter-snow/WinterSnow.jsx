@@ -14,6 +14,8 @@ const SnowCanvas = dynamic(() => import("./SnowCanvas"), { ssr: false });
 const Snowman = dynamic(() => import("./Snowman"), { ssr: false });
 // Гринч и Олаф, которые иногда выглядывают из-за края экрана
 const Peekers = dynamic(() => import("./Peekers"), { ssr: false });
+// Санта пролетает, если 5 минут на сайте ничего не происходит
+const Santa = dynamic(() => import("./Santa"), { ssr: false });
 
 // В админке снега нет
 const ADMIN_PATHS = [
@@ -60,6 +62,7 @@ export default function WinterSnow() {
       <SnowCanvas level={level} />
       {pathname === "/" && <Snowman />}
       <Peekers />
+      <Santa />
     </>
   );
 }

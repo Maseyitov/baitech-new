@@ -269,13 +269,9 @@ const ProductCard = ({ productId }) => {
               </div>
 
               <button
-                className="add-to-cart"
+                className={`add-to-cart ${isInCart ? "add-to-cart--active" : ""}`}
                 onClick={handleCartClick}
                 disabled={isAdding || isDeleting}
-                style={{
-                  backgroundColor: isInCart ? "#0E2E5B" : "",
-                  color: isInCart ? "#FFFFFF" : "",
-                }}
               >
                 {isInCart ? <IoCart size={20} /> : <IoCartOutline size={20} />}
                 {t("productCard.addToCart")}

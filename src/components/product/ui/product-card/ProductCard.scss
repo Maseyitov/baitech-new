@@ -225,6 +225,25 @@
   }
 }
 
+// button + два класса — сильнее, чем .product .add-to-cart в мобильной версии
+button.add-to-cart.add-to-cart--active {
+  background-color: #0e2e5b;
+  color: #fff;
+}
+
+// Тёмная тема: кнопка корзины — светлая рамка, товар уже в корзине — зелёная
+html[data-theme="dark"] .product button.add-to-cart {
+  background-color: transparent;
+  border-color: rgba(185, 204, 232, 0.55);
+  color: #dbe6f5;
+
+  &.add-to-cart--active {
+    background-color: #00a651;
+    border-color: #00a651;
+    color: #fff;
+  }
+}
+
 .product-card__whatsapp {
   display: flex;
   align-items: center;

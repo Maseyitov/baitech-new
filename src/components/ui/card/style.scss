@@ -481,6 +481,28 @@
   margin-top: 0;
 }
 
+// Тёмная тема: кнопка корзины — светлая рамка, товар уже в корзине — зелёная
+html[data-theme="dark"] .product-card__cart {
+  background: transparent;
+  border-color: rgba(185, 204, 232, 0.55);
+  color: #dbe6f5;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  &.product-card__cart--active {
+    background: #00a651;
+    border-color: #00a651;
+    color: #fff;
+
+    &:hover {
+      background: #008f45;
+      border-color: #008f45;
+    }
+  }
+}
+
 // В тёмной теме фон под фото белый, как у самих фото товаров
 html[data-theme="dark"] .product-card__image {
   background: #fff;
