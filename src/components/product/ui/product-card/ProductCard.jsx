@@ -10,7 +10,10 @@ import {
   useCart,
   useCreateCartItem,
   useDeleteCartItem,
+  useUpdateCartItem,
 } from "@/lib/cart/hooks/hooks";
+import { getMeterInfo } from "@/lib/cart/units";
+import QuantityInput from "@/components/ui/quantity/QuantityInput";
 import { useSiteSettings } from "@/lib/settings/hook";
 import { useQuery } from "@tanstack/react-query";
 import { getDealerPrice } from "@/lib/dealer/price";
@@ -46,7 +49,10 @@ const buildWhatsAppLink = (whatsapp, phone, message) => {
 
 const ProductCard = ({ productId }) => {
   const [activeImage, setActiveImage] = useState(null);
+  // Количество для корзины: штуки, а у кабеля — метры
   const [count, setCount] = useState(1);
+  // Кабель: покупать по метрам ("m") или бухтами ("roll")
+  const [mode, setMode] = useState("m");
   const { t } = useTranslation();
   const { settings } = useSiteSettings();
 
@@ -59,13 +65,27 @@ const ProductCard = ({ productId }) => {
   const { data: cartItems } = useCart();
   const { mutate: addToCart, isPending: isAdding } = useCreateCartItem();
   const { mutate: deleteFromCart, isPending: isDeleting } = useDeleteCartItem();
+  const { mutate: updateCart, isPending: isUpdating } = useUpdateCartItem();
 
-  const cartItem = cartItems?.find(
-    (item) =>
-      item.product?.id === product?.id || item.product_id === product?.id,
-  );
+  // Пока товар грузится, id нет — иначе undefined === undefined
+  // находил первый попавшийся товар корзины и брал его количество
+  const cartItem =
+    product?.id != null
+      ? cartItems?.find(
+          (item) =>
+            item.product?.id === product.id || item.product_id === product.id,
+        )
+      : undefined;
   const isInCart = !!cartItem;
   const isAvailable = product?.is_available;
+
+  // Открыли другой товар — количество с прошлого товара не переносим
+  const [shownId, setShownId] = useState(productId);
+  if (productId !== shownId) {
+    setShownId(productId);
+    setCount(1);
+    setMode("m");
+  }
 
   // Количество берём из корзины, когда она обновилась
   const [syncedItem, setSyncedItem] = useState(undefined);
@@ -90,8 +110,36 @@ const ProductCard = ({ productId }) => {
   const displayImages = images.length > 0 ? images : [PRODUCT_PLACEHOLDER];
   const currentImage = activeImage || displayImages[0];
 
-  const increment = () => setCount((c) => c + 1);
-  const decrement = () => count > 1 && setCount((c) => c - 1);
+  // Кабель на метры: цена за 1 м, можно выбрать бухты (305 м и т. п.)
+  const meter = getMeterInfo(product);
+  const roll = meter?.roll || null;
+  const byRoll = !!meter && !!roll && mode === "roll";
+  const meterShort = t("units.meterShort", { defaultValue: "м" });
+  const unitLabel = !meter
+    ? t("checkoutModal.form.pcs")
+    : byRoll
+      ? t("units.rollShort", { defaultValue: "бухт." })
+      : meterShort;
+  // В поле — бухты или метры/штуки; в корзину всегда уходят метры/штуки
+  const shownCount = byRoll ? Math.max(1, Math.round(count / roll)) : count;
+  const setQuantity = (n) => {
+    const next = byRoll ? n * roll : n;
+    setCount(next);
+    // Товар уже в корзине — сразу меняем количество и там
+    if (cartItem?.id && next !== cartItem.quantity)
+      updateCart({ id: cartItem.id, quantity: next });
+  };
+  const switchMode = (next) => {
+    if (next === mode) return;
+    setMode(next);
+    // Бухты: округляем метры до целых бухт
+    if (next === "roll" && roll) {
+      const meters = Math.max(1, Math.round(count / roll)) * roll;
+      setCount(meters);
+      if (cartItem?.id && meters !== cartItem.quantity)
+        updateCart({ id: cartItem.id, quantity: meters });
+    }
+  };
   const productName = product?.name || t("productCard.notFound");
   // Описание без слова «Описание» в начале
   const productDescription = String(product?.description || "").replace(
@@ -113,6 +161,8 @@ const ProductCard = ({ productId }) => {
   // «Свяжитесь с нами насчёт цены» + WhatsApp:
   // дорогой товар ИЛИ у товара нет ни цены, ни баллов (как у Delta)
   const dealerPrice = getDealerPrice(product);
+  // Цена одной единицы: у дилера — дилерская
+  const unitPrice = Number(dealerPrice || parsedPrice) || 0;
   // Дилер видит свою цену и может купить даже дорогой товар
   const isHighPrice =
     !dealerPrice &&
@@ -247,6 +297,12 @@ const ProductCard = ({ productId }) => {
             <>
               <div className="product__price">
                 {formattedPrice} {t("productCard.currency")}
+                {meter && (
+                  <span className="product__price-unit">
+                    {" "}
+                    {t("units.perMeter", { defaultValue: "за 1 м" })}
+                  </span>
+                )}
               </div>
               {bonusAmount > 0 && (
                 <div className="product__bonus">
@@ -257,15 +313,46 @@ const ProductCard = ({ productId }) => {
           )}
 
           {!isHighPrice && isAvailable && (
+            <div className="product__buy">
+            {meter && roll && (
+              <div
+                className="product__units"
+                role="radiogroup"
+                aria-label={t("units.howToBuy", { defaultValue: "Как покупать" })}
+              >
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={!byRoll}
+                  className={!byRoll ? "active" : ""}
+                  onClick={() => switchMode("m")}
+                >
+                  {t("units.byMeter", { defaultValue: "По метрам" })}
+                </button>
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={byRoll}
+                  className={byRoll ? "active" : ""}
+                  onClick={() => switchMode("roll")}
+                >
+                  {t("units.byRoll", {
+                    roll,
+                    defaultValue: "Бухтой ({{roll}} м)",
+                  })}
+                </button>
+              </div>
+            )}
             <div className="product__actions">
-              <div className="counter">
-                <button onClick={decrement} type="button">
-                  -
-                </button>
-                <span>{count}</span>
-                <button onClick={increment} type="button">
-                  +
-                </button>
+              <div className="product__qty">
+                <QuantityInput
+                  className="counter"
+                  value={shownCount}
+                  onChange={setQuantity}
+                  disabled={isUpdating}
+                  label={t("cart.smeta.quantity", { defaultValue: "Кол-во" })}
+                />
+                <span className="product__qty-unit">{unitLabel}</span>
               </div>
 
               <button
@@ -276,6 +363,32 @@ const ProductCard = ({ productId }) => {
                 {isInCart ? <IoCart size={20} /> : <IoCartOutline size={20} />}
                 {t("productCard.addToCart")}
               </button>
+            </div>
+            {meter && !byRoll && (
+              <div className="product__quick">
+                {[10, 50, 100, 200].map((n) => (
+                  <button
+                    key={n}
+                    type="button"
+                    className={count === n ? "active" : ""}
+                    onClick={() => setQuantity(n)}
+                  >
+                    {n} {meterShort}
+                  </button>
+                ))}
+              </div>
+            )}
+            {unitPrice > 0 && count > 1 && (
+              <p className="product__total">
+                {t("units.total", { defaultValue: "Итого" })}:{" "}
+                {meter ? `${count.toLocaleString("ru-RU")} ${meterShort} × ` : `${count} × `}
+                {unitPrice.toLocaleString("ru-RU")} ={" "}
+                <b>
+                  {(count * unitPrice).toLocaleString("ru-RU")}{" "}
+                  {t("productCard.currency")}
+                </b>
+              </p>
+            )}
             </div>
           )}
 

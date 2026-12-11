@@ -8,6 +8,8 @@ import { useDeleteCartItem, useUpdateCartItem } from "@/lib/cart/hooks/hooks";
 import { useTranslation } from "react-i18next";
 import { getProductImage } from "@/lib/cart/api/guestOrder";
 import { getDealerPrice } from "@/lib/dealer/price";
+import { isMeterProduct } from "@/lib/cart/units";
+import QuantityInput from "@/components/ui/quantity/QuantityInput";
 
 export default function CartItem({ item, checked, onToggle, index = 0 }) {
   const { t } = useTranslation();
@@ -23,14 +25,13 @@ export default function CartItem({ item, checked, onToggle, index = 0 }) {
     if (item.id) deleteItem(item.id);
   };
 
-  const handleIncrement = () => {
-    updateItem({ id: item.id, quantity: item.quantity + 1 });
+  const handleQuantity = (quantity) => {
+    if (quantity >= 1) updateItem({ id: item.id, quantity });
   };
-
-  const handleDecrement = () => {
-    if (item.quantity <= 1) return;
-    updateItem({ id: item.id, quantity: item.quantity - 1 });
-  };
+  // Кабель продаётся на метры: количество в метрах
+  const unitLabel = isMeterProduct(product)
+    ? t("units.meterShort", { defaultValue: "м" })
+    : t("checkoutModal.form.pcs");
 
   // У дилера строка считается по дилерской цене
   const rawPrice = getDealerPrice(product) ?? product?.price ?? item.price;
@@ -114,22 +115,17 @@ export default function CartItem({ item, checked, onToggle, index = 0 }) {
         </p>
 
         <div className={styles.footer}>
-          <div className={styles.counter}>
-            <button
-              onClick={handleDecrement}
-              disabled={isPending || item.quantity <= 1}
-              aria-label="-"
-            >
-              <Minus size={16} />
-            </button>
-            <span>{item.quantity}</span>
-            <button
-              onClick={handleIncrement}
+          <div className={styles.qtyWrap}>
+            <QuantityInput
+              className={styles.counter}
+              value={item.quantity}
+              onChange={handleQuantity}
               disabled={isPending}
-              aria-label="+"
-            >
-              <Plus size={16} />
-            </button>
+              minus={<Minus size={16} />}
+              plus={<Plus size={16} />}
+              label={t("cart.smeta.quantity", { defaultValue: "Кол-во" })}
+            />
+            <span className={styles.qtyUnit}>{unitLabel}</span>
           </div>
 
           <div className={styles.priceRow}>
@@ -148,8 +144,8 @@ export default function CartItem({ item, checked, onToggle, index = 0 }) {
             </div>
             {hasPrice && item.quantity > 1 && (
               <div className={styles.unitPrice}>
-                {Number(numericPrice).toLocaleString()} {t("cartItem.currency")}{" "}
-                × {item.quantity}
+                {Number(numericPrice).toLocaleString()} {t("cartItem.currency")}
+                /{unitLabel} × {item.quantity}
               </div>
             )}
           </div>
