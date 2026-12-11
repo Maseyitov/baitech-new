@@ -13,7 +13,9 @@ import {
   useUpdateCartItem,
 } from "@/lib/cart/hooks/hooks";
 import { getMeterInfo } from "@/lib/cart/units";
-import QuantityInput from "@/components/ui/quantity/QuantityInput";
+import QuantityInput, {
+  MAX_CART_QTY,
+} from "@/components/ui/quantity/QuantityInput";
 import { useSiteSettings } from "@/lib/settings/hook";
 import { useQuery } from "@tanstack/react-query";
 import { getDealerPrice } from "@/lib/dealer/price";
@@ -112,7 +114,9 @@ const ProductCard = ({ productId }) => {
 
   // Кабель на метры: цена за 1 м, можно выбрать бухты (305 м и т. п.)
   const meter = getMeterInfo(product);
-  const roll = meter?.roll || null;
+  // Бухта больше лимита корзины — только по метрам
+  const roll =
+    meter?.roll && meter.roll <= MAX_CART_QTY ? meter.roll : null;
   const byRoll = !!meter && !!roll && mode === "roll";
   const meterShort = t("units.meterShort", { defaultValue: "м" });
   const unitLabel = !meter
@@ -134,7 +138,11 @@ const ProductCard = ({ productId }) => {
     setMode(next);
     // Бухты: округляем метры до целых бухт
     if (next === "roll" && roll) {
-      const meters = Math.max(1, Math.round(count / roll)) * roll;
+      const rolls = Math.min(
+        Math.floor(MAX_CART_QTY / roll),
+        Math.max(1, Math.round(count / roll)),
+      );
+      const meters = rolls * roll;
       setCount(meters);
       if (cartItem?.id && meters !== cartItem.quantity)
         updateCart({ id: cartItem.id, quantity: meters });
@@ -348,6 +356,11 @@ const ProductCard = ({ productId }) => {
                 <QuantityInput
                   className="counter"
                   value={shownCount}
+                  max={
+                    byRoll
+                      ? Math.max(1, Math.floor(MAX_CART_QTY / roll))
+                      : MAX_CART_QTY
+                  }
                   onChange={setQuantity}
                   disabled={isUpdating}
                   label={t("cart.smeta.quantity", { defaultValue: "Кол-во" })}
@@ -366,7 +379,7 @@ const ProductCard = ({ productId }) => {
             </div>
             {meter && !byRoll && (
               <div className="product__quick">
-                {[10, 50, 100, 200].map((n) => (
+                {[50, 100, 200, 250].map((n) => (
                   <button
                     key={n}
                     type="button"

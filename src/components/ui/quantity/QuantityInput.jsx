@@ -1,13 +1,16 @@
 "use client";
 import { useState } from "react";
 
+// Больше 1000 в одной строке корзины сервер не принимает
+export const MAX_CART_QTY = 1000;
+
 // Количество: кнопки − и +, а число можно просто вписать (например 200).
 // Новое число применяется по Enter или когда поле теряет фокус.
 export default function QuantityInput({
   value,
   onChange,
   min = 1,
-  max = 99999,
+  max = MAX_CART_QTY,
   disabled = false,
   className = "",
   inputClassName = "",
@@ -15,19 +18,27 @@ export default function QuantityInput({
   plus = "+",
   label = "",
 }) {
-  const [draft, setDraft] = useState(String(value));
+  // draft — то, что вписывают; null — показываем настоящее значение
+  const [draft, setDraft] = useState(null);
   const [shown, setShown] = useState(value);
+  const [wasDisabled, setWasDisabled] = useState(disabled);
   // Число поменялось снаружи (например, корзина обновилась) — показываем его
   if (value !== shown) {
     setShown(value);
-    setDraft(String(value));
+    setDraft(null);
   }
+  // Сохранение закончилось (в т. ч. с ошибкой) — показываем то, что сохранилось
+  if (disabled !== wasDisabled) {
+    setWasDisabled(disabled);
+    if (!disabled) setDraft(null);
+  }
+  const text = draft ?? String(value);
 
   const clamp = (n) => Math.min(max, Math.max(min, Math.round(n)));
   const commit = (next) => {
     const n = clamp(Number(next));
     if (!Number.isFinite(n)) {
-      setDraft(String(value));
+      setDraft(null);
       return;
     }
     setDraft(String(n));
@@ -49,12 +60,12 @@ export default function QuantityInput({
         type="text"
         inputMode="numeric"
         pattern="[0-9]*"
-        value={draft}
+        value={text}
         disabled={disabled}
         aria-label={label || undefined}
         onChange={(e) => setDraft(e.target.value.replace(/\D/g, "").slice(0, 5))}
         onFocus={(e) => e.target.select()}
-        onBlur={() => commit(draft === "" ? value : draft)}
+        onBlur={() => commit(draft === null || draft === "" ? value : draft)}
         onKeyDown={(e) => {
           if (e.key === "Enter") {
             e.preventDefault();

@@ -27,6 +27,12 @@ export const buildRow = (item, articles = {}, meterUnit = "м") => {
   const isBonusOnly = !hasPrice && bonusPrice > 0;
   // Нет ни цены, ни баллов — цена по запросу
   const isNoPrice = !hasPrice && !isBonusOnly;
+  const sum = toNumber(item.total_price ?? price * quantity);
+  // Цена из суммы сервера (скидка/дилер), чтобы «цена × кол-во = сумма»
+  const unitPrice =
+    item.total_price != null && quantity > 0
+      ? Math.round((sum / quantity) * 100) / 100
+      : price;
   return {
     id: item.id,
     productId: product.id ?? item.product_id ?? null,
@@ -36,12 +42,8 @@ export const buildRow = (item, articles = {}, meterUnit = "м") => {
     quantity,
     isBonusOnly,
     isNoPrice,
-    price: isBonusOnly ? bonusPrice : price,
-    sum: isNoPrice
-      ? 0
-      : isBonusOnly
-        ? bonusPrice * quantity
-        : toNumber(item.total_price ?? price * quantity),
+    price: isBonusOnly ? bonusPrice : unitPrice,
+    sum: isNoPrice ? 0 : isBonusOnly ? bonusPrice * quantity : sum,
   };
 };
 

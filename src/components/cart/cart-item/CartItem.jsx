@@ -48,6 +48,11 @@ export default function CartItem({ item, checked, onToggle, index = 0 }) {
   const lineTotal = Number(
     item.total_price ?? (numericPrice || 0) * item.quantity,
   );
+  // Цена за единицу — из суммы строки (со скидкой), чтобы «× кол-во» сходилось
+  const unitPrice =
+    item.total_price != null && item.quantity > 0
+      ? lineTotal / item.quantity
+      : numericPrice;
 
   return (
     <div
@@ -140,11 +145,15 @@ export default function CartItem({ item, checked, onToggle, index = 0 }) {
                 ? t("card.contactForPrice")
                 : isBonusOnly
                   ? `${Number(bonusPrice * item.quantity).toLocaleString()} ${t("ball")}`
-                  : `${lineTotal.toLocaleString()} ${t("cartItem.currency")}`}
+                  : `${lineTotal.toLocaleString("ru-RU")} ${t("cartItem.currency")}`}
             </div>
-            {hasPrice && item.quantity > 1 && (
+            {/* Строка цены за единицу есть всегда — блок не прыгает при смене количества */}
+            {hasPrice && (
               <div className={styles.unitPrice}>
-                {Number(numericPrice).toLocaleString()} {t("cartItem.currency")}
+                {Number(unitPrice).toLocaleString("ru-RU", {
+                  maximumFractionDigits: 2,
+                })}{" "}
+                {t("cartItem.currency")}
                 /{unitLabel} × {item.quantity}
               </div>
             )}

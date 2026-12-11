@@ -723,3 +723,23 @@ html[data-theme="dark"] .product__price-unit {
   padding: 0;
   line-height: 1;
 }
+
+// Доп. фото: белая скруглённая плитка (в тёмной теме фото не торчит углами)
+html[data-theme="dark"] .product__thumb {
+  background: #fff;
+  padding: 4px;
+  border-color: #2b3546;
+
+  &.active {
+    border-color: #4c7dff;
+  }
+}
+
+.product__thumb img {
+  border-radius: 8px;
+}
+
+// Счётчик в блоке покупки без старого отступа сверху — «м» ровно по центру
+.product .product__qty .counter {
+  margin-top: 0;
+}
