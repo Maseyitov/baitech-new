@@ -481,11 +481,11 @@
   margin-top: 0;
 }
 
-// Тёмная тема: кнопка корзины — светлая рамка, товар уже в корзине — зелёная
+// Тёмная тема: кнопка корзины — белая рамка, товар уже в корзине — зелёная
 html[data-theme="dark"] .product-card__cart {
   background: transparent;
-  border-color: rgba(185, 204, 232, 0.55);
-  color: #dbe6f5;
+  border-color: #fff;
+  color: #fff;
 
   &:hover {
     background: rgba(255, 255, 255, 0.06);

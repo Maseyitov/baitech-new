@@ -3,10 +3,10 @@ import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import styles from "./Santa.module.scss";
 
-// Если на сайте 5 минут ничего не происходит (мышь, касание, прокрутка, клавиши) —
+// Если на сайте 1 минуту ничего не происходит (мышь, касание, прокрутка, клавиши) —
 // на любой странице пролетает Санта на санях с оленями. Полёт 12 секунд, кликам не мешает.
-// Потом снова ждём 5 минут тишины.
-const IDLE_MS = 5 * 60 * 1000;
+// Потом снова ждём минуту тишины.
+const IDLE_MS = 60 * 1000;
 const ACTIVITY = [
   "pointermove",
   "pointerdown",

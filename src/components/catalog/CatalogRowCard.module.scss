@@ -390,11 +390,11 @@ $border: #e7ebf1;
   }
 }
 
-// Тёмная тема: кнопка корзины — светлая рамка, товар уже в корзине — зелёная
+// Тёмная тема: кнопка корзины — белая рамка, товар уже в корзине — зелёная
 :global(html[data-theme="dark"]) .cartBtn {
   background: transparent;
-  border-color: rgba(185, 204, 232, 0.55);
-  color: #dbe6f5;
+  border-color: #fff;
+  color: #fff;
 
   &:hover,
   &.cartBtnActive {
