@@ -35,7 +35,6 @@ const LoginPage = ({ type = "login" }) => {
           password
         });
 
-        console.log('Login response:', response);
 
         const isAdmin = response?.role === 'admin' ||
                         response?.user?.role === 'admin' ||
@@ -75,7 +74,6 @@ const LoginPage = ({ type = "login" }) => {
 
         if (response?.user) {
           localStorage.setItem('user', JSON.stringify(response.user));
-          console.log('User data saved');
         }
         
       } catch (error) {

@@ -79,7 +79,6 @@ export const useLogin = () => {
     mutationKey: ['login'],
     mutationFn: (credentials) => authService.login(credentials),
     onSuccess: (data) => {
-      console.log('Login data:', data);
       
       queryClient.clear();
       clearAuthStorage();
