@@ -85,14 +85,14 @@ export function SimilarProducts({ categoryName, currentProductId }) {
           <>
             <button
               type="button"
-              className={`similar-products-prev ${NAV_CLASS} left-[6px] xl:left-[-18px]`}
+              className={`similar-products-prev ${NAV_CLASS} left-[6px] min-[1340px]:left-[-18px]`}
               aria-label="Previous products"
             >
               <IoChevronBackOutline size={22} />
             </button>
             <button
               type="button"
-              className={`similar-products-next ${NAV_CLASS} right-[6px] xl:right-[-18px]`}
+              className={`similar-products-next ${NAV_CLASS} right-[6px] min-[1340px]:right-[-18px]`}
               aria-label="Next products"
             >
               <IoChevronForwardOutline size={22} />

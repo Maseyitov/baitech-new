@@ -79,6 +79,7 @@ const Certificates = () => {
   const { data, isLoading } = useCertificat();
   const [lightboxImage, setLightboxImage] = useState(null);
   const [filter, setFilter] = useState("all");
+  const [failed, setFailed] = useState(() => new Set());
   const rootRef = useRef(null);
   const progressRef = useRef(null);
   const labels = getLabels(i18n.language);
@@ -87,7 +88,9 @@ const Certificates = () => {
     ...card,
     key: card.id ?? index,
     kind: getKind(card),
-    imageSrc: card.existing_images?.[0]?.image,
+    imageSrc: failed.has(card.existing_images?.[0]?.image)
+      ? null
+      : card.existing_images?.[0]?.image,
     alt: card.title || `certificate-${index + 1}`,
   }));
 
@@ -299,6 +302,9 @@ const Certificates = () => {
                           alt={card.alt}
                           fill
                           sizes="(max-width: 640px) 50vw, (max-width: 1000px) 33vw, 220px"
+                          onError={() =>
+                            setFailed((prev) => new Set(prev).add(card.imageSrc))
+                          }
                         />
                         <span className="zoom">
                           <LuZoomIn />
