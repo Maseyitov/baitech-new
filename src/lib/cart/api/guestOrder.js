@@ -466,6 +466,15 @@ export const getStatusColor = (order) => {
   return STATUS_COLORS[code] || "#6b7280";
 };
 
+// Служебные коды единиц с бэка («m», «pcs») → подпись для сметы и чека
+const UNIT_CODES = { m: "м", pcs: "шт", pc: "шт", piece: "шт", set: "компл" };
+
+// Код единицы («m») → подпись («м»); обычный текст возвращается как есть
+export const formatUnit = (value) => {
+  const text = String(value ?? "").trim();
+  return UNIT_CODES[text.toLowerCase()] ?? text;
+};
+
 // Единица измерения товара (шт / м / компл). Бэк может прислать строкой или объектом.
 export const getUnit = (...sources) => {
   for (const src of sources) {
@@ -480,7 +489,7 @@ export const getUnit = (...sources) => {
       const name = value.short_name || value.name || value.title;
       if (name) return String(name);
     } else if (value != null && String(value).trim()) {
-      return String(value).trim();
+      return formatUnit(value);
     }
   }
   return "";

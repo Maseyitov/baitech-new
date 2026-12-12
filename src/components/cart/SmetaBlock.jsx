@@ -10,11 +10,12 @@ import {
   downloadSmetaExcel,
 } from "@/lib/cart/smeta";
 import { siteAlert } from "@/components/ui/dialog/siteDialog";
+import { formatUnit } from "@/lib/cart/api/guestOrder";
 
 // Блок «Смета»: таблица, поле «Заказчик», кнопки Печать / Excel / PDF.
 // Используется в корзине и на странице «Сохранённые сметы».
 export default function SmetaBlock({
-  rows,
+  rows: rawRows,
   title,
   subtitle,
   date,
@@ -27,6 +28,8 @@ export default function SmetaBlock({
 }) {
   const { t } = useTranslation();
   const [busy, setBusy] = useState("");
+  // Старые сохранённые сметы могли сохранить код единицы («m») — показываем «м»
+  const rows = rawRows.map((r) => ({ ...r, unit: formatUnit(r.unit) }));
   const currency = t("cartItem.currency");
   const ballLabel = t("ball");
   const { money, bonus } = smetaTotals(rows);

@@ -279,16 +279,18 @@ export const printSmeta = (opts) => {
 // Скачать PDF: файл сразу сохраняется, без окна печати
 export const downloadSmetaPdf = async (opts) => {
   const { css, body } = buildSmetaHtml(opts);
-  // Временный блок шириной с лист A4. Стоит за страницей, его не видно
+  // Временный блок шириной с лист A4 — далеко за левым краем экрана.
+  // Раньше он стоял «за страницей» (z-index: -9999) и на 1–3 секунды
+  // просвечивал белым листом там, где у блоков прозрачный фон.
   const holder = document.createElement("div");
+  holder.setAttribute("aria-hidden", "true");
   Object.assign(holder.style, {
     position: "fixed",
-    left: "0",
+    left: "-100000px",
     top: "0",
     width: "210mm",
     padding: "0",
     background: "#fff",
-    zIndex: "-9999",
     pointerEvents: "none",
   });
   // PDF = точная копия печати: лист A4, поля 12 мм, водяной знак на весь
@@ -304,9 +306,11 @@ export const downloadSmetaPdf = async (opts) => {
   document.body.appendChild(holder);
 
   // Tailwind делает у всех <img> display: block — из-за этого html2canvas
-  // сдвигает текст вниз. На время создания PDF возвращаем inline-block.
+  // сдвигает текст вниз. Возвращаем inline-block только копии листа для PDF
+  // (html2pdf кладёт её в .html2pdf__container), картинки сайта не трогаем.
   const textFix = document.createElement("style");
-  textFix.innerHTML = "img { display: inline-block !important; }";
+  textFix.innerHTML =
+    ".html2pdf__container img, .smeta-doc img { display: inline-block !important; }";
   document.head.appendChild(textFix);
 
   try {
