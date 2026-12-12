@@ -4,8 +4,8 @@ import { productApi } from "@/lib/products/api/useProducts";
 
 // Общий пул товаров для поиска. Header и CatalogPage используют один ключ,
 // поэтому товары грузятся один раз и берутся из кэша.
-// "v2" — чтобы не подхватился старый кэш с полными (тяжёлыми) товарами.
-export const SEARCH_POOL_BASE_KEY = ["products", "search-pool-v2"];
+// "v3" — в лёгких товарах появились unit / roll_length / max_quantity.
+export const SEARCH_POOL_BASE_KEY = ["products", "search-pool-v3"];
 
 export function useSearchProductsPool({ enabled = true } = {}) {
   return useQuery({

@@ -12,10 +12,8 @@ import {
   useDeleteCartItem,
   useUpdateCartItem,
 } from "@/lib/cart/hooks/hooks";
-import { getMeterInfo } from "@/lib/cart/units";
-import QuantityInput, {
-  MAX_CART_QTY,
-} from "@/components/ui/quantity/QuantityInput";
+import { getMaxQty, getMeterInfo } from "@/lib/cart/units";
+import QuantityInput from "@/components/ui/quantity/QuantityInput";
 import { useSiteSettings } from "@/lib/settings/hook";
 import { useQuery } from "@tanstack/react-query";
 import { getDealerPrice } from "@/lib/dealer/price";
@@ -114,9 +112,10 @@ const ProductCard = ({ productId }) => {
 
   // Кабель на метры: цена за 1 м, можно выбрать бухты (305 м и т. п.)
   const meter = getMeterInfo(product);
+  // Сколько можно положить в одну строку корзины (с бэка: max_quantity)
+  const maxLine = getMaxQty(product);
   // Бухта больше лимита корзины — только по метрам
-  const roll =
-    meter?.roll && meter.roll <= MAX_CART_QTY ? meter.roll : null;
+  const roll = meter?.roll && meter.roll <= maxLine ? meter.roll : null;
   const byRoll = !!meter && !!roll && mode === "roll";
   const meterShort = t("units.meterShort", { defaultValue: "м" });
   const unitLabel = !meter
@@ -126,8 +125,8 @@ const ProductCard = ({ productId }) => {
       : meterShort;
   // В поле — бухты или метры/штуки; в корзину всегда уходят метры/штуки
   const shownCount = byRoll ? Math.max(1, Math.round(count / roll)) : count;
-  // Упёрлись в лимит сервера (1000 м/шт; бухтами — сколько целых влезает)
-  const maxQty = byRoll ? Math.floor(MAX_CART_QTY / roll) * roll : MAX_CART_QTY;
+  // Упёрлись в лимит (бухтами — сколько целых влезает)
+  const maxQty = byRoll ? Math.floor(maxLine / roll) * roll : maxLine;
   const atLimit = count >= maxQty;
   const setQuantity = (n) => {
     const next = byRoll ? n * roll : n;
@@ -142,7 +141,7 @@ const ProductCard = ({ productId }) => {
     // Бухты: округляем метры до целых бухт
     if (next === "roll" && roll) {
       const rolls = Math.min(
-        Math.floor(MAX_CART_QTY / roll),
+        Math.floor(maxLine / roll),
         Math.max(1, Math.round(count / roll)),
       );
       const meters = rolls * roll;
@@ -361,8 +360,8 @@ const ProductCard = ({ productId }) => {
                   value={shownCount}
                   max={
                     byRoll
-                      ? Math.max(1, Math.floor(MAX_CART_QTY / roll))
-                      : MAX_CART_QTY
+                      ? Math.max(1, Math.floor(maxLine / roll))
+                      : maxLine
                   }
                   onChange={setQuantity}
                   disabled={isUpdating}
@@ -415,7 +414,7 @@ const ProductCard = ({ productId }) => {
                 {atLimit && (
                   <>
                     {t("units.limitNote", {
-                      max: MAX_CART_QTY.toLocaleString("ru-RU"),
+                      max: maxLine.toLocaleString("ru-RU"),
                       unit: meter ? meterShort : t("checkoutModal.form.pcs"),
                       defaultValue:
                         "На сайте можно заказать до {{max}} {{unit}} в одной позиции. Нужно больше — напишите нам, оформим любой объём.",

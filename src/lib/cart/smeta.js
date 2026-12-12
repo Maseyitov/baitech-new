@@ -29,10 +29,13 @@ export const buildRow = (item, articles = {}, meterUnit = "м") => {
   const isNoPrice = !hasPrice && !isBonusOnly;
   const sum = toNumber(item.total_price ?? price * quantity);
   // Цена из суммы сервера (скидка/дилер), чтобы «цена × кол-во = сумма»
+  const serverUnitPrice = toNumber(item.unit_price);
   const unitPrice =
-    item.total_price != null && quantity > 0
-      ? Math.round((sum / quantity) * 100) / 100
-      : price;
+    serverUnitPrice > 0
+      ? serverUnitPrice
+      : item.total_price != null && quantity > 0
+        ? Math.round((sum / quantity) * 100) / 100
+        : price;
   return {
     id: item.id,
     productId: product.id ?? item.product_id ?? null,

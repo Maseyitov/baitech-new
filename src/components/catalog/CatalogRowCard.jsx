@@ -13,7 +13,7 @@ import {
 import { useSiteSettings } from "@/lib/settings/hook";
 import { getDealerPrice } from "@/lib/dealer/price";
 import styles from "./CatalogRowCard.module.scss";
-import { getCartRoll, MAX_LINE_QTY } from "@/lib/cart/units";
+import { getCartRoll, getMaxQty, isMeterProduct } from "@/lib/cart/units";
 
 const HIGH_PRICE_LIMIT = 100000;
 const PRODUCT_PLACEHOLDER = "/product-placeholder.svg";
@@ -57,9 +57,8 @@ export default function CatalogRowCard({
   // Кабель: считаем в метрах, шаг — целая бухта; остальное — штуки
   const cartRoll = getCartRoll(product);
   const step = cartRoll ?? 1;
-  const maxQty = cartRoll
-    ? Math.floor(MAX_LINE_QTY / cartRoll) * cartRoll
-    : MAX_LINE_QTY;
+  const maxLine = getMaxQty(product);
+  const maxQty = cartRoll ? Math.floor(maxLine / cartRoll) * cartRoll : maxLine;
   const [count, setCount] = useState(step);
 
   const productId =
@@ -174,7 +173,9 @@ export default function CatalogRowCard({
       </button>
       <span>
         {count}
-        {cartRoll ? ` ${t("units.meterShort", { defaultValue: "м" })}` : ""}
+        {isMeterProduct(product)
+          ? ` ${t("units.meterShort", { defaultValue: "м" })}`
+          : ""}
       </span>
       <button
         type="button"

@@ -8,7 +8,7 @@ import { useDeleteCartItem, useUpdateCartItem } from "@/lib/cart/hooks/hooks";
 import { useTranslation } from "react-i18next";
 import { getProductImage } from "@/lib/cart/api/guestOrder";
 import { getDealerPrice } from "@/lib/dealer/price";
-import { isMeterProduct } from "@/lib/cart/units";
+import { getMaxQty, isMeterProduct } from "@/lib/cart/units";
 import QuantityInput from "@/components/ui/quantity/QuantityInput";
 
 export default function CartItem({ item, checked, onToggle, index = 0 }) {
@@ -48,11 +48,14 @@ export default function CartItem({ item, checked, onToggle, index = 0 }) {
   const lineTotal = Number(
     item.total_price ?? (numericPrice || 0) * item.quantity,
   );
-  // Цена за единицу — из суммы строки (со скидкой), чтобы «× кол-во» сходилось
+  // Цена за единицу, по которой считается сумма строки (с бэка: unit_price)
+  const serverUnitPrice = Number(item.unit_price);
   const unitPrice =
-    item.total_price != null && item.quantity > 0
-      ? lineTotal / item.quantity
-      : numericPrice;
+    serverUnitPrice > 0
+      ? serverUnitPrice
+      : item.total_price != null && item.quantity > 0
+        ? lineTotal / item.quantity
+        : numericPrice;
 
   return (
     <div
@@ -124,6 +127,7 @@ export default function CartItem({ item, checked, onToggle, index = 0 }) {
             <QuantityInput
               className={styles.counter}
               value={item.quantity}
+              max={getMaxQty(product)}
               onChange={handleQuantity}
               disabled={isPending}
               minus={<Minus size={16} />}

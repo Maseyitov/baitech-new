@@ -32,6 +32,10 @@ const toSearchItem = (p) => ({
   brand: p.brand,
   category: p.category,
   is_available: p.is_available,
+  // Единицы продажи: "m" — на метры (кабель), "pcs" — штуки; бухта; лимит в корзине
+  unit: p.unit,
+  roll_length: p.roll_length,
+  max_quantity: p.max_quantity,
   image: p.existing_images?.[0]?.image || null,
   // Характеристики для фильтров каталога (когда бэк начнёт их отдавать):
   // { resolution: "4mp", connection: ["wifi", "poe"] }

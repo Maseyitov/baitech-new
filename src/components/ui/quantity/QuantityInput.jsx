@@ -1,10 +1,7 @@
 "use client";
 import { useState } from "react";
 
-import { MAX_LINE_QTY } from "@/lib/cart/units";
-
-// Больше 1000 в одной строке корзины сервер не принимает
-export const MAX_CART_QTY = MAX_LINE_QTY;
+import { DEFAULT_MAX_QTY } from "@/lib/cart/units";
 
 // Количество: кнопки − и +, а число можно просто вписать (например 200).
 // Новое число применяется по Enter или когда поле теряет фокус.
@@ -12,7 +9,7 @@ export default function QuantityInput({
   value,
   onChange,
   min = 1,
-  max = MAX_CART_QTY,
+  max = DEFAULT_MAX_QTY,
   disabled = false,
   className = "",
   inputClassName = "",

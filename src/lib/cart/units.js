@@ -1,75 +1,38 @@
-// Товары, которые продаются на метры (кабель в бухтах).
-// У таких товаров цена на сайте — за 1 метр, а количество в корзине — в метрах.
-// Покупатель может выбрать метры или целые бухты (бухта = 305 м и т. п.):
-// бухты пересчитываются в метры, в корзину уходит число метров.
+// Единицы продажи товара — приходят с бэкенда в каждом товаре:
+//   unit         — "m" (продаётся на метры, цена за 1 м) или "pcs" (штуки)
+//   roll_length  — длина бухты в метрах (305, 200…) или null
+//   max_quantity — сколько можно положить в одну строку корзины
+// У кабеля количество в корзине — в метрах; бухты пересчитываются в метры.
 
-// Категории, где цена указана за метр: «Кабели UTP», «Кабели коаксиальные»
-const METER_CATEGORIES = new Set([161, 163]);
-// «Кабели UTP»: если длина не указана — стандартная коробка 305 м
-const UTP_CATEGORY = 161;
-const STANDARD_UTP_ROLL = 305;
-// Больше 1000 в одной строке корзины сервер не принимает
-export const MAX_LINE_QTY = 1000;
+// Если бэк не прислал max_quantity — прежний лимит сервера
+export const DEFAULT_MAX_QTY = 1000;
 
-// Это не кабель на метры: патч-корды, удлинители, разъёмы и т. п.
-const NOT_METER =
-  /патч|patch|удлинит|разъ[её]м|соедин|коннект|переходник|балун|balun/i;
-const CABLE = /кабел|cable|utp|ftp|ркк?-?75|кксв|квк|квос/i;
-const PER_METER = /цена\s+за\s+1\s*м/i;
-// Корзина присылает товар без категории — узнаём витую пару и коаксиал по названию
-const NETWORK_CABLE = /utp|ftp|cat-?\s?5|cat-?\s?6|кат\.?\s?5|кат\.?\s?6/i;
-const COAX_CABLE = /рк-?\s?75|кксв|rg-?\s?6|rg-?\s?59/i;
-const PER_ROLL = /цена\s+за\s+бухт/i;
-// Цена за метр не бывает больше этой (дороже — значит цена за бухту)
-const MAX_METER_PRICE = 1000;
-
-const categoryId = (product) => {
-  const c = product?.category;
-  if (c && typeof c === "object") return Number(c.id);
-  return Number(c);
+const positive = (value) => {
+  const n = Number(value);
+  return Number.isFinite(n) && n > 0 ? n : null;
 };
 
-// Длина бухты из названия или описания: «305m», «305 м», «бухта, 200м»
-const findRoll = (text) => {
-  const re = /(\d{2,4})\s*(?:m|м|метр\w*)(?![a-zа-яё])/gi;
-  let match;
-  while ((match = re.exec(String(text || "")))) {
-    const n = Number(match[1]);
-    if (n >= 100 && n <= 2000) return n;
-  }
-  return null;
-};
+// Товар корзины приходит как { product: {...} } — берём сам товар
+const source = (product) => product?.product ?? product;
 
-// null — товар продаётся штуками; иначе { roll } — на метры, roll = длина бухты или null
+// Продаётся ли товар на метры
+export const isMeterProduct = (product) =>
+  String(source(product)?.unit || "").toLowerCase() === "m";
+
+// null — штуки; { roll } — на метры, roll = длина бухты или null
 export const getMeterInfo = (product) => {
-  if (!product) return null;
-  const name = String(product.name || "");
-  if (NOT_METER.test(name) || PER_ROLL.test(name)) return null;
-  const price = Number(product.price);
-  if (Number.isFinite(price) && price > MAX_METER_PRICE) return null;
-
-  const roll = findRoll(name) ?? findRoll(product.description);
-  const category = categoryId(product);
-  const hasCategory = Number.isFinite(category) && category > 0;
-  const byCategory = METER_CATEGORIES.has(category);
-  const byName = PER_METER.test(name);
-  const byGuess = CABLE.test(name) && roll !== null && price > 0;
-  const isNetwork = CABLE.test(name) && NETWORK_CABLE.test(name);
-  const byCableName =
-    !hasCategory &&
-    price > 0 &&
-    (isNetwork || (CABLE.test(name) && COAX_CABLE.test(name)));
-  if (!byCategory && !byName && !byGuess && !byCableName) return null;
-  const isUtp = hasCategory ? category === UTP_CATEGORY : isNetwork;
-  return { roll: roll ?? (isUtp ? STANDARD_UTP_ROLL : null) };
+  if (!isMeterProduct(product)) return null;
+  return { roll: positive(source(product)?.roll_length) };
 };
 
-export const isMeterProduct = (product) => getMeterInfo(product) !== null;
+// Максимум в одной строке корзины (метры или штуки)
+export const getMaxQty = (product) =>
+  positive(source(product)?.max_quantity) ?? DEFAULT_MAX_QTY;
 
 // Длина бухты, которую можно положить в корзину одной строкой (или null)
 export const getCartRoll = (product) => {
   const roll = getMeterInfo(product)?.roll;
-  return roll && roll <= MAX_LINE_QTY ? roll : null;
+  return roll && roll <= getMaxQty(product) ? roll : null;
 };
 
 // Сколько класть в корзину с карточки каталога: кабель — сразу бухту, остальное — 1 шт
