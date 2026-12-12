@@ -24,6 +24,7 @@ import { useMyProfile } from "@/lib/auth/hooks/hooks";
 import { useSearchProductsPool } from "@/lib/products/hooks/useSearchProductsPool";
 import { getAccessToken, getCustomerFromProfile } from "@/lib/cart/api/guestOrder";
 import { buildRow, smetaTotals } from "@/lib/cart/smeta";
+import { siteConfirm } from "@/components/ui/dialog/siteDialog";
 
 const noopSubscribe = () => () => {};
 
@@ -73,12 +74,14 @@ export default function Cart() {
     setSelectedIds(checked ? items.map((i) => i.id) : []);
   };
 
-  const handleClear = () => {
-    const ok = window.confirm(
-      t("cart.clearConfirm", {
+  const handleClear = async () => {
+    const ok = await siteConfirm({
+      text: t("cart.clearConfirm", {
         defaultValue: "Удалить все товары из корзины?",
       }),
-    );
+      okText: t("dialog.delete", { defaultValue: "Удалить" }),
+      danger: true,
+    });
     if (ok) {
       clearCart();
       setSelectedIds([]);

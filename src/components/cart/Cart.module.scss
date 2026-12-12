@@ -1327,3 +1327,22 @@ $border: #e5e9f0;
     animation: none;
   }
 }
+
+// ---------- Плавное появление новых кнопок корзины ----------
+.btnSave {
+  animation: fadeUp 0.5s ease 0.3s backwards;
+}
+
+.extraLinks > a {
+  animation: fadeUp 0.5s ease backwards;
+
+  &:nth-child(1) { animation-delay: 0.4s; }
+  &:nth-child(2) { animation-delay: 0.5s; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btnSave,
+  .extraLinks > a {
+    animation: none;
+  }
+}

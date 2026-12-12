@@ -126,6 +126,9 @@ const ProductCard = ({ productId }) => {
       : meterShort;
   // В поле — бухты или метры/штуки; в корзину всегда уходят метры/штуки
   const shownCount = byRoll ? Math.max(1, Math.round(count / roll)) : count;
+  // Упёрлись в лимит сервера (1000 м/шт; бухтами — сколько целых влезает)
+  const maxQty = byRoll ? Math.floor(MAX_CART_QTY / roll) * roll : MAX_CART_QTY;
+  const atLimit = count >= maxQty;
   const setQuantity = (n) => {
     const next = byRoll ? n * roll : n;
     setCount(next);
@@ -391,17 +394,41 @@ const ProductCard = ({ productId }) => {
                 ))}
               </div>
             )}
-            {unitPrice > 0 && count > 1 && (
+            {/* Итог виден сразу (без выскакивания), сумма мягко «пульсирует» при изменении */}
+            {unitPrice > 0 && (
               <p className="product__total">
                 {t("units.total", { defaultValue: "Итого" })}:{" "}
                 {meter ? `${count.toLocaleString("ru-RU")} ${meterShort} × ` : `${count} × `}
                 {unitPrice.toLocaleString("ru-RU")} ={" "}
-                <b>
+                <b key={count} className="product__sum">
                   {(count * unitPrice).toLocaleString("ru-RU")}{" "}
                   {t("productCard.currency")}
                 </b>
               </p>
             )}
+            {/* Лимит сервера: больше 1000 в одной позиции не принимается */}
+            <div
+              className={`product__limit ${atLimit ? "product__limit--show" : ""}`}
+              aria-live="polite"
+            >
+              <p>
+                {atLimit && (
+                  <>
+                    {t("units.limitNote", {
+                      max: MAX_CART_QTY.toLocaleString("ru-RU"),
+                      unit: meter ? meterShort : t("checkoutModal.form.pcs"),
+                      defaultValue:
+                        "На сайте можно заказать до {{max}} {{unit}} в одной позиции. Нужно больше — напишите нам, оформим любой объём.",
+                    })}{" "}
+                    {whatsappLink && (
+                      <a href={whatsappLink} target="_blank" rel="noopener noreferrer">
+                        {t("units.limitLink", { defaultValue: "Написать в WhatsApp" })}
+                      </a>
+                    )}
+                  </>
+                )}
+              </p>
+            </div>
             </div>
           )}
 

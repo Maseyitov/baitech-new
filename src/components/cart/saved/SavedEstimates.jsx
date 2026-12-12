@@ -19,6 +19,7 @@ import { useSavedEstimates, removeEstimate } from "@/lib/cart/savedEstimates";
 import { smetaTotals } from "@/lib/cart/smeta";
 import { cart } from "@/lib/cart/api/api";
 import { useCart } from "@/lib/cart/hooks/hooks";
+import { siteConfirm } from "@/components/ui/dialog/siteDialog";
 
 const formatDate = (iso, locale) => {
   const d = new Date(iso);
@@ -83,20 +84,22 @@ function EstimateCard({ entry, index }) {
     }
   };
 
-  const handleDelete = () => {
-    const ok = window.confirm(
-      t("savedEstimates.deleteConfirm", {
+  const handleDelete = async () => {
+    const ok = await siteConfirm({
+      text: t("savedEstimates.deleteConfirm", {
         title: entry.title,
         defaultValue: "Удалить «{{title}}»?",
       }),
-    );
+      okText: t("dialog.delete", { defaultValue: "Удалить" }),
+      danger: true,
+    });
     if (ok) removeEstimate(entry.id);
   };
 
   return (
     <article
       className={styles.card}
-      style={{ animationDelay: `${Math.min(index, 8) * 60}ms` }}
+      style={{ animationDelay: `${0.15 + Math.min(index, 8) * 0.09}s` }}
     >
       <div className={styles.cardHead}>
         <div className={styles.cardInfo}>

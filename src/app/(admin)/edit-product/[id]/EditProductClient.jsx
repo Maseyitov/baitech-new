@@ -7,6 +7,7 @@ import { useProducts } from "@/lib/products/hooks/hooks";
 import { productApi } from "@/lib/products/api/useProducts";
 import { Camera } from "lucide-react";
 import "./EditProduct.scss";
+import { siteAlert } from "@/components/ui/dialog/siteDialog";
 
 // Столько же уровней, сколько в AddProduct
 const MAX_CATEGORY_LEVELS = 5;
@@ -246,7 +247,7 @@ const EditProduct = () => {
       router.push("/productss");
     } catch (err) {
       console.error("Ошибка при обновлении:", err);
-      alert("Ошибка при сохранении данных.");
+      siteAlert({ text: "Ошибка при сохранении данных.", danger: true });
     }
   };
 

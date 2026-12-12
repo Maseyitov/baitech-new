@@ -9,7 +9,7 @@ const METER_CATEGORIES = new Set([161, 163]);
 const UTP_CATEGORY = 161;
 const STANDARD_UTP_ROLL = 305;
 // Больше 1000 в одной строке корзины сервер не принимает
-const MAX_LINE_QTY = 1000;
+export const MAX_LINE_QTY = 1000;
 
 // Это не кабель на метры: патч-корды, удлинители, разъёмы и т. п.
 const NOT_METER =

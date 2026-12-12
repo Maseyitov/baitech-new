@@ -5,6 +5,7 @@ import "./OrderTable.scss";
 import StatsCards from "./ui/StatsCards.jsx";
 import { Settings2, ChevronDown, ChevronUp, CalendarDays, X } from "lucide-react";
 import { useOrders } from "@/lib/order/hook";
+import { siteAlert } from "@/components/ui/dialog/siteDialog";
 
 const STATUS_MAP = {
   1: { class: "transit",   label: "В пути",             apiValue: "on_the_way" },
@@ -244,12 +245,12 @@ const OrderTable = () => {
         itemId: item.id,
         status: 4,
       });
-      alert("Возврат успешно оформлен!");
+      siteAlert("Возврат успешно оформлен!");
     } catch (error) {
       const errorMessage =
         error?.response?.data?.detail ||
         "Не удалось оформить возврат";
-      alert(`Ошибка: ${errorMessage}`);
+      siteAlert({ text: `Ошибка: ${errorMessage}`, danger: true });
     } finally {
       setReturningItem(null);
     }
@@ -263,12 +264,12 @@ const OrderTable = () => {
         itemId: item.id,
         status: 1,
       });
-      alert("Возврат отменён!");
+      siteAlert("Возврат отменён!");
     } catch (error) {
       const errorMessage =
         error?.response?.data?.detail ||
         "Не удалось отменить возврат";
-      alert(`Ошибка: ${errorMessage}`);
+      siteAlert({ text: `Ошибка: ${errorMessage}`, danger: true });
     } finally {
       setCancellingItem(null);
     }

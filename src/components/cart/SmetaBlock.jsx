@@ -9,6 +9,7 @@ import {
   downloadSmetaPdf,
   downloadSmetaExcel,
 } from "@/lib/cart/smeta";
+import { siteAlert } from "@/components/ui/dialog/siteDialog";
 
 // Блок «Смета»: таблица, поле «Заказчик», кнопки Печать / Excel / PDF.
 // Используется в корзине и на странице «Сохранённые сметы».
@@ -46,7 +47,7 @@ export default function SmetaBlock({
       await fn(opts);
     } catch (err) {
       console.error("Не удалось создать файл сметы:", err);
-      alert(
+      siteAlert(
         kind === "pdf"
           ? t("cart.smeta.pdfError", {
               defaultValue:

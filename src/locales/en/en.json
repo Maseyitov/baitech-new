@@ -4614,7 +4614,9 @@
     "howToBuy": "How to buy",
     "byMeter": "By the meter",
     "byRoll": "By the roll ({{roll}} m)",
-    "total": "Total"
+    "total": "Total",
+    "limitNote": "You can order up to {{max}} {{unit}} per item on the website. Need more? Message us and we will arrange any quantity.",
+    "limitLink": "Message on WhatsApp"
   },
   "savedEstimates": {
     "title": "Saved estimates",
@@ -4648,5 +4650,11 @@
     "savedText": "you can find it under “Saved estimates” at the bottom of the cart.",
     "open": "Open saved",
     "close": "Close"
+  },
+  "dialog": {
+    "ok": "OK",
+    "cancel": "Cancel",
+    "gotIt": "Got it",
+    "delete": "Delete"
   }
 }

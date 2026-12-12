@@ -1,6 +1,7 @@
 import { useState, useCallback, useEffect } from "react";
 import { X, Camera, Trash2, Plus } from "lucide-react";
 import Dropzone from "react-dropzone";
+import { siteAlert } from "@/components/ui/dialog/siteDialog";
 
 const CATEGORIES = [
   { id: 'main', label: 'Главный баннер' },
@@ -152,7 +153,7 @@ const ImageCropModal = ({ isOpen, setIsOpen, onSave, category, isUploading, init
 
     if (isSolution) {
       if (multiImages.length === 0) {
-        alert('Пожалуйста, добавьте хотя бы одно изображение');
+        siteAlert('Пожалуйста, добавьте хотя бы одно изображение');
         return;
       }
       const newFiles = multiImages.filter((img) => img.file instanceof File).map((img) => img.file);
@@ -168,7 +169,7 @@ const ImageCropModal = ({ isOpen, setIsOpen, onSave, category, isUploading, init
       handleClose();
     } else {
       if (!selectedImage && !isEditing) {
-        alert('Пожалуйста, выберите изображение');
+        siteAlert('Пожалуйста, выберите изображение');
         return;
       }
       await onSave({

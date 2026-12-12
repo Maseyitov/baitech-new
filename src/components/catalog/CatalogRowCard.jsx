@@ -13,7 +13,7 @@ import {
 import { useSiteSettings } from "@/lib/settings/hook";
 import { getDealerPrice } from "@/lib/dealer/price";
 import styles from "./CatalogRowCard.module.scss";
-import { getCartRoll } from "@/lib/cart/units";
+import { getCartRoll, MAX_LINE_QTY } from "@/lib/cart/units";
 
 const HIGH_PRICE_LIMIT = 100000;
 const PRODUCT_PLACEHOLDER = "/product-placeholder.svg";
@@ -57,7 +57,9 @@ export default function CatalogRowCard({
   // Кабель: считаем в метрах, шаг — целая бухта; остальное — штуки
   const cartRoll = getCartRoll(product);
   const step = cartRoll ?? 1;
-  const maxQty = cartRoll ? Math.floor(1000 / cartRoll) * cartRoll : 1000;
+  const maxQty = cartRoll
+    ? Math.floor(MAX_LINE_QTY / cartRoll) * cartRoll
+    : MAX_LINE_QTY;
   const [count, setCount] = useState(step);
 
   const productId =

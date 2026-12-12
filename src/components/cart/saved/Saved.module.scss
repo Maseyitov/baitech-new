@@ -584,3 +584,34 @@ $green: #00a651;
     animation: none;
   }
 }
+
+// ---------- Плавное появление страницы «Сохранённые сметы» ----------
+.head {
+  animation: fadeUp 0.55s ease backwards;
+}
+
+.empty {
+  animation: fadeUp 0.6s ease 0.12s backwards;
+}
+
+.card {
+  animation-duration: 0.6s;
+}
+
+.backRow {
+  animation: fadeUp 0.55s ease 0.35s backwards;
+}
+
+// Раскрытая смета внутри карточки
+.cardSmeta {
+  animation: fadeUp 0.45s ease backwards !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .head,
+  .empty,
+  .backRow,
+  .cardSmeta {
+    animation: none !important;
+  }
+}
