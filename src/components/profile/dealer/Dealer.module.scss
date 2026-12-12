@@ -447,3 +447,49 @@ $border: #d7deea;
     animation: none;
   }
 }
+
+// Тип дилера рядом с кодом: «Обычный дилер» / «Студенческий дилер»
+.codeRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  animation: dealerTypeIn 0.45s ease 0.1s backwards;
+
+  .code {
+    margin: 2px 0 0;
+  }
+}
+
+.typeStudent {
+  background: #f1ebff;
+
+  b {
+    color: #6b3fd6;
+    letter-spacing: 0;
+  }
+}
+
+.typeRegular b {
+  letter-spacing: 0;
+}
+
+:global(html[data-theme="dark"]) .typeStudent {
+  background: rgba(139, 92, 246, 0.16);
+
+  b {
+    color: #c4b0ff;
+  }
+}
+
+@keyframes dealerTypeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .codeRow {
+    animation: none;
+  }
+}

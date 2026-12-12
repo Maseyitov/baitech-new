@@ -26,7 +26,7 @@ import { LogoutModal } from "../../auth/logout-modal/LogoutModal";
 import Breadcrumb from "../../product/ui/Breadcrumb/Breadcrumb.jsx";
 import { useMyProfile, usePatchProfile } from "@/lib/auth/hooks/hooks";
 import { useDealerApplication } from "@/lib/dealer/hook";
-import { getApplicationState } from "@/lib/dealer/api";
+import { getApplicationState, getDealerType } from "@/lib/dealer/api";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "react-hot-toast";
 import { useQueryClient } from "@tanstack/react-query";
@@ -97,6 +97,8 @@ export default function SidebarApp() {
     enabled: isAuthenticated,
   });
   const isDealer = getApplicationState(dealerData) === "approved";
+  // Студенческий дилер — отдельная подпись на значке
+  const isStudentDealer = getDealerType(dealerData)?.kind === "student";
   const bonusBalance = Number(profile?.bonus_balance ?? 0);
 
   const patchMutation = usePatchProfile();
@@ -470,7 +472,11 @@ export default function SidebarApp() {
                     onClick={() => openTab("dealer")}
                   >
                     <ShieldCheck size={14} />
-                    {t("profile.account.dealerChip")}
+                    {isStudentDealer
+                      ? t("profile.account.studentDealerChip", {
+                          defaultValue: "Студенческий дилер",
+                        })
+                      : t("profile.account.dealerChip")}
                   </button>
                 )}
               </div>

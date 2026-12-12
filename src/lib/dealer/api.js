@@ -25,15 +25,71 @@ export const diller = {
   },
 };
 
+// ---------- Тип дилера: обычный / студенческий ----------
+// В админке бэка у дилера есть выбор: «Обычный дилер», «Студенческий дилер»
+// или пусто («Select value» — значит тип не выбран).
+const STUDENT = /студен|student/i;
+const REGULAR = /обычн|regular|standard|ordinary|usual|basic|default/i;
+// «Select value», «---», «не выбран» — тип не задан
+const EMPTY_TYPE = /^\s*$|select|выбер|выбран|^-+$|^none$|^null$/i;
+const TYPE_KEYS = [
+  "dealer_type_display",
+  "get_dealer_type_display",
+  "dealer_type",
+  "type_display",
+  "type",
+  "dealer_kind",
+  "kind",
+  "dealer_category",
+  "category",
+  "dealer_level",
+  "level",
+  "tariff",
+  "plan",
+  "dealer_status",
+  "status_display",
+  "status",
+];
+
+const toText = (value) => {
+  if (value == null) return "";
+  if (typeof value === "object")
+    return String(value.label ?? value.name ?? value.title ?? value.value ?? "");
+  return String(value);
+};
+
+const dealerSource = (data) => data?.application || data?.dealer || data;
+
+// { kind: "regular" | "student" | "other", label } или null, если тип не выбран
+export const getDealerType = (data) => {
+  const src = dealerSource(data);
+  if (!src || typeof src !== "object") return null;
+  for (const key of TYPE_KEYS) {
+    const raw = toText(src[key]).trim();
+    if (!raw) continue;
+    if (STUDENT.test(raw)) return { kind: "student", label: raw };
+    if (REGULAR.test(raw)) return { kind: "regular", label: raw };
+    // «status» — это ещё и статус заявки (approved…), его как тип не берём
+    if (/status/.test(key) || EMPTY_TYPE.test(raw)) continue;
+    if (/type|kind|category|level|tariff|plan/.test(key) && raw.length < 40)
+      return { kind: "other", label: raw };
+  }
+  return null;
+};
+
 // Состояние заявки: "approved" | "rejected" | "pending" | null (заявки нет)
 export const getApplicationState = (data) => {
-  const src = data?.application || data?.dealer || data;
+  const src = dealerSource(data);
   if (!src || typeof src !== "object") return null;
   if (src.is_dealer === true || src.is_approved === true) return "approved";
-  const raw = String(
+  let raw = String(
     src.status ?? src.state ?? src.application_status ?? "",
   ).toLowerCase();
-  if (!raw) return src.id != null ? "pending" : null;
+  // В «статусе» может лежать тип дилера («Студенческий дилер») или
+  // «Select value» — это не статус заявки
+  if (STUDENT.test(raw) || REGULAR.test(raw)) return "approved";
+  if (EMPTY_TYPE.test(raw)) raw = "";
+  if (!raw) return src.id != null || src.code ? "pending" : null;
   if (/approv|accept|active|confirm|одобр|принят/.test(raw)) return "approved";
   if (/reject|declin|denied|cancel|отклон|отказ/.test(raw)) return "rejected";
   return "pending";

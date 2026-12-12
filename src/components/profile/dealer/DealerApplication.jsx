@@ -11,7 +11,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { useCreateDiller } from "@/lib/dealer/hook";
-import { getApiErrorText } from "@/lib/dealer/api";
+import { getApiErrorText, getDealerType } from "@/lib/dealer/api";
 import { useDealerStatus, writeDealerMemory } from "@/lib/dealer/status";
 import { getCustomerFromProfile } from "@/lib/cart/api/guestOrder";
 import styles from "./Dealer.module.scss";
@@ -129,16 +129,35 @@ export default function DealerApplication({ profile }) {
   }
 
   if (status.state === "approved") {
+    // Тип дилера из админки: обычный / студенческий (пусто — не показываем)
+    const dealerType = getDealerType(status.data);
+    const typeLabel =
+      dealerType?.kind === "other"
+        ? dealerType.label
+        : dealerType
+          ? tr(`types.${dealerType.kind}`)
+          : "";
     return (
       <div className={`${styles.status} ${styles.statusGreen}`}>
         <ShieldCheck className={styles.statusIcon} />
         <div className={styles.statusBody}>
           <p className={styles.statusTitle}>{tr("approvedTitle")}</p>
           <p className={styles.statusText}>{tr("approvedText")}</p>
-          {status.data?.code && (
-            <p className={styles.code}>
-              {tr("dealerCode")}: <b>{status.data.code}</b>
-            </p>
+          {(status.data?.code || typeLabel) && (
+            <div className={styles.codeRow}>
+              {typeLabel && (
+                <p
+                  className={`${styles.code} ${dealerType?.kind === "student" ? styles.typeStudent : styles.typeRegular}`}
+                >
+                  {tr("typeLabel")}: <b>{typeLabel}</b>
+                </p>
+              )}
+              {status.data?.code && (
+                <p className={styles.code}>
+                  {tr("dealerCode")}: <b>{status.data.code}</b>
+                </p>
+              )}
+            </div>
           )}
           <p className={styles.listTitle}>{tr("privilegesTitle")}</p>
           <ul className={styles.privileges}>
