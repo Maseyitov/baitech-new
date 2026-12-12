@@ -29,7 +29,10 @@ export const diller = {
 // В админке бэка у дилера есть выбор: «Обычный дилер», «Студенческий дилер»
 // или пусто («Select value» — значит тип не выбран).
 const STUDENT = /студен|student/i;
-const REGULAR = /обычн|regular|standard|ordinary|usual|basic|default/i;
+const REGULAR = /обычн|regular|standard|ordinary|usual|basic|default|common|simple/i;
+// Просто «dealer» / «Дилер» без уточнения — это обычный дилер
+const PLAIN_DEALER = /^\s*(dealer|diller|дилер)\s*$/i;
+const HAS_CYRILLIC = /[а-яё]/i;
 // «Select value», «---», «не выбран» — тип не задан
 const EMPTY_TYPE = /^\s*$|select|выбер|выбран|^-+$|^none$|^null$/i;
 const TYPE_KEYS = [
@@ -68,10 +71,17 @@ export const getDealerType = (data) => {
     const raw = toText(src[key]).trim();
     if (!raw) continue;
     if (STUDENT.test(raw)) return { kind: "student", label: raw };
-    if (REGULAR.test(raw)) return { kind: "regular", label: raw };
+    if (REGULAR.test(raw) || PLAIN_DEALER.test(raw))
+      return { kind: "regular", label: raw };
     // «status» — это ещё и статус заявки (approved…), его как тип не берём
     if (/status/.test(key) || EMPTY_TYPE.test(raw)) continue;
-    if (/type|kind|category|level|tariff|plan/.test(key) && raw.length < 40)
+    // Неизвестный тип показываем, только если это русская подпись,
+    // а не служебный английский код
+    if (
+      /type|kind|category|level|tariff|plan/.test(key) &&
+      raw.length < 40 &&
+      HAS_CYRILLIC.test(raw)
+    )
       return { kind: "other", label: raw };
   }
   return null;
@@ -87,7 +97,8 @@ export const getApplicationState = (data) => {
   ).toLowerCase();
   // В «статусе» может лежать тип дилера («Студенческий дилер») или
   // «Select value» — это не статус заявки
-  if (STUDENT.test(raw) || REGULAR.test(raw)) return "approved";
+  if (STUDENT.test(raw) || REGULAR.test(raw) || PLAIN_DEALER.test(raw))
+    return "approved";
   if (EMPTY_TYPE.test(raw)) raw = "";
   if (!raw) return src.id != null || src.code ? "pending" : null;
   if (/approv|accept|active|confirm|одобр|принят/.test(raw)) return "approved";
