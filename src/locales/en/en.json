@@ -827,6 +827,7 @@
       "guest": "Customer",
       "bonusChip": "{{count}} bonuses",
       "dealerChip": "Dealer",
+      "studentDealerChip": "Student dealer",
       "winter": {
         "title": "Snow on the site",
         "season": "Winter only: from December 1 to the end of February",
@@ -917,6 +918,11 @@
         "approvedTitle": "You are a Baitech dealer",
         "approvedText": "Dealer prices are enabled for this account.",
         "dealerCode": "Dealer code",
+        "typeLabel": "Type",
+        "types": {
+          "regular": "Regular dealer",
+          "student": "Student dealer"
+        },
         "privilegesTitle": "Your privileges",
         "privileges": [
           "Dealer price under the retail price in the catalog and on product pages",
@@ -1302,6 +1308,8 @@
     }
   },
   "cart": {
+    "saveEstimate": "Save items or estimate",
+    "savedEstimates": "Saved estimates",
     "card": "Cart",
     "title": "Order",
     "empty": {
@@ -1313,6 +1321,10 @@
     "clearAll": "Clear All",
     "clearConfirm": "Remove all items from the cart?",
     "smeta": {
+      "downloadExcel": "Download Excel",
+      "excelError": "Could not download Excel. Please try again.",
+      "sheetName": "Estimate",
+      "totalPositions": "Total items",
       "title": "Estimate",
       "product": "Product",
       "quantity": "Qty",
@@ -1320,7 +1332,7 @@
       "sum": "Amount",
       "total": "Total",
       "bonusTotal": "For points",
-      "subtitle": "All items in your cart — you can print it or save as PDF",
+      "subtitle": "All items in the cart — print or save as PDF and Excel",
       "print": "Print / Save as PDF",
       "totalQuantity": "Total items",
       "docTitle": "Estimate for equipment supply and installation",
@@ -1352,6 +1364,7 @@
     },
     "selectAll": "Select all",
     "summary": {
+      "positionsShort": "items",
       "title": "Your order",
       "inCart": "In cart",
       "selected": "Selected for checkout",
@@ -4599,5 +4612,55 @@
       "s025": "Redundant systems with autonomous power supply",
       "s026": "Comprehensive solutions for uninterrupted operation: built-in batteries, backup power sources and automatic time recovery mechanisms in case of failures."
     }
+  },
+  "units": {
+    "meterShort": "m",
+    "rollShort": "rolls",
+    "perMeter": "per 1 m",
+    "howToBuy": "How to buy",
+    "byMeter": "By the meter",
+    "byRoll": "By the roll ({{roll}} m)",
+    "total": "Total",
+    "limitNote": "You can order up to {{max}} {{unit}} per item on the website. Need more? Message us and we will arrange any quantity.",
+    "limitLink": "Message on WhatsApp"
+  },
+  "savedEstimates": {
+    "title": "Saved estimates",
+    "pageLead": "Estimates and item lists you saved in the cart. Stored on this device — download PDF or Excel again or put the items back in the cart.",
+    "emptyTitle": "Nothing saved yet",
+    "emptyText": "In the cart, tick the items and press “Save” — the estimate will appear here.",
+    "goToCart": "Go to cart",
+    "back": "Back to cart",
+    "kindSmeta": "Estimate",
+    "kindGoods": "Items",
+    "kindSmetaHint": "Document: print, PDF and Excel",
+    "kindGoodsHint": "A list you can put back in the cart",
+    "kindLabel": "What to save",
+    "positions": "Items",
+    "total": "Total",
+    "show": "Open",
+    "hide": "Hide",
+    "toCart": "To cart",
+    "delete": "Delete",
+    "deleteConfirm": "Delete “{{title}}”?",
+    "addedToCart": "Added to cart: {{count}}",
+    "addError": "Some items could not be added — they may no longer be on sale.",
+    "saveTitle": "Save",
+    "saveLead": "Items: {{count}}. Saved on this device.",
+    "nameLabel": "Name to save under",
+    "namePlaceholder": "For example: Office on Toktogul",
+    "nameRequired": "Enter a name so you can find it later",
+    "saveError": "Could not save. Make sure the browser is not in private mode.",
+    "saveButton": "Save",
+    "savedTitle": "Saved",
+    "savedText": "you can find it under “Saved estimates” at the bottom of the cart.",
+    "open": "Open saved",
+    "close": "Close"
+  },
+  "dialog": {
+    "ok": "OK",
+    "cancel": "Cancel",
+    "gotIt": "Got it",
+    "delete": "Delete"
   }
 }

@@ -11,6 +11,7 @@ import {
   useUpdateBanner,
 } from "@/lib/banners/hooks/hooks";
 import "./AdminBannerPage.scss";
+import { siteConfirm } from "@/components/ui/dialog/siteDialog";
 
 const ImageCropModal = dynamic(() => import("./ui/ImageCropModal"), {
   ssr: false,
@@ -42,7 +43,13 @@ export default function AdminBannerPage() {
   };
 
   const handleDelete = async (id) => {
-    if (window.confirm("Вы уверены, что хотите удалить этот баннер?")) {
+    if (
+      await siteConfirm({
+        text: "Вы уверены, что хотите удалить этот баннер?",
+        okText: "Удалить",
+        danger: true,
+      })
+    ) {
       try {
         await deleteBannerMutation.mutateAsync(id);
       } catch (err) {

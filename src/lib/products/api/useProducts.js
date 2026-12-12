@@ -32,6 +32,10 @@ const toSearchItem = (p) => ({
   brand: p.brand,
   category: p.category,
   is_available: p.is_available,
+  // Единицы продажи: "m" — на метры (кабель), "pcs" — штуки; бухта; лимит в корзине
+  unit: p.unit,
+  roll_length: p.roll_length,
+  max_quantity: p.max_quantity,
   image: p.existing_images?.[0]?.image || null,
   // Характеристики для фильтров каталога (когда бэк начнёт их отдавать):
   // { resolution: "4mp", connection: ["wifi", "poe"] }
@@ -40,6 +44,50 @@ const toSearchItem = (p) => ({
 
 const SEARCH_POOL_URL = "products/products/search/";
 const POOL_PAGE_SIZE = 500;
+// Бэкенд может урезать page_size (сейчас отдаёт по 60), тогда страниц
+// десятки. Грузим их пачками и с повтором, иначе сервер отвечает 502,
+// а пропавшие страницы молча выпадают из поиска.
+const PAGE_CONCURRENCY = 6;
+
+const fetchWithRetry = async (fetchPage, page, signal) => {
+  try {
+    return await fetchPage(page);
+  } catch (error) {
+    if (signal?.aborted) throw error;
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    return fetchPage(page);
+  }
+};
+
+// Остальные страницы после первой: [2..totalPages], не больше
+// PAGE_CONCURRENCY запросов одновременно. Порядок результатов сохраняется.
+const fetchRestPages = async (first, fetchPage, { signal, tolerant } = {}) => {
+  const firstResults = normalizeListResponse(first);
+  if (!first?.next || firstResults.length === 0) return firstResults;
+
+  const totalPages = Math.ceil((first.count || 0) / firstResults.length);
+  const pages = Array.from({ length: Math.max(totalPages - 1, 0) }, (_, i) => i + 2);
+  const results = new Array(pages.length);
+  let cursor = 0;
+
+  const worker = async () => {
+    while (cursor < pages.length) {
+      const index = cursor++;
+      try {
+        const data = await fetchWithRetry(fetchPage, pages[index], signal);
+        results[index] = normalizeListResponse(data);
+      } catch (error) {
+        if (!tolerant || signal?.aborted) throw error;
+        results[index] = [];
+      }
+    }
+  };
+
+  await Promise.all(
+    Array.from({ length: Math.min(PAGE_CONCURRENCY, pages.length) }, worker),
+  );
+  return [...firstResults, ...results.flat()];
+};
 
 export const productApi = {
   search: async (query) => {
@@ -62,43 +110,6 @@ export const productApi = {
     return data;
   },
 
-  getAllPages: async (params = {}) => {
-    const {
-      page: _page,
-      search: _search,
-      article: _article,
-      ...baseParams
-    } = params;
-
-    // 1. Первая страница — чтобы узнать count
-    const firstPage = await productApi.getAll({ ...baseParams, page: 1 });
-    const firstResults = normalizeListResponse(firstPage);
-    const pageSize = firstResults.length || 20;
-    const totalPages = firstPage?.count
-      ? Math.ceil(firstPage.count / pageSize)
-      : 1;
-
-    const pageNumbers = Array.from({ length: totalPages - 1 }, (_, i) => i + 2);
-    const otherPages = await Promise.all(
-      pageNumbers.map((page) =>
-        productApi
-          .getAll({ ...baseParams, page })
-          .then(normalizeListResponse)
-          .catch(() => []),
-      ),
-    );
-
-    const allResults = [...firstResults, ...otherPages.flat()];
-
-    return {
-      ...firstPage,
-      count: allResults.length,
-      next: null,
-      previous: null,
-      results: allResults,
-    };
-  },
-
   // Все товары для поиска одним запросом (через page_size).
   // Возвращает массив лёгких товаров (см. toSearchItem).
   getSearchPool: async ({ signal } = {}) => {
@@ -110,23 +121,11 @@ export const productApi = {
         })
         .then((r) => r.data);
 
-    const first = await fetchPage(1);
-    const firstResults = normalizeListResponse(first);
-
-    let all = firstResults;
-
-    // Если бэкенд ограничил page_size — догружаем остальное параллельно
-    if (first?.next && firstResults.length > 0) {
-      const totalPages = Math.ceil((first.count || 0) / firstResults.length);
-      const rest = await Promise.all(
-        Array.from({ length: totalPages - 1 }, (_, i) =>
-          fetchPage(i + 2)
-            .then(normalizeListResponse)
-            .catch(() => []),
-        ),
-      );
-      all = [...firstResults, ...rest.flat()];
-    }
+    const first = await fetchWithRetry(fetchPage, 1, signal);
+    const all = await fetchRestPages(first, fetchPage, {
+      signal,
+      tolerant: true,
+    });
 
     return all.map(toSearchItem);
   },
@@ -143,18 +142,8 @@ export const productApi = {
         })
         .then((r) => r.data);
 
-    const first = await fetchPage(1);
-    const firstResults = normalizeListResponse(first);
-    let all = firstResults;
-    if (first?.next && firstResults.length > 0) {
-      const totalPages = Math.ceil((first.count || 0) / firstResults.length);
-      const rest = await Promise.all(
-        Array.from({ length: totalPages - 1 }, (_, i) =>
-          fetchPage(i + 2).then(normalizeListResponse),
-        ),
-      );
-      all = [...firstResults, ...rest.flat()];
-    }
+    const first = await fetchWithRetry(fetchPage, 1, signal);
+    const all = await fetchRestPages(first, fetchPage, { signal });
     return all.map((p) => String(p.id));
   },
 

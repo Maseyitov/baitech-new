@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import './UsersTable.scss';
 import { useUsers, useDeleteUser } from '@/lib/user/hooks/hooks'; 
 import { Trash2 } from 'lucide-react'; 
+import { siteConfirm } from "@/components/ui/dialog/siteDialog";
 
 const UsersTable = () => {
   const { data: users = [], isLoading, error } = useUsers();
@@ -20,8 +21,14 @@ const UsersTable = () => {
   const indexOfFirstUser = indexOfLastUser - itemsPerPage;
   const currentUsers = users.slice(indexOfFirstUser, indexOfLastUser);
 
-  const handleDelete = (id) => {
-    if (window.confirm("Вы уверены, что хотите удалить этого пользователя?")) {
+  const handleDelete = async (id) => {
+    if (
+      await siteConfirm({
+        text: "Вы уверены, что хотите удалить этого пользователя?",
+        okText: "Удалить",
+        danger: true,
+      })
+    ) {
       deleteUser(id);
     }
   };

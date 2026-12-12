@@ -113,10 +113,12 @@ const localBusinessJsonLd = {
 export default function RootLayout({ children }) {
   return (
     <html lang="ru" suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
-      </head>
       <body className={`${geistSans.variable} ${geistMono.variable} ${sora.variable}`}>
+        {/* Тема — первым делом в <body>, а не в <head>: в <head> скрипт ждёт
+            загрузки CSS, и React успевал начать гидрацию недочитанной
+            страницы (ошибка #418). Здесь он всё так же срабатывает до показа
+            контента, поэтому вспышки темы нет. */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessJsonLd) }}

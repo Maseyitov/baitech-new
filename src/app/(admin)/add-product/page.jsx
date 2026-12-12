@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useProducts } from "@/lib/products/hooks/hooks";
 import { Plus, Trash2, X, Camera } from "lucide-react";
 import "./AddProduct.scss";
+import { siteAlert, siteConfirm } from "@/components/ui/dialog/siteDialog";
 
 // Сколько уровней категорий показываем в форме.
 // Если бэк добавит ещё — просто поменяй число.
@@ -103,7 +104,6 @@ const AddProduct = () => {
     [categories],
   );
 
-
   const flatCategories = useMemo(
     () => flattenCategories(rootCategories),
     [rootCategories],
@@ -164,7 +164,7 @@ const AddProduct = () => {
 
   const handleAddQuickInfo = async () => {
     if (!modalData.name.trim()) {
-      alert("Название обязательно");
+      siteAlert("Название обязательно");
       return;
     }
 
@@ -185,14 +185,16 @@ const AddProduct = () => {
     } catch (error) {
       const serverMessage = error?.response?.data;
       console.error("Ошибка при создании:", serverMessage || error);
-      alert(
-        "Не удалось создать: " +
+      siteAlert({
+        danger: true,
+        text:
+          "Не удалось создать: " +
           (serverMessage
             ? typeof serverMessage === "object"
               ? JSON.stringify(serverMessage, null, 2)
               : serverMessage
             : error.message),
-      );
+      });
     } finally {
       setIsSubmittingModal(false);
     }
@@ -202,9 +204,11 @@ const AddProduct = () => {
     const isCategory = modalType === "manage-category";
     const itemType = isCategory ? "категорию" : "бренд";
     if (
-      !window.confirm(
-        `Вы уверены, что хотите удалить ${itemType} "${item.name}"?`,
-      )
+      !(await siteConfirm({
+        text: `Вы уверены, что хотите удалить ${itemType} "${item.name}"?`,
+        okText: "Удалить",
+        danger: true,
+      }))
     ) {
       return;
     }

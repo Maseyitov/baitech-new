@@ -225,6 +225,25 @@
   }
 }
 
+// button + два класса — сильнее, чем .product .add-to-cart в мобильной версии
+button.add-to-cart.add-to-cart--active {
+  background-color: #0e2e5b;
+  color: #fff;
+}
+
+// Тёмная тема: кнопка корзины — белая рамка, товар уже в корзине — зелёная
+html[data-theme="dark"] .product button.add-to-cart {
+  background-color: transparent;
+  border-color: #fff;
+  color: #fff;
+
+  &.add-to-cart--active {
+    background-color: #00a651;
+    border-color: #00a651;
+    color: #fff;
+  }
+}
+
 .product-card__whatsapp {
   display: flex;
   align-items: center;
@@ -496,5 +515,326 @@
 @media (max-width: 768px) {
   .product__contact-btn {
     width: 100%;
+  }
+}
+
+// ---------- Покупка: количество, метры / бухты ----------
+.product__buy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  margin-top: auto;
+
+  .product__actions {
+    margin-top: 0;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 18px;
+  }
+}
+
+.product__qty {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+// Число можно вписать с клавиатуры (например 200)
+.product .counter input {
+  width: 76px;
+  height: 44px;
+  border: 1px solid #c9d1dd;
+  border-radius: 10px;
+  background: #fff;
+  color: #0e2e5b;
+  font-size: 18px;
+  font-weight: 600;
+  text-align: center;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+
+  &:focus {
+    border-color: #0e2e5b;
+    box-shadow: 0 0 0 3px rgba(14, 46, 91, 0.12);
+  }
+}
+
+.product .counter button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.product__qty-unit {
+  min-width: 34px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #6b7280;
+}
+
+.product__price-unit {
+  font-size: 0.55em;
+  font-weight: 500;
+  color: #6b7280;
+}
+
+// Переключатель «По метрам / Бухтой»
+.product__units {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 12px;
+  background: #eef2f7;
+
+  button {
+    padding: 8px 14px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: #4b5563;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+
+    &.active {
+      background: #fff;
+      color: #0e2e5b;
+      box-shadow: 0 2px 8px rgba(14, 46, 91, 0.12);
+    }
+  }
+}
+
+// Быстрый выбор метров
+.product__quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  button {
+    padding: 6px 12px;
+    border: 1px solid #c9d1dd;
+    border-radius: 20px;
+    background: transparent;
+    color: #374151;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s, color 0.2s;
+
+    &:hover {
+      border-color: #0e2e5b;
+    }
+
+    &.active {
+      border-color: #00a651;
+      background: #00a651;
+      color: #fff;
+    }
+  }
+}
+
+.product__total {
+  margin: 0;
+  font-size: 14px;
+  color: #4b5563;
+
+  b {
+    color: #0e2e5b;
+    font-size: 16px;
+  }
+}
+
+// Углы у фото товара скруглены
+.product__image img {
+  border-radius: 16px;
+}
+
+.product__thumb img {
+  border-radius: 10px;
+}
+
+@media (max-width: 480px) {
+  .product .counter input {
+    width: 64px;
+    height: 36px;
+    font-size: 16px;
+  }
+
+  .product__units button {
+    padding: 7px 10px;
+    font-size: 13px;
+  }
+}
+
+// ---------- Тёмная тема ----------
+html[data-theme="dark"] .product__image {
+  background: #fff;
+}
+
+html[data-theme="dark"] .product .counter input {
+  border-color: #3a4659;
+  background: #141b26;
+  color: #eef2f7;
+}
+
+html[data-theme="dark"] .product__units {
+  background: #141b26;
+
+  button {
+    color: #a3aebd;
+
+    &.active {
+      background: #2a3547;
+      color: #fff;
+      box-shadow: none;
+    }
+  }
+}
+
+html[data-theme="dark"] .product__quick button {
+  border-color: #3a4659;
+  color: #dbe6f5;
+
+  &.active {
+    border-color: #00a651;
+    background: #00a651;
+    color: #fff;
+  }
+}
+
+html[data-theme="dark"] .product__total {
+  color: #a3aebd;
+
+  b {
+    color: #fff;
+  }
+}
+
+html[data-theme="dark"] .product__qty-unit,
+html[data-theme="dark"] .product__price-unit {
+  color: #a3aebd;
+}
+
+// Подпись «м / шт / бухт.» ровно по центру счётчика
+.product .product__qty .product__qty-unit {
+  align-self: center;
+  margin: 0;
+  padding: 0;
+  line-height: 1;
+}
+
+// Доп. фото: белая скруглённая плитка (в тёмной теме фото не торчит углами)
+html[data-theme="dark"] .product__thumb {
+  background: #fff;
+  padding: 4px;
+  border-color: #2b3546;
+
+  &.active {
+    border-color: #4c7dff;
+  }
+}
+
+.product__thumb img {
+  border-radius: 8px;
+}
+
+// Счётчик в блоке покупки без старого отступа сверху — «м» ровно по центру
+.product .product__qty .counter {
+  margin-top: 0;
+}
+
+// ---------- Плавное появление блока покупки ----------
+.product__buy > * {
+  animation: productFadeUp 0.5s ease backwards;
+}
+
+.product__buy > :nth-child(1) { animation-delay: 0.05s; }
+.product__buy > :nth-child(2) { animation-delay: 0.12s; }
+.product__buy > :nth-child(3) { animation-delay: 0.19s; }
+.product__buy > :nth-child(4) { animation-delay: 0.26s; }
+
+// Сумма мягко «пульсирует», когда меняется количество
+.product__total .product__sum {
+  display: inline-block;
+  animation: productSumPop 0.4s ease;
+}
+
+// Подсказка о лимите: раскрывается плавно, скрытая не занимает места
+.product__buy > .product__limit {
+  display: grid;
+  grid-template-rows: 0fr;
+  width: 100%;
+  margin-top: -14px;
+  opacity: 0;
+  animation: none;
+  transition:
+    grid-template-rows 0.35s ease,
+    margin-top 0.35s ease,
+    opacity 0.3s ease;
+
+  > p {
+    min-height: 0;
+    overflow: hidden;
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.45;
+    color: #8a5a00;
+  }
+
+  a {
+    color: #00a651;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+}
+
+.product__buy > .product__limit--show {
+  grid-template-rows: 1fr;
+  margin-top: 0;
+  opacity: 1;
+
+  > p {
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: #fff6e0;
+  }
+}
+
+html[data-theme="dark"] .product__buy > .product__limit--show > p {
+  background: rgba(255, 184, 0, 0.12);
+  color: #ffd27a;
+}
+
+@keyframes productFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes productSumPop {
+  0% {
+    opacity: 0.4;
+    transform: translateY(3px) scale(0.96);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product__buy > *,
+  .product__total .product__sum {
+    animation: none;
   }
 }

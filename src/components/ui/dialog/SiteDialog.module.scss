@@ -1,0 +1,209 @@
+/*! dark-theme: off */
+// Окно подтверждения внутри сайта (вместо системных confirm/alert)
+$navy: #0e2e5b;
+$green: #00a651;
+$red: #e5484d;
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100001;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(8, 14, 24, 0.55);
+  backdrop-filter: blur(3px);
+  animation: dialogFade 0.22s ease both;
+}
+
+.box {
+  width: 100%;
+  max-width: 420px;
+  padding: 28px 26px 22px;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.22);
+  text-align: center;
+  animation: dialogIn 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+
+  @media (max-width: 480px) {
+    padding: 24px 18px 18px;
+  }
+}
+
+.closing {
+  animation: dialogFadeOut 0.18s ease both;
+
+  .box {
+    animation: dialogOut 0.18s ease both;
+  }
+}
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 14px;
+  border-radius: 50%;
+  background: #e8eef8;
+  color: $navy;
+}
+
+.iconDanger {
+  background: #fdecec;
+  color: $red;
+}
+
+.title {
+  margin: 0 0 8px;
+  font-size: 19px;
+  font-weight: 700;
+  color: $navy;
+}
+
+.text {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: #4b5563;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 22px;
+
+  button {
+    flex: 1 1 0;
+    height: 46px;
+    border-radius: 11px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      background 0.2s,
+      border-color 0.2s,
+      transform 0.15s;
+
+    &:active {
+      transform: scale(0.97);
+    }
+
+    &:focus-visible {
+      outline: 3px solid rgba(76, 125, 255, 0.45);
+      outline-offset: 2px;
+    }
+  }
+}
+
+.cancel {
+  border: 1.5px solid #d6dce6;
+  background: #fff;
+  color: $navy;
+
+  &:hover {
+    background: #f3f6fb;
+  }
+}
+
+.ok {
+  border: 0;
+  background: $navy;
+  color: #fff;
+
+  &:hover {
+    background: #16407c;
+  }
+}
+
+.okDanger {
+  background: $red;
+
+  &:hover {
+    background: #cc3a3f;
+  }
+}
+
+:global(html[data-theme="dark"]) {
+  .box {
+    background: #1b2330;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+  }
+
+  .icon {
+    background: #22314a;
+    color: #b9cce8;
+  }
+
+  .iconDanger {
+    background: rgba(229, 72, 77, 0.16);
+    color: #ff7b75;
+  }
+
+  .title {
+    color: #e8eef7;
+  }
+
+  .text {
+    color: #a3aebd;
+  }
+
+  .cancel {
+    border-color: #334056;
+    background: #141b26;
+    color: #e3eaf5;
+
+    &:hover {
+      border-color: #6b8fd6;
+      background: #1f2a3a;
+    }
+  }
+
+  .ok:not(.okDanger) {
+    background: $green;
+
+    &:hover {
+      background: #008f45;
+    }
+  }
+}
+
+@keyframes dialogFade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes dialogFadeOut {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes dialogIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+}
+
+@keyframes dialogOut {
+  to {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay,
+  .box,
+  .closing,
+  .closing .box {
+    animation-duration: 0.01s;
+  }
+}

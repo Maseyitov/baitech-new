@@ -8,6 +8,8 @@ import { useDeleteCartItem, useUpdateCartItem } from "@/lib/cart/hooks/hooks";
 import { useTranslation } from "react-i18next";
 import { getProductImage } from "@/lib/cart/api/guestOrder";
 import { getDealerPrice } from "@/lib/dealer/price";
+import { getMaxQty, isMeterProduct } from "@/lib/cart/units";
+import QuantityInput from "@/components/ui/quantity/QuantityInput";
 
 export default function CartItem({ item, checked, onToggle, index = 0 }) {
   const { t } = useTranslation();
@@ -23,14 +25,13 @@ export default function CartItem({ item, checked, onToggle, index = 0 }) {
     if (item.id) deleteItem(item.id);
   };
 
-  const handleIncrement = () => {
-    updateItem({ id: item.id, quantity: item.quantity + 1 });
+  const handleQuantity = (quantity) => {
+    if (quantity >= 1) updateItem({ id: item.id, quantity });
   };
-
-  const handleDecrement = () => {
-    if (item.quantity <= 1) return;
-    updateItem({ id: item.id, quantity: item.quantity - 1 });
-  };
+  // Кабель продаётся на метры: количество в метрах
+  const unitLabel = isMeterProduct(product)
+    ? t("units.meterShort", { defaultValue: "м" })
+    : t("checkoutModal.form.pcs");
 
   // У дилера строка считается по дилерской цене
   const rawPrice = getDealerPrice(product) ?? product?.price ?? item.price;
@@ -47,6 +48,14 @@ export default function CartItem({ item, checked, onToggle, index = 0 }) {
   const lineTotal = Number(
     item.total_price ?? (numericPrice || 0) * item.quantity,
   );
+  // Цена за единицу, по которой считается сумма строки (с бэка: unit_price)
+  const serverUnitPrice = Number(item.unit_price);
+  const unitPrice =
+    serverUnitPrice > 0
+      ? serverUnitPrice
+      : item.total_price != null && item.quantity > 0
+        ? lineTotal / item.quantity
+        : numericPrice;
 
   return (
     <div
@@ -114,22 +123,18 @@ export default function CartItem({ item, checked, onToggle, index = 0 }) {
         </p>
 
         <div className={styles.footer}>
-          <div className={styles.counter}>
-            <button
-              onClick={handleDecrement}
-              disabled={isPending || item.quantity <= 1}
-              aria-label="-"
-            >
-              <Minus size={16} />
-            </button>
-            <span>{item.quantity}</span>
-            <button
-              onClick={handleIncrement}
+          <div className={styles.qtyWrap}>
+            <QuantityInput
+              className={styles.counter}
+              value={item.quantity}
+              max={getMaxQty(product)}
+              onChange={handleQuantity}
               disabled={isPending}
-              aria-label="+"
-            >
-              <Plus size={16} />
-            </button>
+              minus={<Minus size={16} />}
+              plus={<Plus size={16} />}
+              label={t("cart.smeta.quantity", { defaultValue: "Кол-во" })}
+            />
+            <span className={styles.qtyUnit}>{unitLabel}</span>
           </div>
 
           <div className={styles.priceRow}>
@@ -144,12 +149,16 @@ export default function CartItem({ item, checked, onToggle, index = 0 }) {
                 ? t("card.contactForPrice")
                 : isBonusOnly
                   ? `${Number(bonusPrice * item.quantity).toLocaleString()} ${t("ball")}`
-                  : `${lineTotal.toLocaleString()} ${t("cartItem.currency")}`}
+                  : `${lineTotal.toLocaleString("ru-RU")} ${t("cartItem.currency")}`}
             </div>
-            {hasPrice && item.quantity > 1 && (
+            {/* Строка цены за единицу есть всегда — блок не прыгает при смене количества */}
+            {hasPrice && (
               <div className={styles.unitPrice}>
-                {Number(numericPrice).toLocaleString()} {t("cartItem.currency")}{" "}
-                × {item.quantity}
+                {Number(unitPrice).toLocaleString("ru-RU", {
+                  maximumFractionDigits: 2,
+                })}{" "}
+                {t("cartItem.currency")}
+                /{unitLabel} × {item.quantity}
               </div>
             )}
           </div>

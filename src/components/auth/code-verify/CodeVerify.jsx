@@ -138,28 +138,22 @@ export function CodeVerifyContent() {
       otp: fullCode
     };
     
-    console.log('📦 Payload для отправки:', payload);
 
     try {
-      console.log('📤 Отправка запроса...');
       const result = await verifyMutation.mutateAsync(payload);
-      console.log('✅ Результат:', result);
       
       if (result?.access) {
         localStorage.setItem('access_token', result.access);
         localStorage.setItem('accessToken', result.access);
-        console.log('✅ Access токен сохранен в localStorage');
       }
       
       if (result?.refresh) {
         localStorage.setItem('refresh_token', result.refresh);
-        console.log('✅ Refresh токен сохранен в localStorage');
       }
       
       // Можно также сохранить информацию о пользователе, если она приходит
       if (result?.user) {
         localStorage.setItem('user', JSON.stringify(result.user));
-        console.log('✅ Данные пользователя сохранены');
       }
       
       toast.success(t('codeVerify.messages.codeConfirmed'));

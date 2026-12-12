@@ -486,14 +486,7 @@ export default function SolutionMain() {
               <p className="map__cap">{T("solutionMain.s052")}</p>
               <div className="node node--screen rv" data-id="center">
                 <div className="screen">
-                  <video
-                    src="/video/radar-s.mp4"
-                    muted
-                    loop
-                    playsInline
-                    preload="none"
-                    poster={imgCtrl1.src}
-                  />
+                  <img src={imgCtrl1.src} alt="" />
                   <em>
                     <i />
                     LIVE

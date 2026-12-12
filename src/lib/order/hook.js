@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { $api } from "@/lib/api/client";
+import { siteAlert } from "@/components/ui/dialog/siteDialog";
 
 export const useOrders = (filters = {}) => {
   const queryClient = useQueryClient();
@@ -45,7 +46,11 @@ export const useOrders = (filters = {}) => {
         JSON.stringify(error?.response?.data) ||
         error?.message ||
         "Неизвестная ошибка";
-      alert(`Не удалось обновить статус: ${detail}`);
+      siteAlert({
+        title: "Ошибка",
+        text: `Не удалось обновить статус: ${detail}`,
+        danger: true,
+      });
     },
   });
 

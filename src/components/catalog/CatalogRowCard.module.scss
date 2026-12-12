@@ -390,8 +390,34 @@ $border: #e7ebf1;
   }
 }
 
+// Тёмная тема: кнопка корзины — белая рамка, товар уже в корзине — зелёная
+:global(html[data-theme="dark"]) .cartBtn {
+  background: transparent;
+  border-color: #fff;
+  color: #fff;
+
+  &:hover,
+  &.cartBtnActive {
+    background: #00a651;
+    border-color: #00a651;
+    color: #fff;
+    box-shadow: 0 8px 18px rgba(0, 166, 81, 0.25);
+  }
+
+  &.cartBtnActive:hover {
+    background: #008f45;
+    border-color: #008f45;
+  }
+}
+
 // В тёмной теме фон под фото белый, как у самих фото товаров
 :global(html[data-theme="dark"]) .imageBox {
   background: #fff;
   border-color: #2c374a;
+}
+
+// Счётчик упёрся в минимум/максимум
+.counter button:disabled {
+  opacity: 0.35;
+  cursor: default;
 }

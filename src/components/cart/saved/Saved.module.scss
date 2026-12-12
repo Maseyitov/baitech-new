@@ -1,0 +1,617 @@
+/*! dark-theme: off */
+// Сохранённые сметы: окно «Сохранить» и страница со списком
+$navy: #0e2e5b;
+$green: #00a651;
+
+// ---------- окно «Сохранить» ----------
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.5);
+  animation: fadeIn 0.2s ease both;
+}
+
+.modal {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 28px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.18);
+  animation: popIn 0.25s ease both;
+
+  @media (max-width: 480px) {
+    padding: 22px 18px;
+  }
+}
+
+.close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: flex;
+  padding: 6px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: #8a94a6;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+
+  &:hover {
+    background: #f0f2f5;
+    color: #333;
+  }
+}
+
+.title {
+  margin: 0 0 6px;
+  font-size: 22px;
+  font-weight: 700;
+  color: $navy;
+}
+
+.lead {
+  margin: 0 0 18px;
+  font-size: 14px;
+  color: #6b7280;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+
+  span {
+    font-size: 13px;
+    font-weight: 600;
+    color: #374151;
+  }
+
+  input {
+    height: 46px;
+    padding: 0 14px;
+    border: 1.5px solid #d6dce6;
+    border-radius: 10px;
+    background: #fff;
+    color: #111827;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+
+    &:focus {
+      border-color: $navy;
+      box-shadow: 0 0 0 3px rgba(14, 46, 91, 0.12);
+    }
+  }
+}
+
+.kinds {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.kind {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1.5px solid #d6dce6;
+  border-radius: 12px;
+  background: #fff;
+  color: #374151;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s, color 0.2s;
+
+  b {
+    font-size: 15px;
+    color: #111827;
+  }
+
+  small {
+    font-size: 12px;
+    line-height: 1.35;
+    color: #6b7280;
+  }
+
+  &:hover {
+    border-color: $navy;
+  }
+}
+
+.kindActive {
+  border-color: $green;
+  background: #eaf8f0;
+  color: $green;
+
+  &:hover {
+    border-color: $green;
+  }
+}
+
+.error {
+  margin: -4px 0 12px;
+  font-size: 13px;
+  color: #d43f3a;
+}
+
+.primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 48px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 10px;
+  background: $navy;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.15s;
+
+  &:hover {
+    background: #16407c;
+    transform: translateY(-1px);
+  }
+}
+
+.ghost {
+  width: 100%;
+  height: 44px;
+  border: 1.5px solid #d6dce6;
+  border-radius: 10px;
+  background: #fff;
+  color: $navy;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    background: #f3f6fb;
+  }
+}
+
+.done {
+  text-align: center;
+
+  h3 {
+    margin: 8px 0 6px;
+    font-size: 22px;
+    font-weight: 700;
+    color: $navy;
+  }
+
+  p {
+    margin: 0 0 20px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #4b5563;
+  }
+}
+
+.doneIcon {
+  color: $green;
+}
+
+.doneActions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+// ---------- страница «Сохранённые сметы» ----------
+.page {
+  padding-bottom: 60px;
+}
+
+.head {
+  margin: 10px 0 22px;
+
+  h1 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 6px;
+    font-size: 28px;
+    font-weight: 700;
+    color: $navy;
+  }
+
+  p {
+    margin: 0;
+    font-size: 14px;
+    color: #6b7280;
+  }
+}
+
+.count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 13px;
+  background: $navy;
+  color: #fff;
+  font-size: 14px;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 50px 20px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 7px 17px rgba(14, 46, 91, 0.08);
+  text-align: center;
+
+  h3 {
+    margin: 6px 0 0;
+    font-size: 20px;
+    color: $navy;
+  }
+
+  p {
+    max-width: 420px;
+    margin: 0 0 8px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #6b7280;
+  }
+
+  .primary {
+    width: auto;
+  }
+}
+
+.emptyIcon {
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: #eef3fb;
+  color: $navy;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.card {
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 7px 17px rgba(14, 46, 91, 0.08);
+  overflow: hidden;
+  animation: fadeUp 0.4s ease both;
+}
+
+.cardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 18px 22px;
+
+  @media (max-width: 600px) {
+    padding: 16px;
+  }
+}
+
+.cardInfo {
+  min-width: 0;
+  flex: 1 1 260px;
+
+  h3 {
+    margin: 0 0 6px;
+    font-size: 18px;
+    font-weight: 700;
+    color: #111827;
+    overflow-wrap: anywhere;
+  }
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font-size: 13px;
+  color: #6b7280;
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  b {
+    color: #111827;
+  }
+}
+
+.badge {
+  padding: 3px 10px;
+  border-radius: 20px;
+  background: #eef3fb;
+  color: $navy;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.badgeGoods {
+  background: #eaf8f0;
+  color: #00843f;
+}
+
+.cardActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 14px;
+  border: 1.5px solid #d6dce6;
+  border-radius: 10px;
+  background: #fff;
+  color: $navy;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+
+  &:hover:not(:disabled) {
+    border-color: $navy;
+    background: #f3f6fb;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+}
+
+.actionGreen {
+  border-color: $green;
+  background: $green;
+  color: #fff;
+
+  &:hover:not(:disabled) {
+    border-color: #008f45;
+    background: #008f45;
+    color: #fff;
+  }
+}
+
+.actionDanger {
+  color: #d43f3a;
+
+  &:hover:not(:disabled) {
+    border-color: #d43f3a;
+    background: #fdf0ef;
+  }
+}
+
+.chevron {
+  transition: transform 0.25s ease;
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
+}
+
+// Смета внутри карточки — без своей тени и отступа сверху
+.cardSmeta {
+  margin-top: 0 !important;
+  border-top: 1px solid #edf0f5;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+.toast {
+  margin: 0 22px 16px;
+  font-size: 13px;
+  color: #00843f;
+}
+
+.backRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+// ---------- тёмная тема ----------
+:global(html[data-theme="dark"]) {
+  .modal,
+  .card,
+  .empty {
+    background: #1b2330;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  }
+
+  .title,
+  .done h3,
+  .head h1,
+  .empty h3 {
+    color: #e8eef7;
+  }
+
+  .lead,
+  .done p,
+  .head p,
+  .empty p,
+  .meta,
+  .kind small {
+    color: #a3aebd;
+  }
+
+  .cardInfo h3,
+  .meta b,
+  .kind b {
+    color: #eef2f7;
+  }
+
+  .field span {
+    color: #c9d3e1;
+  }
+
+  .field input,
+  .kind,
+  .ghost,
+  .action {
+    border-color: #334056;
+    background: #141b26;
+    color: #e3eaf5;
+  }
+
+  .field input:focus {
+    border-color: #6b8fd6;
+    box-shadow: 0 0 0 3px rgba(107, 143, 214, 0.18);
+  }
+
+  .kindActive {
+    border-color: $green;
+    background: rgba(0, 166, 81, 0.14);
+    color: #3fd48a;
+  }
+
+  .primary {
+    background: $green;
+
+    &:hover {
+      background: #008f45;
+    }
+  }
+
+  .action:hover:not(:disabled),
+  .ghost:hover {
+    border-color: #6b8fd6;
+    background: #1f2a3a;
+  }
+
+  .actionGreen {
+    border-color: $green;
+    background: $green;
+    color: #fff;
+  }
+
+  .actionDanger {
+    color: #ff7b75;
+  }
+
+  .badge {
+    background: #22314a;
+    color: #b9cce8;
+  }
+
+  .badgeGoods {
+    background: rgba(0, 166, 81, 0.16);
+    color: #3fd48a;
+  }
+
+  .emptyIcon {
+    background: #22314a;
+    color: #b9cce8;
+  }
+
+  .close:hover {
+    background: #263042;
+    color: #fff;
+  }
+
+  .cardSmeta {
+    border-top-color: #263042;
+  }
+
+  .count {
+    background: $green;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay,
+  .modal,
+  .card {
+    animation: none;
+  }
+}
+
+// ---------- Плавное появление страницы «Сохранённые сметы» ----------
+.head {
+  animation: fadeUp 0.55s ease backwards;
+}
+
+.empty {
+  animation: fadeUp 0.6s ease 0.12s backwards;
+}
+
+.card {
+  animation-duration: 0.6s;
+}
+
+.backRow {
+  animation: fadeUp 0.55s ease 0.35s backwards;
+}
+
+// Раскрытая смета внутри карточки
+.cardSmeta {
+  animation: fadeUp 0.45s ease backwards !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .head,
+  .empty,
+  .backRow,
+  .cardSmeta {
+    animation: none !important;
+  }
+}

@@ -68,7 +68,8 @@ $desktop: 1024px;
     font-size: 14px;
     color: $text-muted;
     display: flex;
-    width: 389px;
+    width: 100%;
+    max-width: 389px;
   }
 
   &__terms {
@@ -80,6 +81,7 @@ $desktop: 1024px;
     margin-right: 8px;
     width: 30px;
     height: 30px;
+    flex-shrink: 0;
   }
 
   &__registration-link {

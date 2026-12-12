@@ -1212,3 +1212,137 @@ $border: #e5e9f0;
     }
   }
 }
+
+// «Скачать Excel» — зелёная рамка, как у значка Excel
+.btnExcel {
+  border-color: #1d7a46;
+  color: #1d7a46;
+
+  &:hover {
+    background: #eaf6ef;
+  }
+}
+
+// «Сохранить товары или смету» под «Оформить заказ»
+.btnSave {
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+// «Найти мой заказ» и «Сохранённые сметы» — кнопки во всю ширину
+.extraLinks {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+@media (max-width: 1245px) {
+  .extraLinks {
+    flex-direction: row;
+    flex-shrink: 0;
+
+    a {
+      width: auto;
+      padding: 8px 14px;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .extraLinks a {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 8px 8px;
+    white-space: normal;
+    text-align: center;
+  }
+}
+
+@media (max-width: 576px) {
+  .smetaButtons button {
+    flex: 1 1 auto;
+    min-width: 104px;
+  }
+}
+
+// Телефон: «Найти мой заказ» и «Сохранённые сметы» — во всю ширину, как «Оформить заказ»
+@media (max-width: 576px) {
+  .extraLinks {
+    flex-direction: column;
+
+    a {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+  }
+}
+
+// Подсказка «Отметьте галочкой…»: появляется через паузу, плавно раскрывается
+.summaryHintWrap {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  // Скрытая подсказка не занимает места (гасим gap родителя)
+  margin-top: -8px;
+  transition:
+    grid-template-rows 0.2s ease,
+    margin-top 0.2s ease,
+    opacity 0.15s ease;
+
+  > .summaryHint {
+    min-height: 0;
+    overflow: hidden;
+    margin: 0;
+  }
+}
+
+.summaryHintShow {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  margin-top: 0;
+  animation: summaryHintIn 0.5s ease 0.7s both;
+}
+
+@keyframes summaryHintIn {
+  from {
+    grid-template-rows: 0fr;
+    margin-top: -8px;
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    grid-template-rows: 1fr;
+    margin-top: 0;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .summaryHintShow {
+    animation: none;
+  }
+}
+
+// ---------- Плавное появление новых кнопок корзины ----------
+.btnSave {
+  animation: fadeUp 0.5s ease 0.3s backwards;
+}
+
+.extraLinks > a {
+  animation: fadeUp 0.5s ease backwards;
+
+  &:nth-child(1) { animation-delay: 0.4s; }
+  &:nth-child(2) { animation-delay: 0.5s; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btnSave,
+  .extraLinks > a {
+    animation: none;
+  }
+}

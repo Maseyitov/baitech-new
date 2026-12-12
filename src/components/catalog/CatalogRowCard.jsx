@@ -13,6 +13,7 @@ import {
 import { useSiteSettings } from "@/lib/settings/hook";
 import { getDealerPrice } from "@/lib/dealer/price";
 import styles from "./CatalogRowCard.module.scss";
+import { getCartRoll, getMaxQty, isMeterProduct } from "@/lib/cart/units";
 
 const HIGH_PRICE_LIMIT = 100000;
 const PRODUCT_PLACEHOLDER = "/product-placeholder.svg";
@@ -53,7 +54,12 @@ export default function CatalogRowCard({
 }) {
   const { t } = useTranslation();
   const { settings } = useSiteSettings();
-  const [count, setCount] = useState(1);
+  // Кабель: считаем в метрах, шаг — целая бухта; остальное — штуки
+  const cartRoll = getCartRoll(product);
+  const step = cartRoll ?? 1;
+  const maxLine = getMaxQty(product);
+  const maxQty = cartRoll ? Math.floor(maxLine / cartRoll) * cartRoll : maxLine;
+  const [count, setCount] = useState(step);
 
   const productId =
     product?.id ?? product?.pk ?? product?.product_id ?? product?.product?.id;
@@ -159,15 +165,22 @@ export default function CatalogRowCard({
     <div className={styles.counter}>
       <button
         type="button"
-        onClick={() => setCount((c) => Math.max(1, c - 1))}
+        onClick={() => setCount((c) => Math.max(step, c - step))}
+        disabled={count <= step}
         aria-label="-"
       >
         −
       </button>
-      <span>{count}</span>
+      <span>
+        {count}
+        {isMeterProduct(product)
+          ? ` ${t("units.meterShort", { defaultValue: "м" })}`
+          : ""}
+      </span>
       <button
         type="button"
-        onClick={() => setCount((c) => c + 1)}
+        onClick={() => setCount((c) => Math.min(maxQty, c + step))}
+        disabled={count >= maxQty}
         aria-label="+"
       >
         +
