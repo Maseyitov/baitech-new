@@ -319,6 +319,13 @@ const en = {
     ],
   },
   apply: {
+    // Варианты «Ваш опыт» из админки (русский текст → перевод)
+    options: {
+      "Начинаю с нуля": "Starting from scratch",
+      "Есть базовые знания": "I have basic knowledge",
+      "Работаю монтажником": "I work as an installer",
+      "Есть своя компания / бригада": "I have my own company / team",
+    },
     title: "Enroll in the course",
     text: "Fill in the form and an Academy manager will contact you on WhatsApp within one business day.",
     name: "Name",

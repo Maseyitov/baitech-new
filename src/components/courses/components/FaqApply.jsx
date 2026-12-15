@@ -2,7 +2,8 @@
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { WA_PHONE } from "../data";
-import { useCourseText } from "../i18n";
+import { academyApi } from "@/lib/academy/api";
+import { useAcademyText, useCourseText } from "../i18n";
 import Watermark from "./Watermark";
 
 // Если в переводе каких-то строк ещё нет — берём эти (русские)
@@ -23,6 +24,11 @@ export default function FaqApply() {
   const T = useCourseText();
   const { i18n } = useTranslation();
   const A = { ...DEFAULTS, ...T.apply };
+  // Вопросы и варианты «Ваш опыт» — из админки; пока их нет, встроенные
+  const academy = useAcademyText();
+  const faqItems = academy?.faq.length ? academy.faq : T.faq.items;
+  const levels = academy?.options.length ? academy.options : A.levels;
+  const levelValues = academy?.options.length ? academy.optionValues : A.levels;
   const nameRef = useRef(null);
   const phoneRef = useRef(null);
   const levelRef = useRef(null);
@@ -37,8 +43,12 @@ export default function FaqApply() {
     const p = phoneRef.current.value.trim();
     const digits = p.replace(/\D/g, "");
     return {
-      n: n ? "" : A.errName,
-      p: !p ? A.errPhone : digits.length < 9 ? A.errPhoneShort : "",
+      n: n.length >= 2 ? "" : A.errName,
+      p: !p
+        ? A.errPhone
+        : digits.length < 9 || digits.length > 15
+          ? A.errPhoneShort
+          : "",
       values: { n, p },
     };
   };
@@ -52,7 +62,8 @@ export default function FaqApply() {
       (n ? nameRef : phoneRef).current.focus();
       return;
     }
-    const level = A.levels[+levelRef.current.value] || A.levels[0];
+    const index = +levelRef.current.value || 0;
+    const level = levels[index] || levels[0] || "";
 
     // Запасной вариант — ссылка в WhatsApp с готовым текстом (если автоматическая отправка не сработает)
     const text = `${A.wa.intro}\n${A.wa.name}: ${values.n}\n${A.wa.phone}: ${values.p}\n${A.wa.level}: ${level}`;
@@ -61,26 +72,29 @@ export default function FaqApply() {
     setStatus("sending");
     setSendError("");
     try {
-      const res = await fetch("/forms/course-apply/", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: values.n,
-          phone: values.p,
-          level,
-          lang: (i18n.resolvedLanguage || i18n.language || "ru").split("-")[0],
-          company: trapRef.current?.value || "", // ловушка для ботов
-        }),
+      // Заявка уходит в админку «Академия: заявки» и на почту
+      await academyApi.apply({
+        name: values.n,
+        phone: values.p,
+        experience: levelValues[index] || level,
+        website: trapRef.current?.value || "", // ловушка для ботов
       });
-      const data = await res.json().catch(() => ({}));
-      if (res.ok && data.ok) {
-        setStatus("sent");
+      setStatus("sent");
+    } catch (error) {
+      const code = error?.response?.status;
+      const data = error?.response?.data || {};
+      if (code === 400 && (data.name || data.phone)) {
+        // Сообщения бэка — на русском, на других языках показываем свои
+        const isRu = (i18n.resolvedLanguage || i18n.language || "ru").startsWith("ru");
+        const msg = (field, fallback) =>
+          data[field] ? (isRu && [].concat(data[field])[0]) || fallback : "";
+        const fieldErrors = { n: msg("name", A.errName), p: msg("phone", A.errPhone) };
+        setErrors(fieldErrors);
+        (fieldErrors.n ? nameRef : phoneRef).current?.focus();
+        setStatus("idle");
         return;
       }
-      setSendError(data.error === "too_many" ? A.errTooMany : A.errSend);
-      setStatus("error");
-    } catch {
-      setSendError(A.errSend);
+      setSendError(code === 429 ? A.errTooMany : A.errSend);
       setStatus("error");
     }
   };
@@ -104,7 +118,7 @@ export default function FaqApply() {
         </div>
         <div className="ff">
           <div className="faq rv">
-            {T.faq.items.map(([q, a], i) => (
+            {faqItems.map(([q, a], i) => (
               <details key={i} open={i === 0}>
                 <summary>
                   <span>{q}</span>
@@ -129,7 +143,7 @@ export default function FaqApply() {
                   {/* Ловушка для спам-ботов: людям не видна */}
                   <input
                     ref={trapRef}
-                    name="company"
+                    name="website"
                     tabIndex={-1}
                     autoComplete="off"
                     aria-hidden="true"
@@ -170,7 +184,7 @@ export default function FaqApply() {
                   <label htmlFor="lv">
                     {A.level}
                     <select id="lv" ref={levelRef} defaultValue="0">
-                      {A.levels.map((l, i) => (
+                      {levels.map((l, i) => (
                         <option key={i} value={i}>
                           {l}
                         </option>
@@ -207,7 +221,7 @@ export default function FaqApply() {
                   )}
                   <span className="small">
                     {A.consent[0]}
-                    <a href="https://baitech-new-preview.vercel.app/privacy/">
+                    <a href="/privacy/">
                       {A.consent[1]}
                     </a>
                     {A.consent[2]}

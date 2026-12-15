@@ -1,14 +1,14 @@
 "use client";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import { useCourseText } from "../i18n";
+import { useAcademyText, useCourseText } from "../i18n";
 import { motionAllowed } from "../utils";
 import { IMG } from "../images";
 import "../styles/gallery-dealer.scss";
 
 /* Галерея: лента фото (кнопки, клавиши, перетаскивание мышью) и окно просмотра.
-   Чтобы добавить фото: положите файл в папку img, импортируйте его здесь
-   и добавьте в PHOTOS; подпись — в i18n (gallery.items, по порядку).
+   Фото добавляются в админке («Академия: галерея»). Пока там пусто,
+   показываются встроенные PHOTOS ниже (подписи — в i18n, gallery.items).
    contain: true — фото товара на белом фоне (показывается целиком),
    для фото с занятий поставьте contain: false. */
 const PHOTOS = [
@@ -31,6 +31,21 @@ const Arrow = ({ dir }) => (
 export default function Gallery() {
   const T = useCourseText();
   const G = T.gallery;
+  const academy = useAcademyText();
+  // Фото из админки; пока их нет — встроенные
+  const photos = academy?.gallery.length
+    ? academy.gallery.map((g) => ({
+        thumb: g.thumb,
+        full: g.full,
+        caption: g.name,
+        contain: false,
+      }))
+    : PHOTOS.map((p, i) => ({
+        thumb: srcOf(p.src),
+        full: srcOf(p.src),
+        caption: G.items[i] || "",
+        contain: p.contain,
+      }));
   const trackRef = useRef(null);
   const barRef = useRef(null);
   const dragRef = useRef({ down: false, moved: false, x: 0, left: 0 });
@@ -136,7 +151,7 @@ export default function Gallery() {
 
   // ---------- окно просмотра ----------
 
-  const count = PHOTOS.length;
+  const count = photos.length;
   const show = useCallback(
     (index) => {
       const next = (index + count) % count;
@@ -179,8 +194,8 @@ export default function Gallery() {
   }, [viewer.open, viewer.index, close, show]);
 
   const touchX = useRef(null);
-  const caption = (i) => G.items[i] || "";
-  const current = PHOTOS[viewer.index];
+  const caption = (i) => photos[i]?.caption || "";
+  const current = photos[viewer.index] || photos[0];
 
   const lightbox = (
     <div
@@ -213,7 +228,7 @@ export default function Gallery() {
       </div>
       <div className="bt-lb-stage">
         {viewer.open && (
-          <img className={viewer.swap ? "bt-swap" : undefined} src={srcOf(current.src)} alt={caption(viewer.index)} />
+          <img className={viewer.swap ? "bt-swap" : undefined} src={current?.full} alt={caption(viewer.index)} />
         )}
         <button type="button" className="bt-lb-prev" aria-label={G.prevPhoto} onClick={() => show(viewer.index - 1)}>
           <Arrow dir="left" />
@@ -246,9 +261,9 @@ export default function Gallery() {
           </div>
         </div>
         <div className="bt-track rv" id="bt-grid" ref={trackRef} tabIndex={0} aria-label={G.label} onKeyDown={onTrackKey}>
-          {PHOTOS.map((photo, i) => (
+          {photos.map((photo, i) => (
             <button key={i} type="button" className={`bt-item${photo.contain ? " bt-contain" : ""}`} aria-label={caption(i)} onClick={() => open(i)}>
-              <img src={srcOf(photo.src)} alt={caption(i)} loading="lazy" draggable={false} />
+              <img src={photo.thumb} alt={caption(i)} loading="lazy" draggable={false} />
               <span className="bt-zoom" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                   <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />

@@ -1,9 +1,16 @@
 "use client";
-import { useCourseText } from "../i18n";
+import { useAcademyText, useCourseText } from "../i18n";
 import Watermark from "./Watermark";
 
 export default function PathSection() {
   const T = useCourseText();
+  // Этапы и блоки — из админки; пока их нет, встроенные тексты
+  const A = useAcademyText();
+  const steps = A?.steps.length ? A.steps : T.path.steps;
+  const format = A?.format.length ? A.format : T.path.format;
+  const formatTitle = (A?.format.length && A.formatTitle) || T.path.formatTitle;
+  const get = A?.get.length ? A.get : T.path.get;
+  const getTitle = (A?.get.length && A.getTitle) || T.path.getTitle;
   return (
     <section className="wm-host grey" id="path">
       <Watermark area="path" />
@@ -13,7 +20,7 @@ export default function PathSection() {
           <h2>{T.path.title}</h2>
         </div>
         <div className="path-steps rv" id="steps">
-          {T.path.steps.map(([h, p], i) => (
+          {steps.map(([h, p], i) => (
             <div className="ps" key={i}>
               <span className="n">{i + 1}</span>
               <h3>{h}</h3>
@@ -23,17 +30,17 @@ export default function PathSection() {
         </div>
         <div className="fr" id="format" style={{ marginTop: 72 }}>
           <div className="box rv">
-            <h3>{T.path.formatTitle}</h3>
+            <h3>{formatTitle}</h3>
             <ul>
-              {T.path.format.map((x, i) => (
+              {format.map((x, i) => (
                 <li key={i}>{x}</li>
               ))}
             </ul>
           </div>
           <div className="box dark rv">
-            <h3>{T.path.getTitle}</h3>
+            <h3>{getTitle}</h3>
             <ul>
-              {T.path.get.map((x, i) => (
+              {get.map((x, i) => (
                 <li key={i}>{x}</li>
               ))}
             </ul>
