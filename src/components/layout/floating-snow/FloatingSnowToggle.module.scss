@@ -1,0 +1,192 @@
+/*! dark-theme: off */
+
+// Телефон: над WhatsApp и поменьше (треугольником, чтобы не закрывать
+// экран). С 480px — в ряд слева от калькулятора.
+.root {
+  position: fixed;
+  bottom: 94px;
+  right: 25px;
+  z-index: 9997;
+  pointer-events: none;
+  animation: rootIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.5s backwards;
+
+  @media (min-width: 480px) {
+    bottom: 32px;
+    right: 180px;
+  }
+}
+
+@keyframes rootIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.85);
+  }
+}
+
+.btn {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  border-radius: 15px;
+  border: none;
+  cursor: pointer;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.3s ease,
+    background 0.4s ease,
+    color 0.4s ease;
+
+  @media (min-width: 480px) {
+    width: 62px;
+    height: 62px;
+    border-radius: 20px;
+  }
+
+  &:active {
+    transform: scale(0.91);
+  }
+
+  &:focus-visible {
+    outline: 3px solid #7cc4ff;
+    outline-offset: 3px;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      transform: scale(1.07) translateY(-2px);
+    }
+
+    &:hover .tooltip {
+      opacity: 1;
+    }
+  }
+}
+
+// Снег идёт: ледяная кнопка
+.on {
+  color: #1673e6;
+  background: linear-gradient(140deg, #ffffff 0%, #d4ecff 100%);
+  box-shadow:
+    0 6px 24px rgba(80, 170, 255, 0.45),
+    0 0 0 1px rgba(255, 255, 255, 0.6) inset;
+}
+
+// Снег выключен: серая, снежинка перечёркнута
+.off {
+  color: #e5e7eb;
+  background: linear-gradient(140deg, #6b7280 0%, #4b5563 100%);
+  box-shadow:
+    0 6px 20px rgba(17, 24, 39, 0.35),
+    0 0 0 1px rgba(255, 255, 255, 0.08) inset;
+}
+
+.icon {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  display: block;
+
+  @media (min-width: 480px) {
+    width: 28px;
+    height: 28px;
+  }
+  animation: iconSwap 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  svg {
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+@keyframes iconSwap {
+  from {
+    opacity: 0;
+    transform: rotate(-120deg) scale(0.4);
+  }
+}
+
+.slash {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 30px;
+  height: 2.5px;
+  border-radius: 2px;
+  background: currentColor;
+  box-shadow: 0 0 0 1.5px #555d6b;
+  transform: translate(-50%, -50%) rotate(-45deg) scaleX(0);
+  transition: transform 0.35s ease 0.15s;
+
+  .off & {
+    transform: translate(-50%, -50%) rotate(-45deg) scaleX(1);
+  }
+}
+
+.tooltip,
+.note {
+  position: absolute;
+  right: calc(100% + 12px);
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(18, 22, 30, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 5px 10px;
+  border-radius: 8px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.tooltip {
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+// Короткая подсказка после нажатия
+.note {
+  color: #fff;
+  animation: noteInOut 1.8s ease forwards;
+}
+
+@keyframes noteInOut {
+  0% {
+    opacity: 0;
+    translate: 0 6px;
+  }
+  15%,
+  80% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root,
+  .icon,
+  .note {
+    animation: none;
+  }
+}
+
+// Пока видна подсказка после нажатия, обычную не показываем
+.root:has(.note) .tooltip {
+  opacity: 0 !important;
+}
