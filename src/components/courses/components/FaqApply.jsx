@@ -74,12 +74,7 @@ export default function FaqApply() {
     const p = phoneRef.current.value.trim();
     const digits = p.replace(/\D/g, "");
     return {
-      n:
-        n.length < 2
-          ? A.errName
-          : /\p{L}/u.test(n)
-            ? ""
-            : A.errNameLetters,
+      n: n.length < 2 ? A.errName : /\p{L}/u.test(n) ? "" : A.errNameLetters,
       p: !p
         ? A.errPhone
         : digits.length < 9 || digits.length > 15
@@ -107,10 +102,9 @@ export default function FaqApply() {
     const text = `${A.wa.intro}\n${A.wa.name}: ${values.n}\n${A.wa.phone}: ${values.p}\n${A.wa.level}: ${level}`;
     setWaHref(`https://wa.me/${WA_PHONE}?text=${encodeURIComponent(text)}`);
 
-    // Ловушка заполнена или форму отправили мгновенно — это бот:
-    // показываем «отправлено», но ничего не шлём
+    // Ловушка заполнена — это бот: показываем «отправлено», но ничего не шлём
     const trap = trapRef.current?.value || "";
-    if (trap || Date.now() - shownAt.current < APPLY_LIMITS.minFillMs) {
+    if (trap) {
       setCanAgain(false);
       setStatus("sent");
       return;
@@ -132,6 +126,9 @@ export default function FaqApply() {
     setStatus("sending");
     setSendError("");
     try {
+      // Слишком быструю отправку (типично для ботов) придерживаем до нужного времени
+      const early = APPLY_LIMITS.minFillMs - (Date.now() - shownAt.current);
+      if (early > 0) await new Promise((r) => setTimeout(r, early));
       // Заявка уходит в админку «Академия: заявки» и на почту
       await academyApi.apply({
         name: values.n,
@@ -233,9 +230,10 @@ export default function FaqApply() {
                   {/* Ловушка для спам-ботов: людям не видна */}
                   <input
                     ref={trapRef}
-                    name="website"
+                    name="bt_hp_note"
+                    type="text"
                     tabIndex={-1}
-                    autoComplete="off"
+                    autoComplete="new-password"
                     aria-hidden="true"
                     style={{
                       position: "absolute",

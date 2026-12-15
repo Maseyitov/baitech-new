@@ -103,6 +103,7 @@ export function useAcademyContent(lang, translate) {
     })),
     // Показываем перевод, а менеджеру уходит русский вариант
     options: pickList(cur.options, ru.options),
-    optionValues: ru.options.length === cur.options.length ? ru.options : cur.options,
+    optionValues:
+      ru.options.length === cur.options.length ? ru.options : cur.options,
   };
 }

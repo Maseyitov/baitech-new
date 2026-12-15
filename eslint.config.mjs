@@ -4,6 +4,8 @@ import nextVitals from "eslint-config-next/core-web-vitals";
 const eslintConfig = defineConfig([
   ...nextVitals,
   {
+    // Те же файлы, что у eslint-config-next: в .cjs плагина react-hooks нет
+    files: ["**/*.{js,jsx,mjs,ts,tsx,mts,cts}"],
     rules: {
       // Картинки отдаются без оптимизации Next (images.unoptimized: true в next.config),
       // поэтому <img> здесь осознанный выбор, а не ошибка.

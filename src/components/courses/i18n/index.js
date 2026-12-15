@@ -39,7 +39,9 @@ const translationMap = (code) => {
     zip(map, ru.path.formatTitle, dict.path.formatTitle);
     zip(map, ru.path.getTitle, dict.path.getTitle);
     zip(map, ru.faq.items, dict.faq.items);
-    Object.entries(dict.apply?.options || {}).forEach(([k, v]) => map.set(k, v));
+    Object.entries(dict.apply?.options || {}).forEach(([k, v]) =>
+      map.set(k, v),
+    );
   }
   MAPS[code] = map;
   return map;

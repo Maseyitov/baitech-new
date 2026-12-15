@@ -4,7 +4,13 @@ import { useEffect, useId, useRef, useState } from "react";
 /* Выпадающий список «Ваш опыт» в стиле сайта вместо системного <select>.
    Раскрывается внутри формы (не обрезается краем блока), работает мышью,
    пальцем и с клавиатуры: ↑ ↓ Enter Esc. */
-export default function ExperienceSelect({ id, label, options, value, onChange }) {
+export default function ExperienceSelect({
+  id,
+  label,
+  options,
+  value,
+  onChange,
+}) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(value);
   const rootRef = useRef(null);
@@ -55,7 +61,14 @@ export default function ExperienceSelect({ id, label, options, value, onChange }
   };
 
   return (
-    <div className={`xp${open ? " xp-open" : ""}`} ref={rootRef}>
+    <div
+      className={`xp${open ? " xp-open" : ""}`}
+      ref={rootRef}
+      onBlur={(e) => {
+        // Ушли из списка клавишей Tab — закрываем
+        if (!rootRef.current?.contains(e.relatedTarget)) setOpen(false);
+      }}
+    >
       <button
         id={id}
         type="button"
@@ -73,7 +86,14 @@ export default function ExperienceSelect({ id, label, options, value, onChange }
         </svg>
       </button>
       <div className="xp-drop" aria-hidden={!open}>
-        <ul id={listId} role="listbox" aria-label={label} className="xp-list">
+        <ul
+          id={listId}
+          role="listbox"
+          aria-label={label}
+          className="xp-list"
+          // Фокус остаётся на кнопке, иначе список закроется раньше выбора
+          onMouseDown={(e) => e.preventDefault()}
+        >
           {options.map((option, i) => (
             <li
               key={option}
