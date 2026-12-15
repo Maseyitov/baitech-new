@@ -1,6 +1,8 @@
 .bt-course {
   /* Вопросы и форма */
   .ff { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+  // Все вопросы скрыты в админке — форма одна, по центру
+  .ff.solo { grid-template-columns: minmax(0, 560px); justify-content: center; }
   /* Каждый вопрос — отдельная карточка, чтобы вопросы не сливались между собой */
   .faq { display: grid; gap: 10px; }
   .faq details { background: var(--surface); border: 1px solid var(--card-border); box-shadow: var(--card-shadow); border-radius: 18px; padding: 0 22px; transition: border-color .3s, box-shadow .3s; }

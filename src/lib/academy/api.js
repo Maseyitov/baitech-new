@@ -34,10 +34,14 @@ const asList = (value) => (Array.isArray(value) ? value : []);
 
 const normalize = (data) => ({
   steps: asList(data?.steps).map((s) => [s?.title ?? "", s?.text ?? ""]),
-  format: asList(data?.blocks_by_key?.format?.items),
-  formatTitle: data?.blocks_by_key?.format?.title || "",
-  get: asList(data?.blocks_by_key?.benefits?.items),
-  getTitle: data?.blocks_by_key?.benefits?.title || "",
+  // Все видимые блоки по порядку из админки (format, benefits и любые новые)
+  blocks: asList(data?.blocks)
+    .map((b) => ({
+      key: b?.key || "",
+      title: b?.title || "",
+      items: asList(b?.items).filter(Boolean),
+    }))
+    .filter((b) => b.title || b.items.length),
   faq: asList(data?.faq).map((f) => [f?.question ?? "", f?.answer ?? ""]),
   gallery: asList(data?.gallery)
     .filter((g) => g?.img || g?.thumb)
@@ -84,10 +88,14 @@ export function useAcademyContent(lang, translate) {
 
   return {
     steps: pickPairs(cur.steps, ru.steps),
-    format: pickList(cur.format, ru.format),
-    formatTitle: pick(cur.formatTitle, ru.formatTitle),
-    get: pickList(cur.get, ru.get),
-    getTitle: pick(cur.getTitle, ru.getTitle),
+    blocks: cur.blocks.map((b, i) => {
+      const ruBlock = ru.blocks.find((x) => x.key === b.key) || ru.blocks[i];
+      return {
+        ...b,
+        title: pick(b.title, ruBlock?.title),
+        items: pickList(b.items, ruBlock?.items || []),
+      };
+    }),
     faq: pickPairs(cur.faq, ru.faq),
     gallery: cur.gallery.map((g, i) => ({
       ...g,

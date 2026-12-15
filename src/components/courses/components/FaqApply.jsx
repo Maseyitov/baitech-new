@@ -26,7 +26,8 @@ export default function FaqApply() {
   const A = { ...DEFAULTS, ...T.apply };
   // Вопросы и варианты «Ваш опыт» — из админки; пока их нет, встроенные
   const academy = useAcademyText();
-  const faqItems = academy?.faq.length ? academy.faq : T.faq.items;
+  // Скрытые в админке вопросы не приходят; встроенные — только без ответа бэка
+  const faqItems = academy ? academy.faq : T.faq.items;
   const levels = academy?.options.length ? academy.options : A.levels;
   const levelValues = academy?.options.length ? academy.optionValues : A.levels;
   const nameRef = useRef(null);
@@ -85,10 +86,17 @@ export default function FaqApply() {
       const data = error?.response?.data || {};
       if (code === 400 && (data.name || data.phone)) {
         // Сообщения бэка — на русском, на других языках показываем свои
-        const isRu = (i18n.resolvedLanguage || i18n.language || "ru").startsWith("ru");
+        const isRu = (
+          i18n.resolvedLanguage ||
+          i18n.language ||
+          "ru"
+        ).startsWith("ru");
         const msg = (field, fallback) =>
           data[field] ? (isRu && [].concat(data[field])[0]) || fallback : "";
-        const fieldErrors = { n: msg("name", A.errName), p: msg("phone", A.errPhone) };
+        const fieldErrors = {
+          n: msg("name", A.errName),
+          p: msg("phone", A.errPhone),
+        };
         setErrors(fieldErrors);
         (fieldErrors.n ? nameRef : phoneRef).current?.focus();
         setStatus("idle");
@@ -116,18 +124,20 @@ export default function FaqApply() {
           <span className="eyebrow">{T.faq.eyebrow}</span>
           <h2>{T.faq.title}</h2>
         </div>
-        <div className="ff">
-          <div className="faq rv">
-            {faqItems.map(([q, a], i) => (
-              <details key={i} open={i === 0}>
-                <summary>
-                  <span>{q}</span>
-                  <i className="faq-ic" aria-hidden="true" />
-                </summary>
-                <p>{a}</p>
-              </details>
-            ))}
-          </div>
+        <div className={`ff${faqItems.length ? "" : " solo"}`}>
+          {faqItems.length > 0 && (
+            <div className="faq rv">
+              {faqItems.map(([q, a], i) => (
+                <details key={i} open={i === 0}>
+                  <summary>
+                    <span>{q}</span>
+                    <i className="faq-ic" aria-hidden="true" />
+                  </summary>
+                  <p>{a}</p>
+                </details>
+              ))}
+            </div>
+          )}
 
           <aside className="apply rv" id="apply">
             {status !== "sent" ? (
@@ -221,9 +231,7 @@ export default function FaqApply() {
                   )}
                   <span className="small">
                     {A.consent[0]}
-                    <a href="/privacy/">
-                      {A.consent[1]}
-                    </a>
+                    <a href="/privacy/">{A.consent[1]}</a>
                     {A.consent[2]}
                   </span>
                 </form>
