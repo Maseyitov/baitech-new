@@ -1,8 +1,14 @@
 "use client";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { WA_PHONE } from "../data";
 import { academyApi } from "@/lib/academy/api";
+import {
+  APPLY_LIMITS,
+  canApplyAgainToday,
+  checkApplyLimit,
+  rememberApply,
+} from "../applyLimit";
 import { useAcademyText, useCourseText } from "../i18n";
 import ExperienceSelect from "./ExperienceSelect";
 import Watermark from "./Watermark";
@@ -19,7 +25,16 @@ const DEFAULTS = {
     "Слишком много заявок. Попробуйте через 10 минут или напишите нам в WhatsApp.",
   waFallback: "Написать в WhatsApp",
   again: "Отправить ещё одну заявку",
+  errNameLetters: "Имя должно содержать буквы",
+  errWait: "Подождите {min} мин. перед следующей заявкой.",
+  errDuplicate:
+    "Заявка с этим номером уже отправлена — менеджер скоро свяжется с вами.",
+  errDaily:
+    "Сегодня вы уже отправили несколько заявок. Менеджер свяжется с вами, или напишите нам в WhatsApp.",
 };
+
+const NAME_MAX = 60;
+const PHONE_MAX = 20;
 
 export default function FaqApply() {
   const T = useCourseText();
@@ -39,18 +54,32 @@ export default function FaqApply() {
   const [status, setStatus] = useState("idle"); // idle | sending | sent | error
   const [sendError, setSendError] = useState("");
   const [waHref, setWaHref] = useState("");
+  const [canAgain, setCanAgain] = useState(true);
+  const shownAt = useRef(0);
+
+  // Время появления формы: слишком быстрая отправка — признак бота
+  useEffect(() => {
+    shownAt.current = Date.now();
+  }, []);
 
   const validate = () => {
     const n = nameRef.current.value.trim();
     const p = phoneRef.current.value.trim();
     const digits = p.replace(/\D/g, "");
     return {
-      n: n.length >= 2 ? "" : A.errName,
+      n:
+        n.length < 2
+          ? A.errName
+          : /\p{L}/u.test(n)
+            ? ""
+            : A.errNameLetters,
       p: !p
         ? A.errPhone
         : digits.length < 9 || digits.length > 15
           ? A.errPhoneShort
-          : "",
+          : /[^\d\s+()-]/.test(p)
+            ? A.errPhoneShort
+            : "",
       values: { n, p },
     };
   };
@@ -71,6 +100,28 @@ export default function FaqApply() {
     const text = `${A.wa.intro}\n${A.wa.name}: ${values.n}\n${A.wa.phone}: ${values.p}\n${A.wa.level}: ${level}`;
     setWaHref(`https://wa.me/${WA_PHONE}?text=${encodeURIComponent(text)}`);
 
+    // Ловушка заполнена или форму отправили мгновенно — это бот:
+    // показываем «отправлено», но ничего не шлём
+    const trap = trapRef.current?.value || "";
+    if (trap || Date.now() - shownAt.current < APPLY_LIMITS.minFillMs) {
+      setCanAgain(false);
+      setStatus("sent");
+      return;
+    }
+
+    const limit = checkApplyLimit(values.p);
+    if (limit) {
+      setSendError(
+        limit.reason === "cooldown"
+          ? A.errWait.replace("{min}", limit.minutes)
+          : limit.reason === "duplicate"
+            ? A.errDuplicate
+            : A.errDaily,
+      );
+      setStatus("error");
+      return;
+    }
+
     setStatus("sending");
     setSendError("");
     try {
@@ -79,8 +130,10 @@ export default function FaqApply() {
         name: values.n,
         phone: values.p,
         experience: levelValues[index] || level,
-        website: trapRef.current?.value || "", // ловушка для ботов
+        website: trap, // ловушка для ботов
       });
+      rememberApply(values.p);
+      setCanAgain(canApplyAgainToday());
       setStatus("sent");
     } catch (error) {
       const code = error?.response?.status;
@@ -172,6 +225,7 @@ export default function FaqApply() {
                       id="n"
                       ref={nameRef}
                       autoComplete="name"
+                      maxLength={NAME_MAX}
                       placeholder={A.namePh}
                       aria-invalid={!!errors.n}
                       onInput={clearError("n")}
@@ -186,6 +240,7 @@ export default function FaqApply() {
                       type="tel"
                       inputMode="tel"
                       autoComplete="tel"
+                      maxLength={PHONE_MAX}
                       placeholder="+996 ___ ___ ___"
                       aria-invalid={!!errors.p}
                       onInput={clearError("p")}
@@ -250,9 +305,11 @@ export default function FaqApply() {
                     +996 505 406 805
                   </a>
                 </p>
-                <button type="button" className="again" onClick={again}>
-                  {A.again}
-                </button>
+                {canAgain && (
+                  <button type="button" className="again" onClick={again}>
+                    {A.again}
+                  </button>
+                )}
               </div>
             )}
           </aside>

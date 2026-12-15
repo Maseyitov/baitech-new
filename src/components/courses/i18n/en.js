@@ -347,6 +347,12 @@ const en = {
       "Too many requests. Please try again in 10 minutes or message us on WhatsApp.",
     waFallback: "Message us on WhatsApp",
     again: "Send another request",
+    errNameLetters: "The name must contain letters",
+    errWait: "Please wait {min} min before sending another request.",
+    errDuplicate:
+      "A request with this number has already been sent — a manager will contact you soon.",
+    errDaily:
+      "You have already sent several requests today. A manager will contact you, or message us on WhatsApp.",
     consent: [
       "By clicking the button, you agree to the ",
       "privacy policy",
