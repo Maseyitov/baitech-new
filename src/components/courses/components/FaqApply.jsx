@@ -11,6 +11,7 @@ import {
 } from "../applyLimit";
 import { useAcademyText, useCourseText } from "../i18n";
 import ExperienceSelect from "./ExperienceSelect";
+import PlusIcon from "./PlusIcon";
 import Watermark from "./Watermark";
 
 // Если в переводе каких-то строк ещё нет — берём эти (русские)
@@ -200,7 +201,7 @@ export default function FaqApply() {
                       onClick={() => toggleFaq(i)}
                     >
                       <span>{q}</span>
-                      <i className="faq-ic" aria-hidden="true" />
+                      <PlusIcon className="faq-ic" />
                     </button>
                     <div
                       className="faq-a"

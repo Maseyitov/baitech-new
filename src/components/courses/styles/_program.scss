@@ -26,12 +26,11 @@
   .mod.open .mod-t b { color: var(--brand); }
   /* «Модуль 1 · 2 урока» — аккуратной плашкой */
   .mod-t small { justify-self: start; color: var(--muted); font-size: 13px; font-weight: 600; background: var(--bg-2); padding: 4px 10px; border-radius: 980px; }
-  .mod-ic { position: relative; flex: none; width: 42px; height: 42px; border-radius: 50%; background: var(--bg-2); transition: background .35s, box-shadow .35s, transform .5s cubic-bezier(.2,.8,.2,1); }
-  .mod-ic::before, .mod-ic::after { content: ""; position: absolute; left: 50%; top: 50%; width: 14px; height: 2px; margin: -1px 0 0 -7px; border-radius: 2px; background: var(--ink); transition: background .3s; }
-  .mod-ic::after { transform: rotate(90deg); }
+  .mod-ic { position: relative; flex: none; width: 42px; height: 42px; border-radius: 50%; background: var(--bg-2); display: grid; place-items: center; color: var(--ink); transition: background .35s, box-shadow .35s, color .35s; }
+  .mod-ic svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; transition: transform .5s cubic-bezier(.2,.8,.2,1); }
   .mod-h:hover .mod-ic { background: var(--line); }
-  .mod.open .mod-ic { background: var(--brand); transform: rotate(135deg); }
-  .mod.open .mod-ic::before, .mod.open .mod-ic::after { background: #fff; }
+  .mod.open .mod-ic { background: var(--brand); color: #fff; }
+  .mod.open .mod-ic svg { transform: rotate(135deg); }
 
   /* Плавное раскрытие и закрытие: высота + прозрачность + лёгкий сдвиг */
   .mod-p { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .6s cubic-bezier(.2,.8,.2,1), opacity .35s ease; }

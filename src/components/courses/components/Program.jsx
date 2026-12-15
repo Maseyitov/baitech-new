@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useCourseText } from "../i18n";
+import PlusIcon from "./PlusIcon";
 import Watermark from "./Watermark";
 
 export default function Program() {
@@ -35,7 +36,7 @@ export default function Program() {
                   <b>{m.title}</b>
                   <small>{m.meta}</small>
                 </span>
-                <span className="mod-ic" aria-hidden="true"></span>
+                <PlusIcon className="mod-ic" />
               </button>
               <div
                 className="mod-p"
