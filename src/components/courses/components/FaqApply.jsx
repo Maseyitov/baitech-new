@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { WA_PHONE } from "../data";
 import { academyApi } from "@/lib/academy/api";
 import { useAcademyText, useCourseText } from "../i18n";
+import ExperienceSelect from "./ExperienceSelect";
 import Watermark from "./Watermark";
 
 // Если в переводе каких-то строк ещё нет — берём эти (русские)
@@ -32,7 +33,7 @@ export default function FaqApply() {
   const levelValues = academy?.options.length ? academy.optionValues : A.levels;
   const nameRef = useRef(null);
   const phoneRef = useRef(null);
-  const levelRef = useRef(null);
+  const [levelIndex, setLevelIndex] = useState(0);
   const trapRef = useRef(null);
   const [errors, setErrors] = useState({ n: "", p: "" });
   const [status, setStatus] = useState("idle"); // idle | sending | sent | error
@@ -63,7 +64,7 @@ export default function FaqApply() {
       (n ? nameRef : phoneRef).current.focus();
       return;
     }
-    const index = +levelRef.current.value || 0;
+    const index = levelIndex < levels.length ? levelIndex : 0;
     const level = levels[index] || levels[0] || "";
 
     // Запасной вариант — ссылка в WhatsApp с готовым текстом (если автоматическая отправка не сработает)
@@ -191,16 +192,16 @@ export default function FaqApply() {
                     />
                     {errors.p && <span className="err">{errors.p}</span>}
                   </label>
-                  <label htmlFor="lv">
-                    {A.level}
-                    <select id="lv" ref={levelRef} defaultValue="0">
-                      {levels.map((l, i) => (
-                        <option key={i} value={i}>
-                          {l}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
+                  <div className="xp-field">
+                    <label htmlFor="lv">{A.level}</label>
+                    <ExperienceSelect
+                      id="lv"
+                      label={A.level}
+                      options={levels}
+                      value={levelIndex < levels.length ? levelIndex : 0}
+                      onChange={setLevelIndex}
+                    />
+                  </div>
                   <button
                     className="btn btn-brand"
                     type="submit"
