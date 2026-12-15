@@ -19,7 +19,12 @@ export default function PathSection() {
           <span className="eyebrow">{T.path.eyebrow}</span>
           <h2>{T.path.title}</h2>
         </div>
-        <div className="path-steps rv" id="steps">
+        <div
+          className={`path-steps rv${steps.length === 1 ? " single" : ""}`}
+          id="steps"
+          // Колонок и длина линии — по числу этапов (скрытые в админке не приходят)
+          style={{ "--n": steps.length }}
+        >
           {steps.map(([h, p], i) => (
             <div className="ps" key={i}>
               <span className="n">{i + 1}</span>
