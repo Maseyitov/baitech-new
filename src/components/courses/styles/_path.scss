@@ -2,10 +2,10 @@
   /* ===== Траектория: 4 шага =====
      Каждый шаг — карточка, кружок с номером «сидит» на её верхнем краю,
      линия прогресса проходит через центры кружков. */
-  .path-steps { --gap: 20px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap); position: relative; padding-top: 28px; }
+  .path-steps { --gap: 20px; display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: var(--gap); position: relative; padding-top: 28px; }
   .path-steps::before, .path-steps::after {
     content: ""; position: absolute; z-index: 1; top: 26px; height: 4px; border-radius: 4px; background: var(--line);
-    left: calc((100% - 3 * var(--gap)) / 8); right: calc((100% - 3 * var(--gap)) / 8);
+    left: calc((100% - (var(--n, 4) - 1) * var(--gap)) / (2 * var(--n, 4))); right: calc((100% - (var(--n, 4) - 1) * var(--gap)) / (2 * var(--n, 4)));
   }
   .path-steps::after { background: linear-gradient(90deg, var(--brand), var(--blue)); transform-origin: left; transition: transform 2.2s cubic-bezier(.4,0,.2,1); }
   .ps {
@@ -29,6 +29,10 @@
   .path-steps.rv-go .ps:nth-child(2) .n { transition-delay: .55s; }
   .path-steps.rv-go .ps:nth-child(3) .n { transition-delay: 1.1s; }
   .path-steps.rv-go .ps:nth-child(4) .n { transition-delay: 1.65s; }
+  .path-steps.rv-go .ps:nth-child(5) .n { transition-delay: 2.2s; }
+  .path-steps.rv-go .ps:nth-child(6) .n { transition-delay: 2.75s; }
+  // Один этап — линия не нужна
+  .path-steps.single::before, .path-steps.single::after { display: none; }
   .ps:hover .n, .ps:last-child .n { background: var(--brand); color: #fff; }
   .ps h3 { font-size: 19px; margin-top: 10px; }
   .ps p { color: var(--muted); font-size: 15px; line-height: 1.5; }

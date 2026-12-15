@@ -1,4 +1,10 @@
 {
+  "snowToggle": {
+    "turnOff": "Turn off snow",
+    "turnOn": "Turn on snow",
+    "isOn": "Snow is on",
+    "isOff": "Snow is off"
+  },
   "header": {
     "contact": "Contacts",
     "themeDark": "Dark theme",

@@ -1,8 +1,17 @@
 "use client";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { WA_PHONE } from "../data";
-import { useCourseText } from "../i18n";
+import { academyApi } from "@/lib/academy/api";
+import {
+  APPLY_LIMITS,
+  canApplyAgainToday,
+  checkApplyLimit,
+  rememberApply,
+} from "../applyLimit";
+import { useAcademyText, useCourseText } from "../i18n";
+import ExperienceSelect from "./ExperienceSelect";
+import PlusIcon from "./PlusIcon";
 import Watermark from "./Watermark";
 
 // Если в переводе каких-то строк ещё нет — берём эти (русские)
@@ -17,28 +26,62 @@ const DEFAULTS = {
     "Слишком много заявок. Попробуйте через 10 минут или напишите нам в WhatsApp.",
   waFallback: "Написать в WhatsApp",
   again: "Отправить ещё одну заявку",
+  errNameLetters: "Имя должно содержать буквы",
+  errWait: "Подождите {min} мин. перед следующей заявкой.",
+  errDuplicate:
+    "Заявка с этим номером уже отправлена — менеджер скоро свяжется с вами.",
+  errDaily:
+    "Сегодня вы уже отправили несколько заявок. Менеджер свяжется с вами, или напишите нам в WhatsApp.",
 };
+
+const NAME_MAX = 60;
+const PHONE_MAX = 20;
 
 export default function FaqApply() {
   const T = useCourseText();
   const { i18n } = useTranslation();
   const A = { ...DEFAULTS, ...T.apply };
+  // Вопросы и варианты «Ваш опыт» — из админки; пока их нет, встроенные
+  const academy = useAcademyText();
+  // Скрытые в админке вопросы не приходят; встроенные — только без ответа бэка
+  const faqItems = academy ? academy.faq : T.faq.items;
+  const levels = academy?.options.length ? academy.options : A.levels;
+  const levelValues = academy?.options.length ? academy.optionValues : A.levels;
+  // Открытые вопросы (первый открыт сразу)
+  const [openFaq, setOpenFaq] = useState([0]);
+  const toggleFaq = (i) =>
+    setOpenFaq((prev) =>
+      prev.includes(i) ? prev.filter((k) => k !== i) : [...prev, i],
+    );
   const nameRef = useRef(null);
   const phoneRef = useRef(null);
-  const levelRef = useRef(null);
+  const [levelIndex, setLevelIndex] = useState(0);
   const trapRef = useRef(null);
   const [errors, setErrors] = useState({ n: "", p: "" });
   const [status, setStatus] = useState("idle"); // idle | sending | sent | error
   const [sendError, setSendError] = useState("");
   const [waHref, setWaHref] = useState("");
+  const [canAgain, setCanAgain] = useState(true);
+  const shownAt = useRef(0);
+
+  // Время появления формы: слишком быстрая отправка — признак бота
+  useEffect(() => {
+    shownAt.current = Date.now();
+  }, []);
 
   const validate = () => {
     const n = nameRef.current.value.trim();
     const p = phoneRef.current.value.trim();
     const digits = p.replace(/\D/g, "");
     return {
-      n: n ? "" : A.errName,
-      p: !p ? A.errPhone : digits.length < 9 ? A.errPhoneShort : "",
+      n: n.length < 2 ? A.errName : /\p{L}/u.test(n) ? "" : A.errNameLetters,
+      p: !p
+        ? A.errPhone
+        : digits.length < 9 || digits.length > 15
+          ? A.errPhoneShort
+          : /[^\d\s+()-]/.test(p)
+            ? A.errPhoneShort
+            : "",
       values: { n, p },
     };
   };
@@ -52,35 +95,72 @@ export default function FaqApply() {
       (n ? nameRef : phoneRef).current.focus();
       return;
     }
-    const level = A.levels[+levelRef.current.value] || A.levels[0];
+    const index = levelIndex < levels.length ? levelIndex : 0;
+    const level = levels[index] || levels[0] || "";
 
     // Запасной вариант — ссылка в WhatsApp с готовым текстом (если автоматическая отправка не сработает)
     const text = `${A.wa.intro}\n${A.wa.name}: ${values.n}\n${A.wa.phone}: ${values.p}\n${A.wa.level}: ${level}`;
     setWaHref(`https://wa.me/${WA_PHONE}?text=${encodeURIComponent(text)}`);
 
+    // Ловушка заполнена — это бот: показываем «отправлено», но ничего не шлём
+    const trap = trapRef.current?.value || "";
+    if (trap) {
+      setCanAgain(false);
+      setStatus("sent");
+      return;
+    }
+
+    const limit = checkApplyLimit(values.p);
+    if (limit) {
+      setSendError(
+        limit.reason === "cooldown"
+          ? A.errWait.replace("{min}", limit.minutes)
+          : limit.reason === "duplicate"
+            ? A.errDuplicate
+            : A.errDaily,
+      );
+      setStatus("error");
+      return;
+    }
+
     setStatus("sending");
     setSendError("");
     try {
-      const res = await fetch("/forms/course-apply/", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: values.n,
-          phone: values.p,
-          level,
-          lang: (i18n.resolvedLanguage || i18n.language || "ru").split("-")[0],
-          company: trapRef.current?.value || "", // ловушка для ботов
-        }),
+      // Слишком быструю отправку (типично для ботов) придерживаем до нужного времени
+      const early = APPLY_LIMITS.minFillMs - (Date.now() - shownAt.current);
+      if (early > 0) await new Promise((r) => setTimeout(r, early));
+      // Заявка уходит в админку «Академия: заявки» и на почту
+      await academyApi.apply({
+        name: values.n,
+        phone: values.p,
+        experience: levelValues[index] || level,
+        website: trap, // ловушка для ботов
       });
-      const data = await res.json().catch(() => ({}));
-      if (res.ok && data.ok) {
-        setStatus("sent");
+      rememberApply(values.p);
+      setCanAgain(canApplyAgainToday());
+      setStatus("sent");
+    } catch (error) {
+      const code = error?.response?.status;
+      const data = error?.response?.data || {};
+      if (code === 400 && (data.name || data.phone)) {
+        // Сообщения бэка — на русском, на других языках показываем свои
+        const isRu = (
+          i18n.resolvedLanguage ||
+          i18n.language ||
+          "ru"
+        ).startsWith("ru");
+        const msg = (field, fallback) =>
+          data[field] ? (isRu && [].concat(data[field])[0]) || fallback : "";
+        const fieldErrors = {
+          n: msg("name", A.errName),
+          p: msg("phone", A.errPhone),
+        };
+        setErrors(fieldErrors);
+        (fieldErrors.n ? nameRef : phoneRef).current?.focus();
+        setStatus("idle");
         return;
       }
-      setSendError(data.error === "too_many" ? A.errTooMany : A.errSend);
-      setStatus("error");
-    } catch {
-      setSendError(A.errSend);
+      setSendError(code === 429 ? A.errTooMany : A.errSend);
       setStatus("error");
     }
   };
@@ -102,18 +182,39 @@ export default function FaqApply() {
           <span className="eyebrow">{T.faq.eyebrow}</span>
           <h2>{T.faq.title}</h2>
         </div>
-        <div className="ff">
-          <div className="faq rv">
-            {T.faq.items.map(([q, a], i) => (
-              <details key={i} open={i === 0}>
-                <summary>
-                  <span>{q}</span>
-                  <i className="faq-ic" aria-hidden="true" />
-                </summary>
-                <p>{a}</p>
-              </details>
-            ))}
-          </div>
+        <div className={`ff${faqItems.length ? "" : " solo"}`}>
+          {faqItems.length > 0 && (
+            <div className="faq rv">
+              {faqItems.map(([q, a], i) => {
+                const isOpen = openFaq.includes(i);
+                return (
+                  <div key={i} className={`faq-item${isOpen ? " open" : ""}`}>
+                    <button
+                      type="button"
+                      className="faq-q"
+                      id={`fq${i}`}
+                      aria-expanded={isOpen}
+                      aria-controls={`fa${i}`}
+                      onClick={() => toggleFaq(i)}
+                    >
+                      <span>{q}</span>
+                      <PlusIcon className="faq-ic" />
+                    </button>
+                    <div
+                      className="faq-a"
+                      id={`fa${i}`}
+                      role="region"
+                      aria-labelledby={`fq${i}`}
+                    >
+                      <div className="faq-in">
+                        <p>{a}</p>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
 
           <aside className="apply rv" id="apply">
             {status !== "sent" ? (
@@ -129,9 +230,10 @@ export default function FaqApply() {
                   {/* Ловушка для спам-ботов: людям не видна */}
                   <input
                     ref={trapRef}
-                    name="company"
+                    name="bt_hp_note"
+                    type="text"
                     tabIndex={-1}
-                    autoComplete="off"
+                    autoComplete="new-password"
                     aria-hidden="true"
                     style={{
                       position: "absolute",
@@ -147,6 +249,7 @@ export default function FaqApply() {
                       id="n"
                       ref={nameRef}
                       autoComplete="name"
+                      maxLength={NAME_MAX}
                       placeholder={A.namePh}
                       aria-invalid={!!errors.n}
                       onInput={clearError("n")}
@@ -161,22 +264,23 @@ export default function FaqApply() {
                       type="tel"
                       inputMode="tel"
                       autoComplete="tel"
+                      maxLength={PHONE_MAX}
                       placeholder="+996 ___ ___ ___"
                       aria-invalid={!!errors.p}
                       onInput={clearError("p")}
                     />
                     {errors.p && <span className="err">{errors.p}</span>}
                   </label>
-                  <label htmlFor="lv">
-                    {A.level}
-                    <select id="lv" ref={levelRef} defaultValue="0">
-                      {A.levels.map((l, i) => (
-                        <option key={i} value={i}>
-                          {l}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
+                  <div className="xp-field">
+                    <label htmlFor="lv">{A.level}</label>
+                    <ExperienceSelect
+                      id="lv"
+                      label={A.level}
+                      options={levels}
+                      value={levelIndex < levels.length ? levelIndex : 0}
+                      onChange={setLevelIndex}
+                    />
+                  </div>
                   <button
                     className="btn btn-brand"
                     type="submit"
@@ -207,9 +311,7 @@ export default function FaqApply() {
                   )}
                   <span className="small">
                     {A.consent[0]}
-                    <a href="https://baitech-new-preview.vercel.app/privacy/">
-                      {A.consent[1]}
-                    </a>
+                    <a href="/privacy/">{A.consent[1]}</a>
                     {A.consent[2]}
                   </span>
                 </form>
@@ -227,9 +329,11 @@ export default function FaqApply() {
                     +996 505 406 805
                   </a>
                 </p>
-                <button type="button" className="again" onClick={again}>
-                  {A.again}
-                </button>
+                {canAgain && (
+                  <button type="button" className="again" onClick={again}>
+                    {A.again}
+                  </button>
+                )}
               </div>
             )}
           </aside>

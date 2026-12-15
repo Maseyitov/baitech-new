@@ -1,4 +1,10 @@
 {
+  "snowToggle": {
+    "turnOff": "Карды өчүрүү",
+    "turnOn": "Карды күйгүзүү",
+    "isOn": "Кар күйүк",
+    "isOff": "Кар өчүк"
+  },
   "header": {
     "contact": "Байланыш",
     "themeDark": "Караңгы тема",

@@ -4,6 +4,7 @@ import Header from "../../components/layout/header/Header";
 import NavItem from "../../components/layout/navbar/NavItem";
 import { Suspense } from "react";
 import FloatingCalculator from "../../components/layout/floating-calculator/FloatingCalculator";
+import FloatingSnowToggle from "../../components/layout/floating-snow/FloatingSnowToggle";
 
 export default function MainLayout({ children }) {
   return (
@@ -16,6 +17,7 @@ export default function MainLayout({ children }) {
       </Suspense>
       <FloatingButton />
       <FloatingCalculator />
+      <FloatingSnowToggle />
       {children}
       <Footer />
     </>

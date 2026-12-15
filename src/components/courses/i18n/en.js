@@ -319,6 +319,13 @@ const en = {
     ],
   },
   apply: {
+    // Варианты «Ваш опыт» из админки (русский текст → перевод)
+    options: {
+      "Начинаю с нуля": "Starting from scratch",
+      "Есть базовые знания": "I have basic knowledge",
+      "Работаю монтажником": "I work as an installer",
+      "Есть своя компания / бригада": "I have my own company / team",
+    },
     title: "Enroll in the course",
     text: "Fill in the form and an Academy manager will contact you on WhatsApp within one business day.",
     name: "Name",
@@ -340,6 +347,12 @@ const en = {
       "Too many requests. Please try again in 10 minutes or message us on WhatsApp.",
     waFallback: "Message us on WhatsApp",
     again: "Send another request",
+    errNameLetters: "The name must contain letters",
+    errWait: "Please wait {min} min before sending another request.",
+    errDuplicate:
+      "A request with this number has already been sent — a manager will contact you soon.",
+    errDaily:
+      "You have already sent several requests today. A manager will contact you, or message us on WhatsApp.",
     consent: [
       "By clicking the button, you agree to the ",
       "privacy policy",

@@ -1,6 +1,6 @@
 .bt-course {
   /* Формат обучения / Что вы получите */
-  .fr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
+  .fr { display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); gap: 20px; }
   .box {
     position: relative; background: var(--surface); border: 1px solid var(--card-border); border-radius: var(--r);
     padding: 38px 40px; display: grid; gap: 22px; align-content: start; overflow: hidden;
