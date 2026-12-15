@@ -27,10 +27,11 @@
   /* «Модуль 1 · 2 урока» — аккуратной плашкой */
   .mod-t small { justify-self: start; color: var(--muted); font-size: 13px; font-weight: 600; background: var(--bg-2); padding: 4px 10px; border-radius: 980px; }
   .mod-ic { position: relative; flex: none; width: 42px; height: 42px; border-radius: 50%; background: var(--bg-2); display: grid; place-items: center; color: var(--ink); transition: background .45s ease, box-shadow .45s ease, color .45s ease; }
-  .mod-ic svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; transition: transform .45s cubic-bezier(.45,0,.25,1); will-change: transform; backface-visibility: hidden; }
+  .mod-ic svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
   .mod-h:hover .mod-ic { background: var(--line); }
   .mod.open .mod-ic { background: var(--brand); color: #fff; }
-  .mod.open .mod-ic svg { transform: rotate(45deg); }
+  .mod-ic .pi-v { transform-box: fill-box; transform-origin: center; transition: transform .4s cubic-bezier(.4,0,.2,1), opacity .3s ease; }
+  .mod.open .mod-ic .pi-v { transform: scaleY(0); opacity: 0; }
 
   /* Плавное раскрытие и закрытие: высота + прозрачность + лёгкий сдвиг */
   .mod-p { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .6s cubic-bezier(.2,.8,.2,1), opacity .35s ease; }

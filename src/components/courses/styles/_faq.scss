@@ -12,10 +12,11 @@
   .faq-item.open .faq-q { color: var(--brand); }
   /* Круглая кнопка «плюс»: при открытии поворачивается в «крестик» и становится зелёной */
   .faq-ic { position: relative; flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--bg-2); display: grid; place-items: center; color: var(--ink); transition: background .45s ease, box-shadow .45s ease, color .45s ease; }
-  .faq-ic svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; transition: transform .45s cubic-bezier(.45,0,.25,1); will-change: transform; backface-visibility: hidden; }
+  .faq-ic svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
   .faq-q:hover .faq-ic { background: var(--line); }
   .faq-item.open .faq-ic { background: var(--brand); color: #fff; }
-  .faq-item.open .faq-ic svg { transform: rotate(45deg); }
+  .faq-ic .pi-v { transform-box: fill-box; transform-origin: center; transition: transform .4s cubic-bezier(.4,0,.2,1), opacity .3s ease; }
+  .faq-item.open .faq-ic .pi-v { transform: scaleY(0); opacity: 0; }
   /* Плавное раскрытие ответа: высота + прозрачность, в обе стороны */
   .faq-a { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .5s cubic-bezier(.2,.8,.2,1), opacity .35s ease; }
   .faq-item.open .faq-a { grid-template-rows: 1fr; opacity: 1; transition: grid-template-rows .5s cubic-bezier(.2,.8,.2,1), opacity .45s ease .08s; }
