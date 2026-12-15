@@ -46,6 +46,12 @@ export default function FaqApply() {
   const faqItems = academy ? academy.faq : T.faq.items;
   const levels = academy?.options.length ? academy.options : A.levels;
   const levelValues = academy?.options.length ? academy.optionValues : A.levels;
+  // Открытые вопросы (первый открыт сразу)
+  const [openFaq, setOpenFaq] = useState([0]);
+  const toggleFaq = (i) =>
+    setOpenFaq((prev) =>
+      prev.includes(i) ? prev.filter((k) => k !== i) : [...prev, i],
+    );
   const nameRef = useRef(null);
   const phoneRef = useRef(null);
   const [levelIndex, setLevelIndex] = useState(0);
@@ -181,15 +187,34 @@ export default function FaqApply() {
         <div className={`ff${faqItems.length ? "" : " solo"}`}>
           {faqItems.length > 0 && (
             <div className="faq rv">
-              {faqItems.map(([q, a], i) => (
-                <details key={i} open={i === 0}>
-                  <summary>
-                    <span>{q}</span>
-                    <i className="faq-ic" aria-hidden="true" />
-                  </summary>
-                  <p>{a}</p>
-                </details>
-              ))}
+              {faqItems.map(([q, a], i) => {
+                const isOpen = openFaq.includes(i);
+                return (
+                  <div key={i} className={`faq-item${isOpen ? " open" : ""}`}>
+                    <button
+                      type="button"
+                      className="faq-q"
+                      id={`fq${i}`}
+                      aria-expanded={isOpen}
+                      aria-controls={`fa${i}`}
+                      onClick={() => toggleFaq(i)}
+                    >
+                      <span>{q}</span>
+                      <i className="faq-ic" aria-hidden="true" />
+                    </button>
+                    <div
+                      className="faq-a"
+                      id={`fa${i}`}
+                      role="region"
+                      aria-labelledby={`fq${i}`}
+                    >
+                      <div className="faq-in">
+                        <p>{a}</p>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           )}
 
