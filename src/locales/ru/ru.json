@@ -1335,6 +1335,8 @@
     "clearConfirm": "Удалить все товары из корзины?",
     "deleteSelected": "Удалить выбранные",
     "deleteSelectedConfirm": "Удалить выбранные товары ({{count}}) из корзины?",
+    "selectedOf": "Выбрано {{count}} из {{total}}",
+    "selectToDelete": "Отметьте товары, которые нужно удалить",
     "smeta": {
       "downloadExcel": "Скачать Excel",
       "excelError": "Не удалось скачать Excel. Попробуйте ещё раз.",

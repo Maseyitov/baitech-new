@@ -1336,6 +1336,8 @@
     "clearConfirm": "Себеттеги бардык товарларды өчүрөсүзбү?",
     "deleteSelected": "Тандалгандарды өчүрүү",
     "deleteSelectedConfirm": "Тандалган товарларды ({{count}}) себеттен өчүрөсүзбү?",
+    "selectedOf": "{{total}} ичинен {{count}} тандалды",
+    "selectToDelete": "Өчүрө турган товарларды белгилеңиз",
     "smeta": {
       "downloadExcel": "Excel жүктөө",
       "excelError": "Excel жүктөлгөн жок. Кайра аракет кылыңыз.",

@@ -1328,6 +1328,8 @@
     "clearConfirm": "Remove all items from the cart?",
     "deleteSelected": "Delete selected",
     "deleteSelectedConfirm": "Remove selected items ({{count}}) from the cart?",
+    "selectedOf": "Selected {{count}} of {{total}}",
+    "selectToDelete": "Select the items you want to remove",
     "smeta": {
       "downloadExcel": "Download Excel",
       "excelError": "Could not download Excel. Please try again.",

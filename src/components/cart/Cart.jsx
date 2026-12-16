@@ -19,7 +19,7 @@ import {
   useDeleteCartItems,
 } from "@/lib/cart/hooks/hooks";
 import { useTranslation } from "react-i18next";
-import { useState, useMemo, useSyncExternalStore } from "react";
+import { useState, useMemo, useSyncExternalStore, useRef, useEffect } from "react";
 import CheckoutModal from "./CheckoutModal.jsx";
 import SmetaBlock from "./SmetaBlock";
 import SaveEstimateModal from "./saved/SaveEstimateModal";
@@ -80,40 +80,41 @@ export default function Cart() {
     setSelectedIds(checked ? items.map((i) => i.id) : []);
   };
 
-  const handleClear = async () => {
-    const ok = await siteConfirm({
-      text: t("cart.clearConfirm", {
-        defaultValue: "Удалить все товары из корзины?",
-      }),
-      okText: t("dialog.delete", { defaultValue: "Удалить" }),
-      danger: true,
-    });
-    if (ok) {
-      clearCart();
-      setSelectedIds([]);
-    }
-  };
-
-  // Отмечены не все — удаляем только отмеченные
-  const deleteSelectedOnly =
-    selectedItems.length > 0 && selectedItems.length < items.length;
+  const hasSelection = selectedItems.length > 0;
+  // Отмечены не все — галочка «Выбрать все» в промежуточном состоянии (—)
+  const selectAllRef = useRef(null);
+  useEffect(() => {
+    if (selectAllRef.current)
+      selectAllRef.current.indeterminate = hasSelection && !allSelected;
+  }, [hasSelection, allSelected]);
 
   const handleDeleteSelected = async () => {
+    if (!hasSelection) return;
     const ids = selectedItems.map((i) => i.id);
     const ok = await siteConfirm({
-      text: t("cart.deleteSelectedConfirm", {
-        count: ids.length,
-        defaultValue: "Удалить выбранные товары ({{count}}) из корзины?",
-      }),
+      text: allSelected
+        ? t("cart.clearConfirm", {
+            defaultValue: "Удалить все товары из корзины?",
+          })
+        : t("cart.deleteSelectedConfirm", {
+            count: ids.length,
+            defaultValue: "Удалить выбранные товары ({{count}}) из корзины?",
+          }),
       okText: t("dialog.delete", { defaultValue: "Удалить" }),
       danger: true,
     });
     if (!ok) return;
+    if (allSelected) {
+      clearCart();
+      setSelectedIds([]);
+      return;
+    }
     deleteItems(ids, {
       onSuccess: () =>
         setSelectedIds((prev) => prev.filter((id) => !ids.includes(id))),
     });
   };
+
 
   const meterUnit = t("units.meterShort", { defaultValue: "м" });
   const rows = items.map((item) => buildRow(item, articles, meterUnit));
@@ -237,28 +238,48 @@ export default function Cart() {
         <>
           <div className={styles.cartContent}>
             <div className={styles.itemsCol}>
-              <div className={styles.toolbar}>
+              <div
+                className={`${styles.toolbar} ${hasSelection ? styles.toolbarActive : ""}`}
+              >
                 <label className={styles.selectAll}>
                   <input
+                    ref={selectAllRef}
                     type="checkbox"
                     checked={allSelected}
                     onChange={(e) => handleSelectAll(e.target.checked)}
                   />
-                  {t("cart.selectAll", { defaultValue: "Выбрать все" })} (
-                  {items.length})
+                  {hasSelection ? (
+                    <b>
+                      {t("cart.selectedOf", {
+                        count: selectedItems.length,
+                        total: items.length,
+                        defaultValue: "Выбрано {{count}} из {{total}}",
+                      })}
+                    </b>
+                  ) : (
+                    <>
+                      {t("cart.selectAll", { defaultValue: "Выбрать все" })} (
+                      {items.length})
+                    </>
+                  )}
                 </label>
+
                 <button
                   type="button"
-                  className={styles.clearBtn}
-                  onClick={
-                    deleteSelectedOnly ? handleDeleteSelected : handleClear
+                  className={styles.deleteSelectedBtn}
+                  onClick={handleDeleteSelected}
+                  disabled={!hasSelection || isPending}
+                  title={
+                    hasSelection
+                      ? undefined
+                      : t("cart.selectToDelete", {
+                          defaultValue: "Отметьте товары, которые нужно удалить",
+                        })
                   }
-                  disabled={isPending}
                 >
                   <Trash2 size={16} />
-                  {deleteSelectedOnly
-                    ? `${t("cart.deleteSelected", { defaultValue: "Удалить выбранные" })} (${selectedItems.length})`
-                    : t("cart.clearAll")}
+                  {t("cart.deleteSelected", { defaultValue: "Удалить выбранные" })}
+                  {hasSelection ? ` (${selectedItems.length})` : ""}
                 </button>
               </div>
 
