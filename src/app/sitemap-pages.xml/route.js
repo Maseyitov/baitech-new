@@ -1,0 +1,91 @@
+// Дополнительная карта сайта: разделы решений, категории каталога и новости,
+// которых нет в основной /sitemap.xml с бэкенда. Добавляется в Search Console.
+import { getServerJSON } from "@/lib/api/server";
+import { pageUrl, SITE_URL } from "@/lib/seo/meta";
+import { solutionsData } from "@/lib/solution/data";
+
+export const revalidate = 3600;
+
+const STATIC_PAGES = [
+  ["/", "daily", "1.0"],
+  ["/catalog", "daily", "0.9"],
+  ["/kamery", "daily", "0.9"],
+  ["/videonablyudenie", "weekly", "0.9"],
+  ["/solution", "monthly", "0.8"],
+  ["/kurs-videonablyudenie", "monthly", "0.7"],
+  ["/calculator", "monthly", "0.6"],
+  ["/brands", "monthly", "0.6"],
+  ["/about", "monthly", "0.5"],
+  ["/garantiya", "yearly", "0.4"],
+  ["/certificates", "yearly", "0.4"],
+  ["/dilleram", "yearly", "0.4"],
+  ["/privacy", "yearly", "0.2"],
+  ["/terms", "yearly", "0.2"],
+];
+
+const xmlEscape = (s) =>
+  String(s)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+
+const asList = (data) =>
+  Array.isArray(data) ? data : Array.isArray(data?.results) ? data.results : [];
+
+function flatCategories(items, out = []) {
+  for (const c of items || []) {
+    const count = Number(c.available_count ?? c.product_count) || 0;
+    if (c?.name && count > 0) out.push(c);
+    flatCategories(c.subcategories || c.children, out);
+  }
+  return out;
+}
+
+export async function GET() {
+  const urls = STATIC_PAGES.map(([path, changefreq, priority]) => ({
+    loc: pageUrl(path),
+    changefreq,
+    priority,
+  }));
+
+  for (const section of solutionsData) {
+    urls.push({ loc: pageUrl(section.href), changefreq: "monthly", priority: "0.8" });
+    for (const item of section.items || []) {
+      urls.push({ loc: pageUrl(item.href), changefreq: "monthly", priority: "0.7" });
+    }
+  }
+
+  const [categories, news] = await Promise.all([
+    getServerJSON("/products/categories/").catch(() => null),
+    getServerJSON("/banners/banners/?category=event").catch(() => null),
+  ]);
+
+  for (const c of flatCategories(asList(categories))) {
+    urls.push({
+      loc: `${SITE_URL}/catalog/?category=${encodeURIComponent(c.name)}`,
+      changefreq: "daily",
+      priority: "0.8",
+    });
+  }
+
+  for (const n of asList(news)) {
+    if (n?.id == null) continue;
+    urls.push({ loc: pageUrl(`/news/${n.id}`), changefreq: "monthly", priority: "0.5" });
+  }
+
+  const seen = new Set();
+  const body = urls
+    .filter((u) => !seen.has(u.loc) && seen.add(u.loc))
+    .map(
+      (u) =>
+        `<url><loc>${xmlEscape(u.loc)}</loc><changefreq>${u.changefreq}</changefreq><priority>${u.priority}</priority></url>`,
+    )
+    .join("\n");
+
+  return new Response(
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>\n`,
+    { headers: { "Content-Type": "application/xml; charset=utf-8" } },
+  );
+}

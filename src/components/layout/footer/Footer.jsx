@@ -210,7 +210,7 @@ function Footer() {
             onClick={() => toggleSection("info")}
             type="button"
           >
-            <h4>{t("footer.information.title")}</h4>
+            <span className="footer__heading">{t("footer.information.title")}</span>
             <IoChevronDownSharp
               className={`footer__accordion-icon ${openSections.info ? "footer__accordion-icon--open" : ""}`}
             />
@@ -253,7 +253,7 @@ function Footer() {
             onClick={() => toggleSection("client")}
             type="button"
           >
-            <h4>{t("footer.client.title")}</h4>
+            <span className="footer__heading">{t("footer.client.title")}</span>
             <IoChevronDownSharp
               className={`footer__accordion-icon ${openSections.client ? "footer__accordion-icon--open" : ""}`}
             />
@@ -291,7 +291,7 @@ function Footer() {
             onClick={() => toggleSection("payment")}
             type="button"
           >
-            <h4>{t("footer.client.title2")}</h4>
+            <span className="footer__heading">{t("footer.client.title2")}</span>
             <IoChevronDownSharp
               className={`footer__accordion-icon ${openSections.payment ? "footer__accordion-icon--open" : ""}`}
             />
@@ -329,7 +329,7 @@ function Footer() {
       </div>
 
       <div className="footer__bottom flex justify-around items-center gap-5">
-        <h3>Baitech © 2021</h3>
+        <p className="footer__copy">Baitech © 2021</p>
       </div>
     </footer>
   );
