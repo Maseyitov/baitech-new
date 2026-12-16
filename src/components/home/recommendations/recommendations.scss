@@ -143,6 +143,17 @@ $star-color: #ffd700;
     padding: 10px 5px;
     cursor: grab;
 
+    // Все карточки в ряду одной высоты: цена и кнопка корзины на одном уровне,
+    // даже если у товара нет дилерской цены или описания
+    .swiper-slide {
+      height: auto;
+      display: flex;
+
+      > * {
+        width: 100%;
+      }
+    }
+
     &:active {
       cursor: grabbing;
     }
