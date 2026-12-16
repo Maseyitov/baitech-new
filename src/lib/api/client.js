@@ -2,14 +2,15 @@ import axios from "axios";
 
 const DIRECT_URL = process.env.NEXT_PUBLIC_API_URL || "https://baitech.kg/";
 
-// Прокси /backend/ — только в браузере и только когда включён в .env.local
-export const BASE_URL =
-  typeof window !== "undefined" && process.env.NEXT_PUBLIC_USE_PROXY === "1"
-    ? "/backend/"
-    : DIRECT_URL;
+// В браузере не на baitech.kg (Vercel, localhost) ходим в API через свой
+// прокси /backend/: напрямую чужой домен не пускает CORS, а cookie гостевой
+// корзины (cart_token, SameSite=Lax) браузер на другой сайт не отправляет.
+const USE_PROXY =
+  typeof window !== "undefined" &&
+  (process.env.NEXT_PUBLIC_USE_PROXY === "1" ||
+    !/(^|\.)baitech\.kg$/i.test(window.location.hostname));
 
-    const USE_PROXY =
-  typeof window !== "undefined" && process.env.NEXT_PUBLIC_USE_PROXY === "1";
+export const BASE_URL = USE_PROXY ? "/backend/" : DIRECT_URL;
 
 // Через прокси бэк отдаёт ссылки на картинки вида https://localhost:3000/media/...
 // Возвращаем их на настоящий домен
