@@ -12,6 +12,7 @@ import {
 } from "@/lib/cart/hooks/hooks";
 import { useSiteSettings } from "@/lib/settings/hook";
 import { getDealerPrice } from "@/lib/dealer/price";
+import RecoButtons, { useRecoHidden } from "@/components/reco/RecoButtons";
 import styles from "./CatalogRowCard.module.scss";
 import {
   getCartRoll,
@@ -91,6 +92,7 @@ export default function CatalogRowCard({
   }
 
   const isAvailable = product?.is_available;
+  const isRecoHidden = useRecoHidden(product, "row");
   const discount = Number(product?.discount || 0);
   const numericPrice =
     product?.price === null ||
@@ -251,9 +253,10 @@ export default function CatalogRowCard({
         alt={product?.name || "product"}
         width={variant === "big" ? 360 : 160}
         height={variant === "big" ? 360 : 160}
-        className={styles.image}
+        className={`${styles.image} ${isRecoHidden ? styles.imageHidden : ""}`}
         sizes={variant === "big" ? "(max-width: 768px) 90vw, 360px" : "160px"}
       />
+      <RecoButtons product={product} variant="row" />
     </Link>
   );
 

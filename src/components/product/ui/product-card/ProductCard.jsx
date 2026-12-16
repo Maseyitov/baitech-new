@@ -22,6 +22,7 @@ import QuantityInput from "@/components/ui/quantity/QuantityInput";
 import { useSiteSettings } from "@/lib/settings/hook";
 import { useQuery } from "@tanstack/react-query";
 import { getDealerPrice } from "@/lib/dealer/price";
+import RecoButtons, { RecoHiddenBanner } from "@/components/reco/RecoButtons";
 
 const HIGH_PRICE_LIMIT = 100000;
 const PRODUCT_PLACEHOLDER = "/product-placeholder.svg";
@@ -237,6 +238,7 @@ const ProductCard = ({ productId, seoH1 }) => {
 
   return (
     <>
+      <RecoHiddenBanner product={product} />
       <div className="product">
         <div className="product__gallery">
           <div className="product__thumbs">
@@ -351,6 +353,8 @@ const ProductCard = ({ productId, seoH1 }) => {
               )}
             </>
           )}
+
+          <RecoButtons product={product} variant="panel" />
 
           {!isHighPrice && isAvailable && (
             <div className="product__buy">

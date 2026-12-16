@@ -421,3 +421,9 @@ $border: #e7ebf1;
   opacity: 0.35;
   cursor: default;
 }
+
+// Скрытый с сайта товар (видит только суперадмин)
+.imageHidden {
+  opacity: 0.45;
+  filter: grayscale(0.8);
+}

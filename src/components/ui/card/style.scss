@@ -507,3 +507,12 @@ html[data-theme="dark"] .product-card__cart {
 html[data-theme="dark"] .product-card__image {
   background: #fff;
 }
+
+// Скрытый с сайта товар (видит только суперадмин)
+.product-card--reco-hidden .product-card__img {
+  opacity: 0.45;
+  filter: grayscale(0.8);
+  transition:
+    opacity 0.3s ease,
+    filter 0.3s ease;
+}

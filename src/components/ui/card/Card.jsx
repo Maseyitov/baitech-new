@@ -17,6 +17,7 @@ import { useSiteSettings } from "@/lib/settings/hook";
 import { getDealerPrice } from "@/lib/dealer/price";
 import { useHydrated } from "@/lib/useHydrated";
 import { getStartQty } from "@/lib/cart/units";
+import RecoButtons, { useRecoHidden } from "@/components/reco/RecoButtons";
 
 const HIGH_PRICE_LIMIT = 100000;
 const PRODUCT_PLACEHOLDER = "/product-placeholder.svg";
@@ -55,6 +56,7 @@ function Card({ product }) {
   const { data: cartItems } = useCart();
   const { settings } = useSiteSettings();
   const [showImageModal, setShowImageModal] = useState(false);
+  const isRecoHidden = useRecoHidden(product);
   const mounted = useHydrated();
   const productId =
     product?.id ?? product?.pk ?? product?.product_id ?? product?.product?.id;
@@ -153,7 +155,7 @@ function Card({ product }) {
   return (
     <>
       <div
-        className="product-card"
+        className={`product-card${isRecoHidden ? " product-card--reco-hidden" : ""}`}
         onClick={handleCardClick}
         onKeyDown={handleCardKeyDown}
         role="link"
@@ -183,6 +185,7 @@ function Card({ product }) {
             >
               <IoEyeOutline size={18} />
             </button>
+            <RecoButtons product={product} variant="card" />
             {imageSrc ? (
               <Image
                 src={imageSrc}

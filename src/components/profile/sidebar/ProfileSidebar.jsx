@@ -15,6 +15,7 @@ import {
   Sparkles,
   Snowflake,
   Check,
+  Star,
 } from "lucide-react";
 import ChangePassword from "../change-password/ChangePassword";
 import OrderHistory from "../order-history/HistoryOrders";
@@ -22,6 +23,8 @@ import TransactionHistory from "../transaction-history/TransactionHistory";
 import { Returns } from "../returns/Returns";
 import AddressBook from "../address-book/AddressBook";
 import DealerTab from "../dealer/DealerTab";
+import RecoTab from "../reco/RecoTab";
+import { useIsSuperadmin } from "@/lib/reco/hooks";
 import { LogoutModal } from "../../auth/logout-modal/LogoutModal";
 import Breadcrumb from "../../product/ui/Breadcrumb/Breadcrumb.jsx";
 import { useMyProfile, usePatchProfile } from "@/lib/auth/hooks/hooks";
@@ -59,7 +62,9 @@ const WINTER_TAB = {
   label: "profile.menu.winter",
   icon: Snowflake,
 };
-const TAB_IDS = [...TABS.map((tab) => tab.id), WINTER_TAB.id];
+// Рекомендации и скрытые товары — только суперадмину
+const RECO_TAB = { id: "reco", label: "profile.menu.reco", icon: Star };
+const TAB_IDS = [...TABS.map((tab) => tab.id), WINTER_TAB.id, RECO_TAB.id];
 const SNOW_LEVEL_FLAKES = { light: 3, normal: 6, blizzard: 11 };
 
 const initialsOf = (profile) =>
@@ -105,7 +110,12 @@ export default function SidebarApp() {
   const isWinter = useWinterSeason();
   const snowEnabled = useSnowEnabled();
   const snowLevel = useSnowLevel();
-  const tabs = isWinter ? [...TABS, WINTER_TAB] : TABS;
+  const { isSuperadmin, isChecking: isCheckingSuperadmin } = useIsSuperadmin();
+  const tabs = [
+    ...TABS,
+    ...(isWinter ? [WINTER_TAB] : []),
+    ...(isSuperadmin ? [RECO_TAB] : []),
+  ];
 
   const [profileForm, setProfileForm] = useState({
     name: "",
@@ -129,7 +139,9 @@ export default function SidebarApp() {
   // Открытая вкладка хранится в адресе (?tab=...), чтобы работали ссылки и «Назад»
   const tabParam = searchParams.get("tab");
   const activePage =
-    TAB_IDS.includes(tabParam) && (tabParam !== "winter" || isWinter)
+    TAB_IDS.includes(tabParam) &&
+    (tabParam !== "winter" || isWinter) &&
+    (tabParam !== "reco" || isSuperadmin || isCheckingSuperadmin)
       ? tabParam
       : "profile";
 
@@ -211,7 +223,9 @@ export default function SidebarApp() {
     );
   }
 
-  const activeTab = tabs.find((tab) => tab.id === activePage) || TABS[0];
+  const activeTab =
+    tabs.find((tab) => tab.id === activePage) ||
+    (activePage === RECO_TAB.id ? RECO_TAB : TABS[0]);
   const fullName = [profile?.name, profile?.surname].filter(Boolean).join(" ");
 
   const renderProfileForm = () =>
@@ -428,6 +442,15 @@ export default function SidebarApp() {
         return <DealerTab profile={profile} />;
       case "winter":
         return renderWinter();
+      case "reco":
+        return isSuperadmin ? (
+          <RecoTab />
+        ) : (
+          <div className={styles.loadingRow}>
+            <Loader2 className={styles.spin} size={20} />
+            {t("profile.loading")}
+          </div>
+        );
       default:
         return null;
     }
