@@ -1,14 +1,12 @@
+import { pageMeta } from "@/lib/seo/meta";
 import DataNetworks from "@/components/solution/pages/DataNetworks";
 
-export const metadata = {
-  title: "Сети и системы передачи данных — Байтех",
+export const metadata = pageMeta({
+  path: "/solution/infrastruktura/seti-peredachi-dannyh",
+  title: "Сети и системы передачи данных в Бишкеке — монтаж под ключ",
   description:
     "Создаём надёжные сети передачи данных для бесперебойной связи и управления предприятием",
-  alternates: {
-    canonical:
-      "https://baitech.kg/solution/infrastruktura/seti-peredachi-dannyh",
-  },
-};
+});
 
 export default function Page() {
   return <DataNetworks />;

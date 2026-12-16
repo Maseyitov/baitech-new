@@ -6,7 +6,7 @@
 const PUBLIC_API = (process.env.NEXT_PUBLIC_API_URL || "https://baitech.kg").replace(/\/$/, "");
 const INTERNAL_API = (process.env.INTERNAL_API_URL || "http://web:9000").replace(/\/$/, "");
 
-export async function getServerJSON(path, { revalidate = 3600 } = {}) {
+async function fetchServerJSON(path, revalidate) {
   const sources = [
     [`${INTERNAL_API}${path}`, { "x-forwarded-proto": "https" }],
     [`${PUBLIC_API}${path}`, {}],
@@ -18,9 +18,18 @@ export async function getServerJSON(path, { revalidate = 3600 } = {}) {
         next: { revalidate },
         signal: AbortSignal.timeout(4000),
       });
-      if (res.ok) return await res.json();
-      if (res.status === 404) return null;
+      if (res.ok) return { data: await res.json(), missing: false };
+      if (res.status === 404) return { data: null, missing: true };
     } catch {}
   }
-  return null;
+  return { data: null, missing: false };
+}
+
+export async function getServerJSON(path, { revalidate = 3600 } = {}) {
+  return (await fetchServerJSON(path, revalidate)).data;
+}
+
+// То же, но отличает «бэкенд ответил 404» (missing: true) от «бэкенд недоступен»
+export function getServerJSONOrMissing(path, { revalidate = 3600 } = {}) {
+  return fetchServerJSON(path, revalidate);
 }

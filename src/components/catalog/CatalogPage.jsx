@@ -928,7 +928,7 @@ function MobileFilterSheet({
   );
 }
 
-export default function CatalogPage() {
+export default function CatalogPage({ seoH1 = "" }) {
   const PRICE_MIN_LIMIT = 0;
   const DEFAULT_PRICE_MAX_LIMIT = 200000;
   const PRICE_STEP = 1000;
@@ -1721,7 +1721,14 @@ export default function CatalogPage() {
 
   // Пока не загрузились категории, фильтр по категории посчитать нельзя
   if (isPoolLoading || (cat && isCategoriesLoading) || isMembersLoading) {
-    return <div className={styles.loader}>{tr.loading}</div>;
+    // H1 с сервера для поисковиков: визуально скрыт, после загрузки его
+    // заменяет видимый заголовок каталога
+    return (
+      <>
+        {seoH1 ? <h1 className="sr-only">{seoH1}</h1> : null}
+        <div className={styles.loader}>{tr.loading}</div>
+      </>
+    );
   }
 
   return (

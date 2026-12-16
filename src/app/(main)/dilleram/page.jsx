@@ -24,9 +24,9 @@ export default function Diller() {
     <div className="min-h-screen py-12 px-4">
       <div className="max-w-[1280px] mx-auto bg-white rounded-2xl shadow-lg p-6 md:p-10 text-[#2c3e50] font-sans">
 
-        <h2 className="text-[#0f3161] text-2xl font-semibold mb-4">
+        <h1 className="text-[#0f3161] text-2xl font-semibold mb-4">
           {t('diller.title')}
-        </h2>
+        </h1>
 
         <p className="text-sm md:text-base leading-relaxed mb-5 text-justify">
           {t('diller.description')}

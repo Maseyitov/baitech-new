@@ -1,13 +1,12 @@
+import { pageMeta } from "@/lib/seo/meta";
 import WirelessBroadband from "@/components/solution/pages/WirelessBroadband";
 
-export const metadata = {
-  title: "Беспроводной широкополосный доступ и радиорелейная линия — Байтех",
+export const metadata = pageMeta({
+  path: "/solution/infrastruktura/bshpd-i-rrl",
+  title: "Беспроводной широкополосный доступ и радиорелейная линия в Бишкеке",
   description:
     "Проектируем и реализуем высокоскоростные системы связи для удалённых объектов",
-  alternates: {
-    canonical: "https://baitech.kg/solution/infrastruktura/bshpd-i-rrl",
-  },
-};
+});
 
 export default function Page() {
   return <WirelessBroadband />;

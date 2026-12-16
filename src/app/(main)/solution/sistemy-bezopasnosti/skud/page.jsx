@@ -1,13 +1,12 @@
+import { pageMeta } from "@/lib/seo/meta";
 import AccessControl from "@/components/solution/pages/AccessControl";
 
-export const metadata = {
-  title: "СКУД — Байтех",
+export const metadata = pageMeta({
+  path: "/solution/sistemy-bezopasnosti/skud",
+  title: "СКУД в Бишкеке — проектирование и монтаж под ключ",
   description:
     "Программно-аппаратный комплекс для автоматического ограничения и регистрации входа-выхода людей и транспорта.",
-  alternates: {
-    canonical: "https://baitech.kg/solution/sistemy-bezopasnosti/skud",
-  },
-};
+});
 
 export default function Page() {
   return <AccessControl />;

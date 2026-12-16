@@ -1,14 +1,12 @@
+import { pageMeta } from "@/lib/seo/meta";
 import ControlMonitoring from "@/components/solution/pages/ControlMonitoring";
 
-export const metadata = {
-  title: "Мониторинг и контроль — Байтех",
+export const metadata = pageMeta({
+  path: "/solution/elektrooborudovanie/monitoring-i-kontrol",
+  title: "Мониторинг и контроль в Бишкеке — проектирование и монтаж под ключ",
   description:
     "Адресная система контроля и мониторинга Armtel для дистанционного управления, диагностики и контроля электрического оборудования.",
-  alternates: {
-    canonical:
-      "https://baitech.kg/solution/elektrooborudovanie/monitoring-i-kontrol",
-  },
-};
+});
 
 export default function Page() {
   return <ControlMonitoring />;

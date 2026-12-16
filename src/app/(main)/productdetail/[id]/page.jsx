@@ -1,15 +1,18 @@
 import ProductDetail from "@/components/product/ProductDetail";
 import React, { Suspense } from "react";
-import { getServerJSON } from "@/lib/api/server";
+import { notFound } from "next/navigation";
+import { getServerJSONOrMissing } from "@/lib/api/server";
 
 // generateStaticParams, метаданные и Schema.org — в ./layout.jsx
 
 export default async function Page({ params }) {
   const { id } = await params;
   // H1 для поисковиков: с бэкенда, сразу в HTML с сервера
-  const seo = await getServerJSON(
+  const { data: seo, missing } = await getServerJSONOrMissing(
     `/products/products/${encodeURIComponent(id)}/seo/`,
   );
+  // Товара нет на бэкенде — настоящая 404, а не пустая страница с кодом 200
+  if (missing) notFound();
   return (
     <Suspense fallback={<div className="loader"></div>}>
       <ProductDetail seoH1={seo?.h1 || ""} />

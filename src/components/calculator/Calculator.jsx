@@ -80,7 +80,7 @@ export default function Calculator() {
   return (
     <div className="calculator">
       <div className="calculator__container container">
-        <h2 className="calculator__title">{t('calculator.title')}</h2>
+        <h1 className="calculator__title">{t('calculator.title')}</h1>
         <p className="calculator__subtitle">{t('calculator.subtitle')}</p>
 
         <div className="calculator__body">
