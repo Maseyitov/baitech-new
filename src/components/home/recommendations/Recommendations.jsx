@@ -9,6 +9,8 @@ import "swiper/css/navigation";
 import "./recommendations.scss";
 import Card from "../../ui/card/Card";
 import { useProducts } from "@/lib/products/hooks/hooks";
+import { useQuery } from "@tanstack/react-query";
+import { productApi } from "@/lib/products/api/useProducts";
 import { useTranslation } from "react-i18next";
 import { IoChevronBackOutline, IoChevronForwardOutline } from "react-icons/io5";
 import Link from "next/link";
@@ -28,6 +30,22 @@ const findCategoryById = (nodes, id) => {
   }
   return null;
 };
+
+// id категории и всех её подкатегорий (у товара указана самая глубокая)
+const collectIds = (node, ids = new Set()) => {
+  if (!node) return ids;
+  ids.add(node.id);
+  for (const child of node.subcategories || []) collectIds(child, ids);
+  return ids;
+};
+
+const findTopByName = (nodes, name) => {
+  const contains = (node) =>
+    node?.name === name || (node?.subcategories || []).some(contains);
+  return (nodes || []).find(contains) || null;
+};
+
+const RECOMMENDED_LIMIT = 12;
 
 const hasImage = (product) =>
   Boolean(product?.existing_images?.length || product?.image);
@@ -59,24 +77,43 @@ export function Recommendations({ categoryName }) {
 
   const {
     products = [],
-    isLoading,
+    isLoading: isCategoryLoading,
     isError,
   } = useProducts({ category: recommendCategory });
+
+  // ★-товары, отмеченные менеджером в админке (без добивки новыми)
+  const { data: starred = [], isLoading: isStarredLoading } = useQuery({
+    queryKey: ["products", "recommended", "starred"],
+    queryFn: () => productApi.getRecommended({ limit: 48, fill: 0 }),
+    retry: false,
+  });
+  const isLoading = isCategoryLoading || isStarredLoading;
+
+  // Раздел главной (Видеонаблюдение / Комплектующие ПК) со всеми подкатегориями
+  const sectionIds = useMemo(
+    () => collectIds(findTopByName(categories, categoryName)),
+    [categories, categoryName],
+  );
+
   const prevRef = useRef(null);
   const nextRef = useRef(null);
 
-  // Сначала товары в наличии и с фото — рекомендации выглядят живее
-  const recommendedProducts = useMemo(
-    () =>
-      [...products]
-        .sort(
-          (a, b) =>
-            (a.is_available === false) - (b.is_available === false) ||
-            hasImage(b) - hasImage(a),
-        )
-        .slice(0, 10),
-    [products],
-  );
+  // Сначала ★ этого раздела в порядке бэкенда, затем добивка товарами
+  // раздела: ★, в наличии, с фото. Скрытые и «не рекомендуемые» бэкенд
+  // сам не отдаёт.
+  const recommendedProducts = useMemo(() => {
+    const starredHere = starred.filter((p) => sectionIds.has(p.category));
+    const filler = [...products].sort(
+      (a, b) =>
+        Boolean(b.is_recommended) - Boolean(a.is_recommended) ||
+        (a.is_available === false) - (b.is_available === false) ||
+        hasImage(b) - hasImage(a),
+    );
+    const seen = new Set();
+    return [...starredHere, ...filler]
+      .filter((p) => p?.id != null && !seen.has(p.id) && seen.add(p.id))
+      .slice(0, RECOMMENDED_LIMIT);
+  }, [starred, sectionIds, products]);
 
   if (isError) {
     return (
