@@ -31,6 +31,15 @@ const hasSearch = async (searchParams) => {
   return Boolean(String(params?.query || '').trim())
 }
 
+// 1 товар, 2 товара, 5 товаров
+const productsWord = (n) => {
+  const mod10 = n % 10
+  const mod100 = n % 100
+  if (mod10 === 1 && mod100 !== 11) return 'товар'
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'товара'
+  return 'товаров'
+}
+
 const categoryUrl = (c) => `${SITE_URL}/catalog/?category=${encodeURIComponent(c.name)}`
 
 // SEO категории: meta_title, meta_description, seo_text с бэкенда, а если они
@@ -59,7 +68,7 @@ export async function generateMetadata({ searchParams }) {
   const title = category.meta_title || `${category.name} — купить в Бишкеке`
   const description =
     category.meta_description ||
-    `${category.name} в Бишкеке${count ? `: ${count} товаров` : ''} в каталоге Байтех. Цены, наличие и доставка по Кыргызстану.`
+    `${category.name} в Бишкеке${count ? `: ${count} ${productsWord(count)}` : ''} в каталоге Байтех. Цены, наличие и доставка по Кыргызстану.`
   const meta = pageMeta({ path: '/catalog', title, description })
   const url = categoryUrl(category)
   return {
