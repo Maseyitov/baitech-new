@@ -14,7 +14,9 @@ const MAX_PAGES = 25;
 export const recoApi = {
   // 200 — суперадмин, 401/403 — нет. Заодно счётчики
   stats: async () => {
-    const { data } = await $api.get("products/admin/reco/stats/");
+    const { data } = await $api.get("products/admin/reco/stats/", {
+      _keepAuth: true,
+    });
     return data;
   },
 

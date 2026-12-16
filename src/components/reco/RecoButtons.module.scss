@@ -69,12 +69,12 @@ $navy: #0e2e5b;
     border-color 0.2s ease,
     color 0.2s ease;
 
-  &:hover:not(:disabled) {
+  &:hover:not([aria-disabled="true"]) {
     border-color: #1e3a8a;
     color: #1e3a8a;
   }
 
-  &:disabled {
+  &[aria-disabled="true"] {
     cursor: default;
     opacity: 0.55;
   }
@@ -131,13 +131,13 @@ $navy: #0e2e5b;
   border-color: $amber;
   color: $amber;
 
-  &:hover:not(:disabled) {
+  &:hover:not([aria-disabled="true"]) {
     border-color: $amber;
     color: #d99a00;
   }
 }
 
-.ibtnHide:hover:not(:disabled) {
+.ibtnHide:hover:not([aria-disabled="true"]) {
   border-color: $red;
   color: $red;
 }
@@ -147,7 +147,7 @@ $navy: #0e2e5b;
   border-color: $navy;
   color: #fff;
 
-  &:hover:not(:disabled) {
+  &:hover:not([aria-disabled="true"]) {
     border-color: $navy;
     color: #fff;
   }
@@ -203,7 +203,7 @@ $navy: #0e2e5b;
     text-overflow: ellipsis;
   }
 
-  &:disabled {
+  &[aria-disabled="true"] {
     cursor: default;
     opacity: 0.55;
   }
@@ -228,7 +228,7 @@ $navy: #0e2e5b;
   color: $red;
   border-color: rgba(229, 72, 77, 0.45);
 
-  &:hover:not(:disabled) {
+  &:hover:not([aria-disabled="true"]) {
     background: #fdecec;
   }
 }
@@ -332,7 +332,7 @@ $navy: #0e2e5b;
     color: #ff6b70;
     border-color: rgba(229, 72, 77, 0.45);
 
-    &:hover:not(:disabled) {
+    &:hover:not([aria-disabled="true"]) {
       background: #2a1416;
     }
   }

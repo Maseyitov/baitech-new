@@ -128,7 +128,12 @@ $api.interceptors.response.use(
   (error) => {
     const config = error.config;
 
-    if (error.response?.status === 401 && typeof window !== "undefined") {
+    // _keepAuth: 401 здесь значит «нет прав», а не «токен протух» — не выходим
+    if (
+      error.response?.status === 401 &&
+      typeof window !== "undefined" &&
+      !config?._keepAuth
+    ) {
       clearAuthTokens();
       window.dispatchEvent(new Event("authChange"));
 

@@ -24,7 +24,7 @@ const useDetailMode = (product, enabled) => {
   const { data } = useQuery({
     queryKey: ["reco", "item", id],
     queryFn: async () => {
-      const res = await recoApi.list({ mode: "all", q: String(id), pageSize: 50 });
+      const res = await recoApi.list({ mode: "all", q: String(id), pageSize: 200 });
       const rows = Array.isArray(res?.results) ? res.results : [];
       return rows.find((row) => String(row.id) === String(id)) || null;
     },
@@ -74,8 +74,10 @@ export default function RecoButtons({ product, variant = "card" }) {
     setBusy(false);
   };
 
+  // Не disabled: клик по выключенной кнопке иначе уходит в ссылку карточки
   const onStar = (event) => {
     stop(event);
+    if (isHidden) return;
     run(isTop ? RECO_NORMAL : RECO_TOP);
   };
   const onHide = (event) => {
@@ -117,7 +119,7 @@ export default function RecoButtons({ product, variant = "card" }) {
           type="button"
           className={`${styles.pbtn} ${isTop ? styles.pbtnTop : ""}`}
           onClick={onStar}
-          disabled={busy || isHidden}
+          aria-disabled={busy || isHidden}
           aria-pressed={isTop}
           title={starTitle}
         >
@@ -128,7 +130,7 @@ export default function RecoButtons({ product, variant = "card" }) {
           type="button"
           className={`${styles.pbtn} ${isHidden ? styles.pbtnBack : styles.pbtnHide}`}
           onClick={onHide}
-          disabled={busy}
+          aria-disabled={busy}
         >
           {hideIcon}
           <span>{hideLabel}</span>
@@ -145,7 +147,7 @@ export default function RecoButtons({ product, variant = "card" }) {
         type="button"
         className={`${styles.ibtn} ${isTop ? styles.ibtnTop : ""}`}
         onClick={onStar}
-        disabled={busy || isHidden}
+        aria-disabled={busy || isHidden}
         aria-pressed={isTop}
         aria-label={starTitle}
         title={starTitle}
@@ -156,7 +158,7 @@ export default function RecoButtons({ product, variant = "card" }) {
         type="button"
         className={`${styles.ibtn} ${isHidden ? styles.ibtnBack : styles.ibtnHide}`}
         onClick={onHide}
-        disabled={busy}
+        aria-disabled={busy}
         aria-label={hideLabel}
         data-tip={hideLabel}
       >

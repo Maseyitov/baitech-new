@@ -400,6 +400,7 @@ $green: #16a34a;
   display: grid;
   place-items: center;
   overflow: hidden;
+  padding: 4px;
   border-radius: 10px;
   background: #fff;
   border: 1px solid #eef1f6;
@@ -754,7 +755,9 @@ $green: #16a34a;
     }
   }
 
+  // Фото как в карточках товара: всегда на белом
   .img {
+    background: #fff;
     border-color: #2a3345;
   }
 
