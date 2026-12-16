@@ -1,0 +1,359 @@
+$amber: #f5b301;
+$red: #e5484d;
+$navy: #0e2e5b;
+
+@keyframes recoIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes recoPop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.35) rotate(-8deg);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.pop {
+  animation: recoPop 0.45s ease;
+}
+
+// --- Иконки на фото товара (плитка и список) ---
+.stack {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  animation: recoIn 0.35s ease both;
+}
+
+// Плитка: сразу под глазком (он top:40px, 32px высотой)
+.stackCard {
+  top: 77px;
+  left: 5px;
+}
+
+// Список: правый верхний угол фото (слева — «В наличии»)
+.stackRow {
+  top: 8px;
+  right: 8px;
+}
+
+.ibtn {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid #d6deea;
+  border-radius: 8px;
+  background: #fff;
+  color: #102a43;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+
+  &:hover:not([aria-disabled="true"]) {
+    border-color: #1e3a8a;
+    color: #1e3a8a;
+  }
+
+  &[aria-disabled="true"] {
+    cursor: default;
+    opacity: 0.55;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #1463ff;
+    outline-offset: 2px;
+  }
+
+  // Подсказка справа от кнопки «Скрыть»
+  &[data-tip]::after {
+    content: attr(data-tip);
+    position: absolute;
+    left: calc(100% + 8px);
+    top: 50%;
+    transform: translate(-4px, -50%);
+    padding: 7px 9px;
+    border-radius: 7px;
+    background: $navy;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition:
+      opacity 0.15s ease,
+      transform 0.15s ease;
+  }
+
+  @media (hover: hover) {
+    &[data-tip]:hover::after {
+      opacity: 1;
+      transform: translate(0, -50%);
+    }
+  }
+}
+
+.stackRow .ibtn[data-tip]::after {
+  left: auto;
+  right: calc(100% + 8px);
+  transform: translate(4px, -50%);
+}
+
+@media (hover: hover) {
+  .stackRow .ibtn[data-tip]:hover::after {
+    transform: translate(0, -50%);
+  }
+}
+
+.ibtnTop {
+  background: #fff6db;
+  border-color: $amber;
+  color: $amber;
+
+  &:hover:not([aria-disabled="true"]) {
+    border-color: $amber;
+    color: #d99a00;
+  }
+}
+
+.ibtnHide:hover:not([aria-disabled="true"]) {
+  border-color: $red;
+  color: $red;
+}
+
+.ibtnBack {
+  background: $navy;
+  border-color: $navy;
+  color: #fff;
+
+  &:hover:not([aria-disabled="true"]) {
+    border-color: $navy;
+    color: #fff;
+  }
+}
+
+// --- Строка на странице товара ---
+.panel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px;
+  border: 1px dashed #b8c4d8;
+  border-radius: 12px;
+  background: #f1f5fd;
+  animation: recoIn 0.35s ease both;
+}
+
+.lock {
+  display: inline-flex;
+  padding: 0 4px;
+  color: #64748b;
+  flex: none;
+}
+
+.pbtn {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 38px;
+  padding: 0 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+  background: #fff;
+  color: #0f172a;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+
+  svg {
+    flex: none;
+  }
+
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &[aria-disabled="true"] {
+    cursor: default;
+    opacity: 0.55;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #1463ff;
+    outline-offset: 2px;
+  }
+}
+
+.pbtnTop {
+  background: #fff6db;
+  border-color: $amber;
+  color: #8a6100;
+
+  svg {
+    color: $amber;
+  }
+}
+
+.pbtnHide {
+  color: $red;
+  border-color: rgba(229, 72, 77, 0.45);
+
+  &:hover:not([aria-disabled="true"]) {
+    background: #fdecec;
+  }
+}
+
+.pbtnBack {
+  background: $navy;
+  border-color: $navy;
+  color: #fff;
+}
+
+// Планшет/телефон: в маленьком фото списка «В наличии» занимает верх —
+// кнопки уходят в правый нижний угол в ряд и чуть меньше
+@media (max-width: 768px) {
+  .stackRow {
+    top: auto;
+    bottom: 6px;
+    right: 6px;
+    flex-direction: row;
+    gap: 4px;
+
+    .ibtn {
+      width: 28px;
+      height: 28px;
+    }
+  }
+}
+
+@media (max-width: 600px) {
+  .lock {
+    display: none;
+  }
+}
+
+// --- Плашка «Товар скрыт» ---
+.banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 1280px;
+  margin: 0 auto 14px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: $red;
+  color: #fff;
+  font-size: 14px;
+  line-height: 1.4;
+  animation: recoIn 0.35s ease both;
+
+  svg {
+    flex: none;
+  }
+}
+
+// --- Тёмная тема ---
+:global(html[data-theme="dark"]) {
+  .ibtn {
+    background: #1b2333;
+    border-color: #334055;
+    color: #cfd6e1;
+  }
+
+  .ibtnTop {
+    background: #3a2e0a;
+    border-color: $amber;
+    color: #ffc61a;
+  }
+
+  .ibtnBack {
+    background: #1463ff;
+    border-color: #1463ff;
+    color: #fff;
+  }
+
+  .ibtn[data-tip]::after {
+    background: #1463ff;
+  }
+
+  .panel {
+    background: #151c28;
+    border-color: #34405a;
+  }
+
+  .lock {
+    color: #8b97ab;
+  }
+
+  .pbtn {
+    background: #1b2230;
+    border-color: #2a3345;
+    color: #e6ebf2;
+  }
+
+  .pbtnTop {
+    background: #3a2e0a;
+    border-color: $amber;
+    color: #ffd35a;
+  }
+
+  .pbtnHide {
+    background: #1b2230;
+    color: #ff6b70;
+    border-color: rgba(229, 72, 77, 0.45);
+
+    &:hover:not([aria-disabled="true"]) {
+      background: #2a1416;
+    }
+  }
+
+  .pbtnBack {
+    background: #1463ff;
+    border-color: #1463ff;
+    color: #fff;
+  }
+
+  .banner {
+    background: #c9383d;
+    color: #fff;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stack,
+  .panel,
+  .banner,
+  .pop {
+    animation: none;
+  }
+}

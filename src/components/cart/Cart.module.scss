@@ -1,3 +1,4 @@
+@use "./checkbox" as cb;
 @keyframes fadeUp {
   from {
     opacity: 0;
@@ -227,30 +228,118 @@ $border: #e5e9f0;
   user-select: none;
 
   input {
-    width: 18px;
-    height: 18px;
-    accent-color: $navy;
-    cursor: pointer;
+    @include cb.site-checkbox;
   }
 }
 
-.clearBtn {
+.toolbar {
+  flex-wrap: wrap;
+  transition: background-color 0.25s ease;
+}
+
+// Отмечены товары: панель подсвечивается и показывает действия для выбранных
+// Новый текст в строке («Выбрано N из M» / «Выбрать все») плавно появляется
+.toolbarLabel {
+  display: inline-block;
+  animation: cartLabelIn 0.25s ease;
+}
+
+@keyframes cartLabelIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes cartBtnOn {
+  0% {
+    transform: scale(0.94);
+  }
+  60% {
+    transform: scale(1.03);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.toolbarActive {
+  background: #f1f5fd;
+}
+
+.deleteSelectedBtn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  background: none;
-  border: none;
-  color: #9ca3af;
+  justify-content: center;
+  gap: 7px;
+  background: #e5484d;
+  color: #fff;
+  // Рамка есть всегда: высота кнопки (и строки) не меняется при выборе
+  border: 1px solid #e5484d;
+  border-radius: 9px;
+  padding: 7px 14px;
   font-size: 13px;
+  font-weight: 600;
   cursor: pointer;
-  transition: color 0.2s;
+  margin-left: auto;
+  white-space: nowrap;
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    border-color 0.2s;
+
+  &:not(:disabled) {
+    animation: cartBtnOn 0.3s ease;
+  }
 
   &:hover:not(:disabled) {
-    color: #e35845;
+    background: #d93d42;
+    border-color: #d93d42;
   }
+  // Ничего не выбрано — кнопка на месте, но неактивна
   &:disabled {
-    opacity: 0.5;
-    cursor: default;
+    background: transparent;
+    color: #9ca3af;
+    border: 1px solid #e5e7eb;
+    cursor: not-allowed;
+  }
+}
+
+:global(html[data-theme="dark"]) {
+  .toolbarActive {
+    background: #182238;
+  }
+  .deleteSelectedBtn:not(:disabled) {
+    background: #e5484d;
+    border-color: #e5484d;
+    color: #fff;
+  }
+  .deleteSelectedBtn:disabled {
+    background: transparent;
+    color: #556079;
+    border-color: #2a3345;
+  }
+}
+
+// Телефон: галочка и кнопка всегда в одну строку, без прыжков при выборе
+@media (max-width: 480px) {
+  .toolbar {
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+  .selectAll {
+    gap: 8px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .deleteSelectedBtn {
+    gap: 5px;
+    padding: 7px 10px;
+    font-size: 12px;
   }
 }
 
@@ -795,6 +884,8 @@ $border: #e5e9f0;
   .emptyIcon,
   .step,
   .toolbar,
+  .toolbarLabel,
+  .deleteSelectedBtn,
   .card,
   .summary,
   .smeta,

@@ -870,7 +870,8 @@
         "transactions": "Order payments",
         "bonuses": "Bonus balance and how to use it",
         "dealer": "Special prices for Baitech partners",
-        "winter": "Snow on the site: on/off and intensity"
+        "winter": "Snow on the site: on/off and intensity",
+        "reco": "Starred products appear in the “Recommended” block on the home page — the first 12 in each section. To add a product, tap ☆ on its card on the site."
       },
       "bonuses": {
         "balance": "Bonus balance",
@@ -964,6 +965,7 @@
       "transactions": "Transaction History",
       "bonuses": "Bonuses",
       "winter": "Snow",
+      "reco": "Recommendations",
       "logout": "Logout"
     },
     "myInfo": {
@@ -1328,6 +1330,8 @@
     "clearConfirm": "Remove all items from the cart?",
     "deleteSelected": "Delete selected",
     "deleteSelectedConfirm": "Remove selected items ({{count}}) from the cart?",
+    "selectedOf": "Selected {{count}} of {{total}}",
+    "selectToDelete": "Select the items you want to remove",
     "smeta": {
       "downloadExcel": "Download Excel",
       "excelError": "Could not download Excel. Please try again.",
@@ -4670,5 +4674,49 @@
     "cancel": "Cancel",
     "gotIt": "Got it",
     "delete": "Delete"
+  },
+  "reco": {
+    "inReco": "Recommended",
+    "recommend": "Recommend",
+    "addStar": "Add to recommendations",
+    "removeStar": "Remove from recommendations",
+    "hideFromSite": "Hide from site",
+    "unhide": "Show on site",
+    "hide": "Hide",
+    "onlySuperadmin": "Superadmin only",
+    "hideTitle": "Hide from the site?",
+    "hideText": "The product will disappear from the catalog, the home page and search. It can only be found by its exact article number.",
+    "hideManyText": "These products ({{count}}) will disappear from the catalog, the home page and search. They can only be found by exact article number.",
+    "toastTop": "★ Added to recommendations",
+    "toastTopMany": "★ Added to recommendations: {{count}}",
+    "toastHidden": "Product hidden from the site",
+    "toastHiddenMany": "Hidden from the site: {{count}}",
+    "toastNormal": "Done",
+    "toastNormalMany": "Done: {{count}}",
+    "error": "Could not save. Please try again",
+    "hiddenBannerTitle": "Product hidden from the site",
+    "hiddenBannerText": "— only you can see it. Customers will not find it in the catalog or search.",
+    "shortVideo": "Video",
+    "shortPc": "PC",
+    "other": "Other",
+    "hiddenTab": "Hidden",
+    "otherNote": "These products are in neither “Video surveillance” nor “PC components”, so they are not on the home page. They are shown first in their catalog categories.",
+    "hiddenNoteTitle": "Hidden products are not shown in the catalog, on the home page or in search.",
+    "hiddenNoteText": "They can only be found by exact article number. Use “Show” to bring one back.",
+    "searchToHide": "Find a product to hide: name, article, model",
+    "alreadyHidden": "Already hidden",
+    "nothingFound": "Nothing found",
+    "loadError": "Could not load the list. Please refresh the page.",
+    "emptyHidden": "No hidden products.",
+    "emptySection": "No products here yet. Tap ☆ on a product card on the site to recommend it.",
+    "selectAll": "Select all",
+    "returnShort": "Show",
+    "removeShort": "Remove",
+    "picked": "selected",
+    "cut": "Not shown on the home page — only the first {{count}} are shown",
+    "hiddenAt": "hidden {{date}}",
+    "today": "today, {{time}}",
+    "inStock": "in stock",
+    "outOfStock": "out of stock"
   }
 }
