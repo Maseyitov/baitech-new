@@ -512,6 +512,30 @@ const getIndex = (products, categoriesById, brandsById) => {
 //    0.1+ нечёткое совпадение (опечатка), через Fuse
 // Товар попадает в результат, только если найдены ВСЕ слова запроса.
 
+// Синоним ищем только целым словом с коротким окончанием: до 2 букв,
+// у длинных основ (от 8 букв) до 4 — «провод» находит «провода», но не
+// «проводная клавиатура»; «видеонаблюд» находит «видеонаблюдения»
+const synonymTail = (variant) => (variant.length >= 8 ? 4 : 2);
+// Позиция первого подходящего вхождения или -1
+const findSynonymWord = (haystack, variant) => {
+  let pos = haystack.indexOf(variant);
+  while (pos !== -1) {
+    if (haystack[pos - 1] === " ") {
+      const end = haystack.indexOf(" ", pos + variant.length);
+      const tail = (end === -1 ? haystack.length : end) - pos - variant.length;
+      if (tail <= synonymTail(variant)) return pos;
+    }
+    pos = haystack.indexOf(variant, pos + 1);
+  }
+  return -1;
+};
+
+// Слово только в категории или бренде, а не в названии — ниже в выдаче:
+// «кабель» сначала кабели, потом коннекторы из категории «Кабели и соединители»
+const OUTSIDE_NAME_PENALTY = 0.3;
+const placePenalty = (doc, pos) =>
+  pos > doc.name.length + 1 ? OUTSIDE_NAME_PENALTY : 0;
+
 const scoreToken = (index, token) => {
   const variants = getVariants(token);
   const scores = new Map();
@@ -523,17 +547,27 @@ const scoreToken = (index, token) => {
         best = -1;
         break;
       }
+      // Слово покупателя — частью слова (камер → камеры), синоним — строже
+      if (variant !== token) {
+        const synPos = findSynonymWord(doc.haystack, variant);
+        if (synPos === -1) continue;
+        const synScore = 0.02 + placePenalty(doc, synPos);
+        if (synScore < best) best = synScore;
+        continue;
+      }
       const pos = doc.haystack.indexOf(variant);
       if (pos === -1) continue;
-      const score = doc.haystack[pos - 1] === " " ? 0 : 0.05;
+      const score =
+        (doc.haystack[pos - 1] === " " ? 0 : 0.05) + placePenalty(doc, pos);
       if (score < best) best = score;
     }
     if (best !== Infinity) scores.set(doc, best);
   }
 
-  // Нечёткий поиск — только для слов от 3 букв, иначе слишком много мусора
+  // Нечёткий поиск (опечатки) — только по самому слову покупателя и только
+  // от 3 букв, без синонимов: иначе «провод» тянет «проводную клавиатуру»
   if (token.length >= 3) {
-    const pattern = variants.filter((v) => v.length >= 3).join(" | ");
+    const pattern = [token].filter((v) => v.length >= 3).join(" | ");
     if (pattern) {
       for (const result of index.fuse.search(pattern)) {
         if (!scores.has(result.item))

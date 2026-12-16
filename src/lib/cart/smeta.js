@@ -41,7 +41,13 @@ export const buildRow = (item, articles = {}, meterUnit = "м") => {
     productId: product.id ?? item.product_id ?? null,
     name: product.name || "-",
     article: product.article || item.article || articles[product.id] || "",
-    unit: getUnit(product, item) || (isMeterProduct(product) ? meterUnit : ""),
+    // Единица — по той же проверке, что и в корзине: патчкорд с ошибочным
+    // «m» с бэка в смете идёт штуками
+    unit: isMeterProduct(product)
+      ? meterUnit
+      : /^(м|m|метр)/i.test(getUnit(product, item))
+        ? ""
+        : getUnit(product, item),
     quantity,
     isBonusOnly,
     isNoPrice,

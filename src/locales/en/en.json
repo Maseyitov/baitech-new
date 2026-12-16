@@ -1326,6 +1326,8 @@
     "checkout": "Checkout",
     "clearAll": "Clear All",
     "clearConfirm": "Remove all items from the cart?",
+    "deleteSelected": "Delete selected",
+    "deleteSelectedConfirm": "Remove selected items ({{count}}) from the cart?",
     "smeta": {
       "downloadExcel": "Download Excel",
       "excelError": "Could not download Excel. Please try again.",
