@@ -25,7 +25,7 @@ function findCategoryPath(tree, matcher, trail = []) {
   return null;
 }
 
-function ProductDetail() {
+function ProductDetail({ seoH1 }) {
   const { t } = useTranslation();
   const { id } = useParams();
   const { categories } = useProducts({ withProducts: false });
@@ -88,7 +88,7 @@ function ProductDetail() {
       style={{ maxWidth: "1279px", margin: "0 auto", marginBottom: "50px" }}
     >
       <Breadcrumb items={items} />
-      <ProductCard productId={id} />
+      <ProductCard productId={id} seoH1={seoH1} />
 
       {/* Описание и Характеристики: закрыты по умолчанию,
           открытое на этом товаре запоминается */}

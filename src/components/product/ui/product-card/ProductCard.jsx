@@ -47,7 +47,7 @@ const buildWhatsAppLink = (whatsapp, phone, message) => {
   return null;
 };
 
-const ProductCard = ({ productId }) => {
+const ProductCard = ({ productId, seoH1 }) => {
   const [activeImage, setActiveImage] = useState(null);
   // Количество для корзины: штуки, а у кабеля — метры
   const [count, setCount] = useState(1);
@@ -199,7 +199,14 @@ const ProductCard = ({ productId }) => {
     }
   };
 
-  if (loading) return <div className="loader"></div>;
+  // Пока товар грузится, H1 с бэкенда скрыт визуально, но есть в HTML для поисковиков
+  if (loading)
+    return (
+      <>
+        {seoH1 ? <h1 className="sr-only">{seoH1}</h1> : null}
+        <div className="loader"></div>
+      </>
+    );
   if (!product)
     return (
       <div className="product text-center">{t("productCard.notFound")}</div>
