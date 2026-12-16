@@ -249,7 +249,7 @@ export default function Cart() {
                     onChange={(e) => handleSelectAll(e.target.checked)}
                   />
                   {hasSelection ? (
-                    <b>
+                    <b key={`sel-${selectedItems.length}`} className={styles.toolbarLabel}>
                       {t("cart.selectedOf", {
                         count: selectedItems.length,
                         total: items.length,
@@ -257,10 +257,10 @@ export default function Cart() {
                       })}
                     </b>
                   ) : (
-                    <>
+                    <span key="all" className={styles.toolbarLabel}>
                       {t("cart.selectAll", { defaultValue: "Выбрать все" })} (
                       {items.length})
-                    </>
+                    </span>
                   )}
                 </label>
 

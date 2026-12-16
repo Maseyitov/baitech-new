@@ -30,13 +30,29 @@ function SiteDialog({
     setTimeout(() => onDone(result), CLOSE_MS);
   };
 
-  // Фокус на главной кнопке, страница под окном не прокручивается
+  // Фокус на главной кнопке, страница под окном не прокручивается.
+  // Место под полосу прокрутки оставляем, чтобы страница не сдвигалась вбок.
   useEffect(() => {
     okRef.current?.focus();
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const root = document.documentElement;
+    const body = document.body;
+    const prev = {
+      overflow: body.style.overflow,
+      gutter: root.style.scrollbarGutter,
+      padding: body.style.paddingRight,
+    };
+    const scrollbar = window.innerWidth - root.clientWidth;
+    const hasGutter =
+      typeof CSS !== "undefined" && CSS.supports?.("scrollbar-gutter", "stable");
+    if (scrollbar > 0) {
+      if (hasGutter) root.style.scrollbarGutter = "stable";
+      else body.style.paddingRight = `${scrollbar}px`;
+    }
+    body.style.overflow = "hidden";
     return () => {
-      document.body.style.overflow = prev;
+      body.style.overflow = prev.overflow;
+      root.style.scrollbarGutter = prev.gutter;
+      body.style.paddingRight = prev.padding;
     };
   }, []);
 

@@ -238,6 +238,35 @@ $border: #e5e9f0;
 }
 
 // Отмечены товары: панель подсвечивается и показывает действия для выбранных
+// Новый текст в строке («Выбрано N из M» / «Выбрать все») плавно появляется
+.toolbarLabel {
+  display: inline-block;
+  animation: cartLabelIn 0.25s ease;
+}
+
+@keyframes cartLabelIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes cartBtnOn {
+  0% {
+    transform: scale(0.94);
+  }
+  60% {
+    transform: scale(1.03);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
 .toolbarActive {
   background: #f1f5fd;
 }
@@ -249,7 +278,8 @@ $border: #e5e9f0;
   gap: 7px;
   background: #e5484d;
   color: #fff;
-  border: none;
+  // Рамка есть всегда: высота кнопки (и строки) не меняется при выборе
+  border: 1px solid #e5484d;
   border-radius: 9px;
   padding: 7px 14px;
   font-size: 13px;
@@ -262,8 +292,13 @@ $border: #e5e9f0;
     color 0.2s,
     border-color 0.2s;
 
+  &:not(:disabled) {
+    animation: cartBtnOn 0.3s ease;
+  }
+
   &:hover:not(:disabled) {
     background: #d93d42;
+    border-color: #d93d42;
   }
   // Ничего не выбрано — кнопка на месте, но неактивна
   &:disabled {
@@ -280,6 +315,7 @@ $border: #e5e9f0;
   }
   .deleteSelectedBtn:not(:disabled) {
     background: #e5484d;
+    border-color: #e5484d;
     color: #fff;
   }
   .deleteSelectedBtn:disabled {
@@ -848,6 +884,8 @@ $border: #e5e9f0;
   .emptyIcon,
   .step,
   .toolbar,
+  .toolbarLabel,
+  .deleteSelectedBtn,
   .card,
   .summary,
   .smeta,
