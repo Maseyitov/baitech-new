@@ -69,6 +69,20 @@ export const getMeterInfo = (product) => {
   };
 };
 
+// Оптический кабель с бухтой (GYXTC8S, GYTA53…): по метрам от 50 м до
+// одной бухты, меньше 50 м не режем. Дроп-кабели без бухты — от 1 м.
+const OPTICAL = /оптич|optic|\bgy[a-z]{2}|\bgj[a-z]{2}|fttx/i;
+const OPTICAL_MIN_METERS = 50;
+const isOpticalRoll = (product) =>
+  OPTICAL.test(nameOf(product)) && !!getMeterInfo(product)?.roll;
+
+// Минимум в одной строке: с бэка (min_quantity) или 50 м у оптики с бухтой
+export const getMinQty = (product) => {
+  const fromBackend = positive(source(product)?.min_quantity);
+  if (fromBackend && isMeterProduct(product)) return fromBackend;
+  return isOpticalRoll(product) ? OPTICAL_MIN_METERS : 1;
+};
+
 // Максимум в одной строке корзины (метры или штуки)
 export const getMaxQty = (product) =>
   positive(source(product)?.max_quantity) ?? DEFAULT_MAX_QTY;
@@ -79,5 +93,15 @@ export const getCartRoll = (product) => {
   return roll && roll <= getMaxQty(product) ? roll : null;
 };
 
-// Сколько класть в корзину с карточки каталога: кабель — сразу бухту, остальное — 1 шт
-export const getStartQty = (product) => getCartRoll(product) ?? 1;
+// Максимум «по метрам» (не бухтами): у оптики — до одной бухты
+export const getMeterMax = (product) => {
+  const max = getMaxQty(product);
+  return isOpticalRoll(product)
+    ? Math.min(max, getMeterInfo(product).roll)
+    : max;
+};
+
+// Сколько класть в корзину с карточки каталога: кабель — сразу бухту,
+// остальное — минимум (1 шт / 1 м, у оптики без бухты в корзине — 50 м)
+export const getStartQty = (product) =>
+  getCartRoll(product) ?? getMinQty(product);

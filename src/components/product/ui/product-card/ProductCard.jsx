@@ -12,7 +12,12 @@ import {
   useDeleteCartItem,
   useUpdateCartItem,
 } from "@/lib/cart/hooks/hooks";
-import { getMaxQty, getMeterInfo } from "@/lib/cart/units";
+import {
+  getMaxQty,
+  getMeterInfo,
+  getMeterMax,
+  getMinQty,
+} from "@/lib/cart/units";
 import QuantityInput from "@/components/ui/quantity/QuantityInput";
 import { useSiteSettings } from "@/lib/settings/hook";
 import { useQuery } from "@tanstack/react-query";
@@ -92,6 +97,12 @@ const ProductCard = ({ productId, seoH1 }) => {
   if (cartItem !== syncedItem) {
     setSyncedItem(cartItem);
     if (cartItem?.quantity) setCount(cartItem.quantity);
+    // В корзине больше, чем можно взять по метрам (2 бухты оптики) — бухтами
+    if (
+      getMeterInfo(product)?.roll &&
+      cartItem?.quantity > getMeterMax(product)
+    )
+      setMode("roll");
   }
 
   // Новый товар — показываем его первое фото
@@ -123,11 +134,16 @@ const ProductCard = ({ productId, seoH1 }) => {
     : byRoll
       ? t("units.rollShort", { defaultValue: "бухт." })
       : meterShort;
+  // По метрам: от минимума (у оптики 50 м) до максимума (у оптики — бухта)
+  const minLine = meter ? getMinQty(product) : 1;
+  const meterMax = meter ? getMeterMax(product) : maxLine;
+  const qty =
+    meter && !byRoll ? Math.min(meterMax, Math.max(minLine, count)) : count;
   // В поле — бухты или метры/штуки; в корзину всегда уходят метры/штуки
-  const shownCount = byRoll ? Math.max(1, Math.round(count / roll)) : count;
+  const shownCount = byRoll ? Math.max(1, Math.round(qty / roll)) : qty;
   // Упёрлись в лимит (бухтами — сколько целых влезает)
   const maxQty = byRoll ? Math.floor(maxLine / roll) * roll : maxLine;
-  const atLimit = count >= maxQty;
+  const atLimit = qty >= maxQty;
   const setQuantity = (n) => {
     const next = byRoll ? n * roll : n;
     setCount(next);
@@ -142,9 +158,16 @@ const ProductCard = ({ productId, seoH1 }) => {
     if (next === "roll" && roll) {
       const rolls = Math.min(
         Math.floor(maxLine / roll),
-        Math.max(1, Math.round(count / roll)),
+        Math.max(1, Math.round(qty / roll)),
       );
       const meters = rolls * roll;
+      setCount(meters);
+      if (cartItem?.id && meters !== cartItem.quantity)
+        updateCart({ id: cartItem.id, quantity: meters });
+    }
+    // Метры: держим в пределах «от … до …» (у оптики 50–1000 м)
+    if (next === "m") {
+      const meters = Math.min(meterMax, Math.max(minLine, qty));
       setCount(meters);
       if (cartItem?.id && meters !== cartItem.quantity)
         updateCart({ id: cartItem.id, quantity: meters });
@@ -195,7 +218,7 @@ const ProductCard = ({ productId, seoH1 }) => {
     if (isInCart) {
       deleteFromCart(cartItem.id);
     } else {
-      addToCart({ product_id: product.id, quantity: count });
+      addToCart({ product_id: product.id, quantity: qty });
     }
   };
 
@@ -365,10 +388,9 @@ const ProductCard = ({ productId, seoH1 }) => {
                 <QuantityInput
                   className="counter"
                   value={shownCount}
+                  min={byRoll ? 1 : minLine}
                   max={
-                    byRoll
-                      ? Math.max(1, Math.floor(maxLine / roll))
-                      : maxLine
+                    byRoll ? Math.max(1, Math.floor(maxLine / roll)) : meterMax
                   }
                   onChange={setQuantity}
                   disabled={isUpdating}
@@ -388,26 +410,28 @@ const ProductCard = ({ productId, seoH1 }) => {
             </div>
             {meter && !byRoll && (
               <div className="product__quick">
-                {[50, 100, 200, 250].map((n) => (
-                  <button
-                    key={n}
-                    type="button"
-                    className={count === n ? "active" : ""}
-                    onClick={() => setQuantity(n)}
-                  >
-                    {n} {meterShort}
-                  </button>
-                ))}
+                {[50, 100, 200, 250]
+                  .filter((n) => n >= minLine && n <= meterMax)
+                  .map((n) => (
+                    <button
+                      key={n}
+                      type="button"
+                      className={qty === n ? "active" : ""}
+                      onClick={() => setQuantity(n)}
+                    >
+                      {n} {meterShort}
+                    </button>
+                  ))}
               </div>
             )}
             {/* Итог виден сразу (без выскакивания), сумма мягко «пульсирует» при изменении */}
             {unitPrice > 0 && (
               <p className="product__total">
                 {t("units.total", { defaultValue: "Итого" })}:{" "}
-                {meter ? `${count.toLocaleString("ru-RU")} ${meterShort} × ` : `${count} × `}
+                {meter ? `${qty.toLocaleString("ru-RU")} ${meterShort} × ` : `${qty} × `}
                 {unitPrice.toLocaleString("ru-RU")} ={" "}
-                <b key={count} className="product__sum">
-                  {(count * unitPrice).toLocaleString("ru-RU")}{" "}
+                <b key={qty} className="product__sum">
+                  {(qty * unitPrice).toLocaleString("ru-RU")}{" "}
                   {t("productCard.currency")}
                 </b>
               </p>

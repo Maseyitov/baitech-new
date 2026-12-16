@@ -8,7 +8,7 @@ import { useDeleteCartItem, useUpdateCartItem } from "@/lib/cart/hooks/hooks";
 import { useTranslation } from "react-i18next";
 import { getProductImage } from "@/lib/cart/api/guestOrder";
 import { getDealerPrice } from "@/lib/dealer/price";
-import { getMaxQty, isMeterProduct } from "@/lib/cart/units";
+import { getMaxQty, getMinQty, isMeterProduct } from "@/lib/cart/units";
 import QuantityInput from "@/components/ui/quantity/QuantityInput";
 
 export default function CartItem({ item, checked, onToggle, index = 0 }) {
@@ -26,7 +26,8 @@ export default function CartItem({ item, checked, onToggle, index = 0 }) {
   };
 
   const handleQuantity = (quantity) => {
-    if (quantity >= 1) updateItem({ id: item.id, quantity });
+    if (quantity >= Math.min(getMinQty(product), item.quantity || 1))
+      updateItem({ id: item.id, quantity });
   };
   // Кабель продаётся на метры: количество в метрах
   const unitLabel = isMeterProduct(product)
@@ -127,6 +128,7 @@ export default function CartItem({ item, checked, onToggle, index = 0 }) {
             <QuantityInput
               className={styles.counter}
               value={item.quantity}
+              min={Math.min(getMinQty(product), item.quantity || 1)}
               max={getMaxQty(product)}
               onChange={handleQuantity}
               disabled={isPending}
