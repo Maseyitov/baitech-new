@@ -1,15 +1,21 @@
+import { pageMeta } from "@/lib/seo/meta";
+import { JsonLd, solutionLd } from "@/lib/seo/jsonld";
 import SecurityAlarm from "@/components/solution/pages/SecurityAlarm";
 
-export const metadata = {
-  title: "Охранная сигнализация — Байтех",
+const SEO = {
+  path: "/solution/sistemy-bezopasnosti/okhrannaya-signalizatsiya",
+  title: "Охранная сигнализация в Бишкеке — проектирование и монтаж под ключ",
   description:
     "Комплекс технических средств для обнаружения проникновения на охраняемый объект и передачи извещения о тревоге.",
-  alternates: {
-    canonical:
-      "https://baitech.kg/solution/sistemy-bezopasnosti/okhrannaya-signalizatsiya",
-  },
 };
 
+export const metadata = pageMeta(SEO);
+
 export default function Page() {
-  return <SecurityAlarm />;
+  return (
+    <>
+      <JsonLd data={solutionLd(SEO)} />
+      <SecurityAlarm />
+    </>
+  );
 }

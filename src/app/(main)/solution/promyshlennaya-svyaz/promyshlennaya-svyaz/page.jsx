@@ -1,15 +1,21 @@
+import { pageMeta } from "@/lib/seo/meta";
+import { JsonLd, solutionLd } from "@/lib/seo/jsonld";
 import IndustrialComm from "@/components/solution/pages/IndustrialComm";
 
-export const metadata = {
-  title: "Промышленная связь — Байтех",
+const SEO = {
+  path: "/solution/promyshlennaya-svyaz/promyshlennaya-svyaz",
+  title: "Промышленная связь в Бишкеке — проектирование и монтаж под ключ",
   description:
     "Системы диспетчерской и оперативно-технологической связи на базе программно-аппаратного комплекса Armtel.",
-  alternates: {
-    canonical:
-      "https://baitech.kg/solution/promyshlennaya-svyaz/promyshlennaya-svyaz",
-  },
 };
 
+export const metadata = pageMeta(SEO);
+
 export default function Page() {
-  return <IndustrialComm />;
+  return (
+    <>
+      <JsonLd data={solutionLd(SEO)} />
+      <IndustrialComm />
+    </>
+  );
 }

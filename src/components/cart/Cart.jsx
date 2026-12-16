@@ -13,7 +13,11 @@ import {
 } from "lucide-react";
 import CartItem from "./cart-item/CartItem";
 import Link from "next/link";
-import { useCartSummary, useClearCart } from "@/lib/cart/hooks/hooks";
+import {
+  useCartSummary,
+  useClearCart,
+  useDeleteCartItems,
+} from "@/lib/cart/hooks/hooks";
 import { useTranslation } from "react-i18next";
 import { useState, useMemo, useSyncExternalStore } from "react";
 import CheckoutModal from "./CheckoutModal.jsx";
@@ -32,7 +36,9 @@ export default function Cart() {
   const { t } = useTranslation();
   const { data: summary, isLoading } = useCartSummary();
   const items = summary?.items ?? [];
-  const { mutate: clearCart, isPending } = useClearCart();
+  const { mutate: clearCart, isPending: isClearing } = useClearCart();
+  const { mutate: deleteItems, isPending: isDeleting } = useDeleteCartItems();
+  const isPending = isClearing || isDeleting;
   const [showCheckout, setShowCheckout] = useState(false);
   const [showSave, setShowSave] = useState(false);
   const [selectedIds, setSelectedIds] = useState([]);
@@ -86,6 +92,27 @@ export default function Cart() {
       clearCart();
       setSelectedIds([]);
     }
+  };
+
+  // Отмечены не все — удаляем только отмеченные
+  const deleteSelectedOnly =
+    selectedItems.length > 0 && selectedItems.length < items.length;
+
+  const handleDeleteSelected = async () => {
+    const ids = selectedItems.map((i) => i.id);
+    const ok = await siteConfirm({
+      text: t("cart.deleteSelectedConfirm", {
+        count: ids.length,
+        defaultValue: "Удалить выбранные товары ({{count}}) из корзины?",
+      }),
+      okText: t("dialog.delete", { defaultValue: "Удалить" }),
+      danger: true,
+    });
+    if (!ok) return;
+    deleteItems(ids, {
+      onSuccess: () =>
+        setSelectedIds((prev) => prev.filter((id) => !ids.includes(id))),
+    });
   };
 
   const meterUnit = t("units.meterShort", { defaultValue: "м" });
@@ -223,11 +250,15 @@ export default function Cart() {
                 <button
                   type="button"
                   className={styles.clearBtn}
-                  onClick={handleClear}
+                  onClick={
+                    deleteSelectedOnly ? handleDeleteSelected : handleClear
+                  }
                   disabled={isPending}
                 >
                   <Trash2 size={16} />
-                  {t("cart.clearAll")}
+                  {deleteSelectedOnly
+                    ? `${t("cart.deleteSelected", { defaultValue: "Удалить выбранные" })} (${selectedItems.length})`
+                    : t("cart.clearAll")}
                 </button>
               </div>
 

@@ -76,8 +76,17 @@ export const sortProducts = (products, sort, lang = "ru") => {
     }
   };
 
+  // По умолчанию («новинки») ★-товары из админки идут первыми, как на бэкенде;
+  // выбранная покупателем сортировка по цене или названию важнее ★
+  const starFirst = (a, b) =>
+    sort === DEFAULT_SORT
+      ? Boolean(b?.is_recommended) - Boolean(a?.is_recommended)
+      : 0;
+
   // При равенстве — сначала новые, чтобы порядок был стабильным
-  return [...list].sort((a, b) => compare(a, b) || byNewest(a, b));
+  return [...list].sort(
+    (a, b) => starFirst(a, b) || compare(a, b) || byNewest(a, b),
+  );
 };
 
 const parsePriceBound = (value) => {

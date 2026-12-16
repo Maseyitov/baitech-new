@@ -62,6 +62,22 @@ export const useDeleteCartItem = () => {
   });
 };
 
+// Удалить несколько строк корзины (отмеченные галочкой)
+export const useDeleteCartItems = () => {
+  const queryClient = useQueryClient();
+  const applyCart = useApplyCartResponse();
+
+  return useMutation({
+    mutationFn: async (ids) => {
+      let last = null;
+      for (const id of ids) last = await cart.deleteCartItem(id);
+      return last;
+    },
+    onSuccess: applyCart,
+    onSettled: () => queryClient.invalidateQueries({ queryKey: CART_KEY }),
+  });
+};
+
 export const useClearCart = () => {
   const queryClient = useQueryClient();
 

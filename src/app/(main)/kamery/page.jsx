@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { JsonLd, pageLd } from '@/lib/seo/jsonld';
 import s from '@/components/seo-landing/SeoLanding.module.css';
 
 export const metadata = {
@@ -11,11 +12,11 @@ export const metadata = {
     'уличная камера видеонаблюдения',
     'внутренняя камера видеонаблюдения',
   ],
-  alternates: { canonical: 'https://baitech.kg/kamery' },
+  alternates: { canonical: 'https://baitech.kg/kamery/' },
   openGraph: {
     title: 'Купить камеры видеонаблюдения в Бишкеке',
     description: 'Широкий выбор камер для дома, офиса и бизнеса с установкой под ключ.',
-    url: 'https://baitech.kg/kamery',
+    url: 'https://baitech.kg/kamery/',
     siteName: 'Baitech',
     locale: 'ru_KG',
     type: 'website',
@@ -25,6 +26,7 @@ export const metadata = {
 export default function CamerasLandingPage() {
   return (
     <main className={s.page}>
+      <JsonLd data={pageLd([{ name: 'Камеры', path: '/kamery' }])} />
       <nav className={s.crumbs}>
         <Link href="/">Главная</Link>
         {' / '}

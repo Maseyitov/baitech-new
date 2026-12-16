@@ -1,14 +1,21 @@
+import { pageMeta } from "@/lib/seo/meta";
+import { JsonLd, solutionLd } from "@/lib/seo/jsonld";
 import SoUsta from "@/components/solution/pages/SoUsta";
 
-export const metadata = {
-  title: "СО при УСТА — Байтех",
+const SEO = {
+  path: "/solution/sistemy-bezopasnosti/so-pri-usta",
+  title: "СО при УСТА в Бишкеке — проектирование и монтаж под ключ",
   description:
     "Комплекс технических и программных средств для оперативного информирования людей об угрозе или факте совершения террористического акта.",
-  alternates: {
-    canonical: "https://baitech.kg/solution/sistemy-bezopasnosti/so-pri-usta",
-  },
 };
 
+export const metadata = pageMeta(SEO);
+
 export default function Page() {
-  return <SoUsta />;
+  return (
+    <>
+      <JsonLd data={solutionLd(SEO)} />
+      <SoUsta />
+    </>
+  );
 }

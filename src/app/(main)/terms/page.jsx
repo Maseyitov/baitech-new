@@ -1,11 +1,13 @@
+import { pageMeta } from "@/lib/seo/meta";
 import TermsOfUse from '@/components/info/terms/TermsOfUse'
 import React from 'react'
 
-export const metadata = {
-  title: 'Условия использования Baitech',
-  description: 'Ознакомьтесь с условиями использования сайта Baitech.kg, правилами работы с каталогом и покупками.',
-  alternates: { canonical: 'https://baitech.kg/terms' },
-}
+export const metadata = pageMeta({
+  path: "/terms",
+  title: "Условия использования сайта",
+  description:
+    "Условия использования сайта Baitech.kg: правила работы с каталогом, заказами и покупками.",
+});
 
 function page() {
   return (

@@ -1334,6 +1334,8 @@
     "checkout": "Буйрутма берүү",
     "clearAll": "Баарын өчүрүү",
     "clearConfirm": "Себеттеги бардык товарларды өчүрөсүзбү?",
+    "deleteSelected": "Тандалгандарды өчүрүү",
+    "deleteSelectedConfirm": "Тандалган товарларды ({{count}}) себеттен өчүрөсүзбү?",
     "smeta": {
       "downloadExcel": "Excel жүктөө",
       "excelError": "Excel жүктөлгөн жок. Кайра аракет кылыңыз.",

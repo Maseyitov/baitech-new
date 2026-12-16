@@ -13,7 +13,12 @@ import {
 import { useSiteSettings } from "@/lib/settings/hook";
 import { getDealerPrice } from "@/lib/dealer/price";
 import styles from "./CatalogRowCard.module.scss";
-import { getCartRoll, getMaxQty, isMeterProduct } from "@/lib/cart/units";
+import {
+  getCartRoll,
+  getMaxQty,
+  getMinQty,
+  isMeterProduct,
+} from "@/lib/cart/units";
 
 const HIGH_PRICE_LIMIT = 100000;
 const PRODUCT_PLACEHOLDER = "/product-placeholder.svg";
@@ -57,9 +62,11 @@ export default function CatalogRowCard({
   // Кабель: считаем в метрах, шаг — целая бухта; остальное — штуки
   const cartRoll = getCartRoll(product);
   const step = cartRoll ?? 1;
+  // Меньше минимума не продаём (у оптики без бухты в корзине — от 50 м)
+  const minQty = cartRoll ?? getMinQty(product);
   const maxLine = getMaxQty(product);
   const maxQty = cartRoll ? Math.floor(maxLine / cartRoll) * cartRoll : maxLine;
-  const [count, setCount] = useState(step);
+  const [count, setCount] = useState(minQty);
 
   const productId =
     product?.id ?? product?.pk ?? product?.product_id ?? product?.product?.id;
@@ -165,8 +172,8 @@ export default function CatalogRowCard({
     <div className={styles.counter}>
       <button
         type="button"
-        onClick={() => setCount((c) => Math.max(step, c - step))}
-        disabled={count <= step}
+        onClick={() => setCount((c) => Math.max(minQty, c - step))}
+        disabled={count <= minQty}
         aria-label="-"
       >
         −

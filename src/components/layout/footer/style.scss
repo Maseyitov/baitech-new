@@ -220,7 +220,8 @@ footer,
   width: 100%;
 }
 
-.footer__col h4 {
+.footer__col .footer__heading {
+  display: block;
   margin-top: 100px;
   font-size: 16px;
   font-weight: 400;
@@ -332,7 +333,7 @@ footer,
   }
 }
 
-.footer__accordion-header h4 {
+.footer__accordion-header .footer__heading {
   margin: 0 !important;
   line-height: 1.2;
 }
@@ -386,7 +387,7 @@ footer,
     margin-top: 0px;
   }
 
-  .footer__col h4 {
+  .footer__col .footer__heading {
     margin-top: 100px;
   }
 }
@@ -429,7 +430,7 @@ footer,
     height: 240px;
   }
 
-  .footer__col h4 {
+  .footer__col .footer__heading {
     margin-top: 0 !important;
     font-size: 17px;
   }

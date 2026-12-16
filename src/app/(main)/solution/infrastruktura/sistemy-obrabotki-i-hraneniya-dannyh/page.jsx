@@ -1,15 +1,21 @@
+import { pageMeta } from "@/lib/seo/meta";
+import { JsonLd, solutionLd } from "@/lib/seo/jsonld";
 import DataStorage from "@/components/solution/pages/DataStorage";
 
-export const metadata = {
-  title: "Системы обработки и хранения данных — Байтех",
+const SEO = {
+  path: "/solution/infrastruktura/sistemy-obrabotki-i-hraneniya-dannyh",
+  title: "Системы обработки и хранения данных в Бишкеке — монтаж под ключ",
   description:
     "Создаём надёжные системы обработки и хранения данных для бесперебойного доступа к информации с промышленного и сетевого оборудования",
-  alternates: {
-    canonical:
-      "https://baitech.kg/solution/infrastruktura/sistemy-obrabotki-i-hraneniya-dannyh",
-  },
 };
 
+export const metadata = pageMeta(SEO);
+
 export default function Page() {
-  return <DataStorage />;
+  return (
+    <>
+      <JsonLd data={solutionLd(SEO)} />
+      <DataStorage />
+    </>
+  );
 }

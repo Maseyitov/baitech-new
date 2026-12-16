@@ -32,6 +32,7 @@ const toSearchItem = (p) => ({
   brand: p.brand,
   category: p.category,
   is_available: p.is_available,
+  is_recommended: p.is_recommended, // ★ «Рекомендуем» из админки
   // Единицы продажи: "m" — на метры (кабель), "pcs" — штуки; бухта; лимит в корзине
   unit: p.unit,
   roll_length: p.roll_length,
@@ -95,6 +96,15 @@ export const productApi = {
       params: { q: query },
     });
     return data;
+  },
+
+  // Рекомендованные (★) товары, порядок задаёт бэкенд. fill=0 — только ★,
+  // без добивки новыми товарами
+  getRecommended: async ({ limit = 12, fill = 1 } = {}) => {
+    const { data } = await apiClient.get("products/recommended/", {
+      params: { limit, fill },
+    });
+    return normalizeListResponse(data);
   },
 
   getAll: async (params = {}) => {
