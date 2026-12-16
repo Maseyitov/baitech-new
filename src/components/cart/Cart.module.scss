@@ -1,3 +1,4 @@
+@use "./checkbox" as cb;
 @keyframes fadeUp {
   from {
     opacity: 0;
@@ -227,25 +228,18 @@ $border: #e5e9f0;
   user-select: none;
 
   input {
-    width: 18px;
-    height: 18px;
-    accent-color: $navy;
-    cursor: pointer;
+    @include cb.site-checkbox;
   }
 }
 
 .toolbar {
   flex-wrap: wrap;
-  border: 1px solid transparent;
-  transition:
-    background-color 0.25s ease,
-    border-color 0.25s ease;
+  transition: background-color 0.25s ease;
 }
 
 // Отмечены товары: панель подсвечивается и показывает действия для выбранных
 .toolbarActive {
-  background: #eef4ff;
-  border-color: #3b82f6;
+  background: #f1f5fd;
 }
 
 .deleteSelectedBtn {
@@ -282,8 +276,7 @@ $border: #e5e9f0;
 
 :global(html[data-theme="dark"]) {
   .toolbarActive {
-    background: #15213b;
-    border-color: #1463ff;
+    background: #182238;
   }
   .deleteSelectedBtn:not(:disabled) {
     background: #e5484d;

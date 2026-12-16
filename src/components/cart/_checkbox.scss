@@ -1,0 +1,71 @@
+// Галочка корзины в стиле сайта: крупная, скруглённая, с плавной отметкой.
+// Подходит для обычного и промежуточного (indeterminate) состояния.
+@mixin site-checkbox($size: 22px) {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  width: $size;
+  height: $size;
+  margin: 0;
+  border: 2px solid #c3cbd8;
+  border-radius: 7px;
+  background: #fff;
+  display: inline-grid;
+  place-content: center;
+  cursor: pointer;
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+
+  // Отметка — SVG-картинка. Цвет в ней записан как %23ffffff, а не white:
+  // слово white перекрашивает автоматическая тёмная тема
+  &::before {
+    content: "";
+    width: 12px;
+    height: 12px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6.3l2.6 2.6L10 3.4' fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+    transform: scale(0);
+    transition: transform 0.18s ease;
+  }
+
+  &:hover {
+    border-color: #0e2e5b;
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(20, 99, 255, 0.35);
+  }
+
+  &:checked,
+  &:indeterminate {
+    background: #0e2e5b;
+    border-color: #0e2e5b;
+  }
+
+  &:checked::before {
+    transform: scale(1);
+  }
+
+  &:indeterminate::before {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6h7' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E");
+    transform: scale(1);
+  }
+
+  :global(html[data-theme="dark"]) & {
+    background: transparent;
+    border-color: #3a4558;
+
+    &:hover {
+      border-color: #6ea2ff;
+    }
+
+    &:checked,
+    &:indeterminate {
+      background: #1463ff;
+      border-color: #1463ff;
+    }
+  }
+}

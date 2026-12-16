@@ -1,3 +1,4 @@
+@use "../checkbox" as cb;
 .cartWrapper {
   padding: 40px 0;
   background: #f8f9fa;
@@ -190,7 +191,6 @@
     color: #6b7280;
   }
 
-  .checkbox { width: 20px; height: 20px; cursor: pointer; }
 }
 
 .btnPrimary {
@@ -239,4 +239,15 @@
   }
 
   .unitPrice { font-size: 12px; white-space: nowrap; }
+}
+
+.selectBox {
+  display: flex;
+  align-items: flex-start;
+  padding-top: 2px;
+  cursor: pointer;
+}
+
+.checkbox {
+  @include cb.site-checkbox;
 }
