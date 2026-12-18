@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import { pageMeta } from "@/lib/seo/meta";
 import { JsonLd, solutionLd } from "@/lib/seo/jsonld";
 import { solutionsData } from "@/lib/solution/data";
@@ -22,9 +23,11 @@ export async function generateMetadata({ params }) {
 export default async function Layout({ children, params }) {
   const { id } = await params;
   const seo = sectionSeo(id);
+  // Нет такого раздела — честный 404, а не пустая страница с кодом 200
+  if (!seo) notFound();
   return (
     <>
-      {seo ? <JsonLd data={solutionLd(seo)} /> : null}
+      <JsonLd data={solutionLd(seo)} />
       {children}
     </>
   );

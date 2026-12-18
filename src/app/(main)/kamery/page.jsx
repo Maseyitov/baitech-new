@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { JsonLd, pageLd } from '@/lib/seo/jsonld';
+import { OG_IMAGE } from '@/lib/seo/meta';
 import s from '@/components/seo-landing/SeoLanding.module.css';
 
 export const metadata = {
@@ -20,7 +21,9 @@ export const metadata = {
     siteName: 'Baitech',
     locale: 'ru_KG',
     type: 'website',
+    images: [OG_IMAGE],
   },
+  twitter: { card: 'summary_large_image', images: [OG_IMAGE.url] },
 };
 
 export default function CamerasLandingPage() {
