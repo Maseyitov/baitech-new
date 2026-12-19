@@ -65,7 +65,11 @@ export async function generateMetadata({ searchParams }) {
   }
 
   const count = Number(category.available_count ?? category.product_count) || 0
-  const title = category.meta_title || `${category.name} — купить в Бишкеке`
+  // «| Baitech.kg» добавляет шаблон layout — если бэк тоже его допишет, убираем
+  const ownTitle = String(category.meta_title || '')
+    .replace(/\s*[|—–-]\s*(baitech(\.kg)?|байтех)\s*$/i, '')
+    .trim()
+  const title = ownTitle || `${category.name} — купить в Бишкеке`
   const description =
     category.meta_description ||
     `${category.name} в Бишкеке${count ? `: ${count} ${productsWord(count)}` : ''} в каталоге Байтех. Цены, наличие и доставка по Кыргызстану.`
