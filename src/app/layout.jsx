@@ -1,4 +1,4 @@
-import { Geist, Geist_Mono, Sora } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import QueryProvider from "../providers/QueryProvider";
 import I18nProvider from "../providers/I18nProvider";
@@ -7,23 +7,13 @@ import WinterSnow from "../components/layout/winter-snow/WinterSnow";
 import ThemeGuard from "../components/layout/theme-guard/ThemeGuard";
 import { THEME_INIT_SCRIPT } from "../lib/theme/theme";
 
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
-// Основной шрифт сайта. Отдаётся с нашего домена: без запроса к Google, блокирующего отрисовку.
+// Sora (плавающие кнопки) лежит в проекте, а не качается с Google при сборке:
+// сбой Google Fonts больше не роняет билд. Файл переменный — толщины 400–800.
 // У Sora нет кириллицы, поэтому запасной шрифт — обычный sans-serif без подгонки размеров.
-const sora = Sora({
+const sora = localFont({
+  src: "./fonts/sora-latin.woff2",
   variable: "--font-sora",
-  subsets: ["latin", "latin-ext"],
-  weight: ["400", "500", "600"],
+  weight: "400 800",
   display: "swap",
   fallback: ["sans-serif"],
   adjustFontFallback: false,
@@ -173,7 +163,7 @@ const siteJsonLd = {
 export default function RootLayout({ children }) {
   return (
     <html lang="ru" suppressHydrationWarning>
-      <body className={`${geistSans.variable} ${geistMono.variable} ${sora.variable}`}>
+      <body className={sora.variable}>
         {/* Тема — первым делом в <body>, а не в <head>: в <head> скрипт ждёт
             загрузки CSS, и React успевал начать гидрацию недочитанной
             страницы (ошибка #418). Здесь он всё так же срабатывает до показа

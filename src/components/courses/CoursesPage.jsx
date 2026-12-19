@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
-import { Inter } from "next/font/google";
+import localFont from "next/font/local";
 import "./styles/index.scss";
 
 import { motionAllowed } from "./utils";
@@ -19,7 +19,12 @@ import Dealer from "./components/Dealer";
 import FaqApply from "./components/FaqApply";
 
 // Шрифт Inter, как в прототипе. Подключается через Next.js — надёжнее, чем ссылка на Google Fonts в CSS
-const inter = Inter({ subsets: ["latin", "cyrillic"], weight: ["400", "500", "600", "700", "800"], display: "swap" });
+// Inter лежит в проекте (латиница + кириллица, толщины 100–900) — сборка не зависит от Google Fonts
+const inter = localFont({
+  src: "../../app/fonts/inter-latin-cyrillic.woff2",
+  weight: "100 900",
+  display: "swap",
+});
 
 export default function CoursesPage() {
   const rootRef = useRef(null);
