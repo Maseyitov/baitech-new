@@ -3,6 +3,8 @@ import { JsonLd, pageLd } from '@/lib/seo/jsonld';
 import { OG_IMAGE } from '@/lib/seo/meta';
 import s from '@/components/seo-landing/SeoLanding.module.css';
 
+const CAMERAS_URL = `/catalog?category=${encodeURIComponent('Видеонаблюдение')}`;
+
 export const metadata = {
   title: 'Купить камеры видеонаблюдения в Бишкеке',
   description: 'Купить камеры для дома, офиса и бизнеса в Бишкеке: IP-камеры, уличные камеры, внутренние модели и комплектующие для видеонаблюдения.',
@@ -46,7 +48,7 @@ export default function CamerasLandingPage() {
       </p>
 
       <div className={s.actions}>
-        <Link href="/catalog/cameras" className={s.btnPrimary}>
+        <Link href={CAMERAS_URL} className={s.btnPrimary}>
           Каталог камер
         </Link>
         <Link href="/videonablyudenie" className={s.btnSecondary}>

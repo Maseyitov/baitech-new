@@ -25,7 +25,8 @@ function findCategoryPath(tree, matcher, trail = []) {
   return null;
 }
 
-function ProductDetail({ seoH1 }) {
+// initial* — данные с сервера: видны сразу и поисковикам, и покупателю
+function ProductDetail({ seoH1, initialProduct, initialTrail, initialSimilar }) {
   const { t } = useTranslation();
   const { id } = useParams();
   const { categories } = useProducts({ withProducts: false });
@@ -36,6 +37,8 @@ function ProductDetail({ seoH1 }) {
     queryKey: ["product", id],
     queryFn: () => productApi.getById(id),
     enabled: !!id,
+    initialData: initialProduct ?? undefined,
+    initialDataUpdatedAt: 0,
   });
 
   // Путь категорий текущего товара (нужен и для крошек, и для похожих товаров)
@@ -47,11 +50,15 @@ function ProductDetail({ seoH1 }) {
     const catId = typeof cat === "object" ? cat?.id : cat;
     const catName = typeof cat === "object" ? cat?.name : cat;
 
-    return findCategoryPath(
-      categories,
-      (c) => c.id === catId || (catName && c.name === catName),
+    return (
+      findCategoryPath(
+        categories,
+        (c) => c.id === catId || (catName && c.name === catName),
+      ) ||
+      initialTrail ||
+      null
     );
-  }, [product, categories]);
+  }, [product, categories, initialTrail]);
 
   // Название категории товара — по нему ищем похожие товары
   const categoryName = useMemo(() => {
@@ -88,7 +95,11 @@ function ProductDetail({ seoH1 }) {
       style={{ maxWidth: "1279px", margin: "0 auto", marginBottom: "50px" }}
     >
       <Breadcrumb items={items} />
-      <ProductCard productId={id} seoH1={seoH1} />
+      <ProductCard
+        productId={id}
+        seoH1={seoH1}
+        initialProduct={initialProduct}
+      />
 
       {/* Описание и Характеристики: закрыты по умолчанию,
           открытое на этом товаре запоминается */}
@@ -102,7 +113,11 @@ function ProductDetail({ seoH1 }) {
         </>
       )}
 
-      <SimilarProducts categoryName={categoryName} currentProductId={id} />
+      <SimilarProducts
+        categoryName={categoryName}
+        currentProductId={id}
+        initialProducts={initialSimilar}
+      />
     </div>
   );
 }

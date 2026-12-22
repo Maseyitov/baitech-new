@@ -263,7 +263,7 @@ function Footer() {
           >
             <ul>
               <li>
-                <a href="/profile">{t("footer.client.account")}</a>
+                <Link href="/profile">{t("footer.client.account")}</Link>
               </li>
               <li>
                 <Link href="/profile?tab=orders">

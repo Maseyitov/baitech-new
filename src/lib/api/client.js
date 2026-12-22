@@ -1,4 +1,5 @@
 import axios from "axios";
+import { localize } from "./localize";
 
 const DIRECT_URL = process.env.NEXT_PUBLIC_API_URL || "https://baitech.kg/";
 
@@ -99,30 +100,7 @@ $api.interceptors.response.use(
       (typeof window !== "undefined" && localStorage.getItem("language")) ||
       "ru";
 
-    const translate = (obj) => {
-      if (Array.isArray(obj)) return obj.map(translate);
-      if (obj && typeof obj === "object") {
-        const newObj = {};
-        for (const key in obj) {
-          if (key.endsWith("_ru") || key.endsWith("_en") || key.endsWith("_ky"))
-            continue;
-
-          // name не трогаем — берём как есть
-          if (key === "name") {
-            newObj[key] = obj[key];
-            continue;
-          }
-
-          const translated =
-            obj[`${key}_${lang}`] ?? obj[`${key}_ru`] ?? obj[key];
-          newObj[key] = translate(translated);
-        }
-        return newObj;
-      }
-            return fixProxyUrl(obj);
-    };
-
-    response.data = translate(data);
+    response.data = localize(data, lang, fixProxyUrl);
     return response;
   },
   (error) => {

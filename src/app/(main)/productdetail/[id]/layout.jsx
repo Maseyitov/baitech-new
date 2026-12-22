@@ -1,6 +1,7 @@
 // SEO страницы товара: title, description, canonical, Open Graph и Schema.org
 // приходят с бэкенда (GET /products/products/<id>/seo/) и рендерятся на сервере.
-import { getServerJSON } from "@/lib/api/server";
+import { getServerJSON, getServerJSONOrMissing } from "@/lib/api/server";
+import { pageUrl } from "@/lib/seo/meta";
 
 export const dynamicParams = true;
 export const revalidate = 3600;
@@ -22,8 +23,19 @@ function productSeo(id) {
 
 export async function generateMetadata({ params }) {
   const { id } = await params;
-  const seo = await productSeo(id);
-  if (!seo) return { title: "Товар", robots: { index: false, follow: true } };
+  const { data: seo, missing } = await getServerJSONOrMissing(
+    `/products/products/${encodeURIComponent(id)}/seo/`,
+  );
+  if (!seo) {
+    // noindex — только если товара нет. Бэкенд просто не ответил — не просим
+    // Google выкинуть рабочую страницу из поиска.
+    return {
+      title: "Товар",
+      ...(missing
+        ? { robots: { index: false, follow: true } }
+        : { alternates: { canonical: pageUrl(`/productdetail/${id}`) } }),
+    };
+  }
 
   const images = seo.image
     ? [{ url: seo.image, alt: seo.h1 }]

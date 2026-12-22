@@ -13,11 +13,15 @@ import { IoChevronBack, IoChevronForward } from 'react-icons/io5';
 import Image from 'next/image';
 import { getSectionKeyByName } from '@/lib/catalog/sectionCategories';
 
-export function Banner({ categoryName }) {
+export function Banner({ categoryName, initialBanners }) {
   const [prevEl, setPrevEl] = useState(null);
   const [nextEl, setNextEl] = useState(null);
 
-  const { data: banners = [], isLoading, error } = useBanners('main');
+  // Пока браузер грузит баннеры — показываем те, что пришли с сервера
+  const { data, isLoading: isPending, error: loadError } = useBanners('main');
+  const banners = data ?? initialBanners ?? [];
+  const isLoading = isPending && !initialBanners;
+  const error = loadError && !initialBanners;
 
   const pageSection = categoryName ? getSectionKeyByName(categoryName) : null;
 

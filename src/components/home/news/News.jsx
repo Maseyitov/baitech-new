@@ -7,6 +7,7 @@ import "./style.scss";
 import { useBanner } from "@/lib/news/hooks/hooks";
 import { getNewsImages } from "@/lib/news/utils/getNewsImages";
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { IoChevronBackOutline, IoChevronForwardOutline } from "react-icons/io5";
@@ -25,11 +26,14 @@ const NewsSkeleton = () => (
   </div>
 );
 
-export function News() {
-  const { data, isLoading, error } = useBanner();
+// initialNews — новости с сервера: видны сразу, пока браузер грузит свежие
+export function News({ initialNews }) {
+  const { data, isLoading: isPending, error: loadError } = useBanner();
   const { t } = useTranslation();
   const router = useRouter();
-  const newsItems = data || [];
+  const isLoading = isPending && !initialNews;
+  const error = loadError && !initialNews;
+  const newsItems = data ?? initialNews ?? [];
   const shouldLoop = (isLoading ? 3 : newsItems.length) > 3;
 
   // Кнопки листания — в состоянии, чтобы Swiper получил их после отрисовки
@@ -143,7 +147,13 @@ export function News() {
 
                         <div className="px-2 h-[80px]">
                           <h3 className="text-[14px] lg:text-[20px] font-semibold text-[#1e293b] mb-2 leading-tight line-clamp-1">
-                            {title}
+                            {/* Обычная ссылка — чтобы новости находили поисковики */}
+                            <Link
+                              href={`/news/${item.id}`}
+                              onClick={(e) => e.stopPropagation()}
+                            >
+                              {title}
+                            </Link>
                           </h3>
                           <p className="text-[#64748b] text-[12px] lg:text-[16px] line-clamp-2">
                             {description}

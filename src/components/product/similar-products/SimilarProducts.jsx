@@ -7,10 +7,10 @@ import "swiper/css";
 import "swiper/css/navigation";
 import Card from "../../ui/card/Card";
 import { useProducts } from "@/lib/products/hooks/hooks";
+import { pickSimilar } from "@/lib/products/similar";
 import { useTranslation } from "react-i18next";
 import { IoChevronBackOutline, IoChevronForwardOutline } from "react-icons/io5";
 
-const MAX_ITEMS = 8;
 const DESKTOP_PER_VIEW = 4;
 
 // Круглые белые стрелки, как в «Рекомендациях» на главной
@@ -20,9 +20,6 @@ const NAV_CLASS =
   "border border-[#d7dfeb] bg-white text-[#0e2e5b] cursor-pointer " +
   "shadow-[0_6px_14px_rgba(14,46,91,0.12)] transition-colors duration-200 " +
   "hover:bg-[#0e2e5b] hover:text-white hover:border-[#0e2e5b]";
-
-const hasImage = (product) =>
-  Boolean(product?.existing_images?.length || product?.image);
 
 const CardSkeleton = () => (
   <div className="card-skeleton animate-pulse">
@@ -38,30 +35,40 @@ const CardSkeleton = () => (
  * Похожие товары на странице товара.
  * @param {string} categoryName — категория текущего товара
  * @param {number|string} currentProductId — id текущего товара (исключаем его)
+ * @param {object[]} initialProducts — готовый список с сервера, пока грузится свежий
  */
-export function SimilarProducts({ categoryName, currentProductId }) {
+export function SimilarProducts({
+  categoryName,
+  currentProductId,
+  initialProducts,
+}) {
   const { t } = useTranslation();
 
   const {
     products = [],
-    isLoading,
-    isError,
+    isLoading: isPending,
+    isError: isFailed,
   } = useProducts({
     category: categoryName || "",
   });
 
-  // Без текущего товара; сначала в наличии и с фото; максимум 8
+  const hasInitial = Boolean(initialProducts?.length);
+  const isLoading = isPending && !hasInitial;
+  const isError = isFailed && !hasInitial;
+
   const items = useMemo(
     () =>
-      products
-        .filter((p) => String(p.id) !== String(currentProductId))
-        .sort(
-          (a, b) =>
-            (a.is_available === false) - (b.is_available === false) ||
-            hasImage(b) - hasImage(a),
-        )
-        .slice(0, MAX_ITEMS),
-    [products, currentProductId],
+      hasInitial && (isPending || isFailed)
+        ? initialProducts
+        : pickSimilar(products, currentProductId),
+    [
+      hasInitial,
+      isPending,
+      isFailed,
+      initialProducts,
+      products,
+      currentProductId,
+    ],
   );
 
   // Минимум 1 товар — иначе блок не показываем

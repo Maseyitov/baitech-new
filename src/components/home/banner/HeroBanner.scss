@@ -94,6 +94,8 @@ $white: #fff;
 
   // Картинка 100% ширины, высота авто — задаётся из админки
   &__img {
+    // Место под баннер, пока фото грузится; потом — его настоящие пропорции
+    aspect-ratio: auto 3 / 1;
     display: block;
     width: 100% !important;
     height: auto !important;

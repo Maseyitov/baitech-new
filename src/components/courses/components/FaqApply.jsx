@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { WA_PHONE } from "../data";
@@ -311,7 +312,7 @@ export default function FaqApply() {
                   )}
                   <span className="small">
                     {A.consent[0]}
-                    <a href="/privacy/">{A.consent[1]}</a>
+                    <Link href="/privacy/">{A.consent[1]}</Link>
                     {A.consent[2]}
                   </span>
                 </form>

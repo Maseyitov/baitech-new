@@ -189,7 +189,7 @@ function Card({ product }) {
             {imageSrc ? (
               <Image
                 src={imageSrc}
-                alt={"product"}
+                alt={product?.name || "product"}
                 width={300}
                 height={300}
                 className="product-card__img"

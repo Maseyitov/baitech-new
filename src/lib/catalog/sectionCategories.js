@@ -1,6 +1,9 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
+import { getSectionKeyByName, normalize } from "./sectionKeys";
+
+export { getSectionKeyByName };
 
 const STORAGE_KEY = "lastSection";
 const DEFAULT_SECTION = "videoSurveillance";
@@ -35,36 +38,6 @@ const SECTION_ORDER = {
     ["аккумулятор", "batter"], // Аккумуляторы
     ["интерактив", "interactive", "интерактивдүү"], // Интерактивная панель
   ],
-};
-
-// Слова для определения раздела (те же, что в меню)
-const SECTION_MATCHERS = {
-  videoSurveillance: [
-    "видеонаблюд",
-    "камер",
-    "video surveillance",
-    "cctv",
-    "видеокөз",
-  ],
-  pcComponents: [
-    "компьютер",
-    "комплектующ",
-    "pc component",
-    "hardware",
-    "компьютердик",
-  ],
-};
-
-const normalize = (value) =>
-  String(value || "")
-    .toLowerCase()
-    .trim();
-
-export const getSectionKeyByName = (name) => {
-  const n = normalize(name);
-  return Object.keys(SECTION_MATCHERS).find((key) =>
-    SECTION_MATCHERS[key].some((word) => n.includes(word)),
-  );
 };
 
 const findTopCategory = (categoryName, categories) => {

@@ -1,4 +1,5 @@
 import HomeContent from '../../components/home/HomeContent';
+import { getHomeData } from '@/lib/seo/serverData';
 import '../globals.css'
 
 export const metadata = {
@@ -7,15 +8,23 @@ export const metadata = {
   alternates: { canonical: "https://baitech.kg" },
 };
 
-export default function Home() {
+// Сервер отдаёт раздел «Видеонаблюдение». Если покупатель в прошлый раз смотрел
+// «Комплектующие ПК», прячем серверную версию, пока браузер не покажет его раздел.
+const HOME_WAIT_SCRIPT = `try{if(localStorage.getItem("lastSection")==="pcComponents"&&!/[?&]category=/.test(location.search))document.documentElement.setAttribute("data-home-wait","")}catch(e){}`;
+
+export default async function Home({ searchParams }) {
+  const params = await searchParams;
+  const category = Array.isArray(params?.category) ? params.category[0] : params?.category;
+  const initial = await getHomeData(category);
   return (
     <>
+      <script dangerouslySetInnerHTML={{ __html: HOME_WAIT_SCRIPT }} />
       {/* Главный заголовок страницы для поисковиков и экранных дикторов.
           Визуально скрыт (sr-only), чтобы не менять дизайн главной. */}
       <h1 className="sr-only">
         Камеры видеонаблюдения и системы безопасности в Бишкеке — Байтех
       </h1>
-      <HomeContent />
+      <HomeContent initial={initial} />
     </>
   );
 }

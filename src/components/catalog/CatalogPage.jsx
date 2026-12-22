@@ -928,7 +928,69 @@ function MobileFilterSheet({
   );
 }
 
-export default function CatalogPage({ seoH1 = "" }) {
+// Каталог из данных сервера: виден сразу (и поисковикам), пока браузер грузит
+// полный список товаров с фильтрами. preview — { title, crumbs, tiles, products }
+function CatalogPreview({ preview, tr, onSelect }) {
+  return (
+    <div className={`${styles.catalogPage} container`}>
+      <nav className={styles.breadcrumbs}>
+        {[
+          { label: tr.home, href: "/" },
+          {
+            label: tr.catalog,
+            href: preview.crumbs.length > 0 ? "/catalog" : null,
+          },
+          ...preview.crumbs.map((name, i) => ({
+            label: name,
+            href:
+              i < preview.crumbs.length - 1
+                ? `/catalog?category=${encodeURIComponent(name)}`
+                : null,
+          })),
+        ].map((crumb, i) => (
+          <span key={i} className={styles.breadcrumbItem}>
+            {i > 0 && (
+              <ChevronRight size={14} className={styles.breadcrumbSep} />
+            )}
+            {crumb.href ? (
+              <Link href={crumb.href} className={styles.breadcrumbLink}>
+                {crumb.label}
+              </Link>
+            ) : (
+              <span className={styles.breadcrumbCurrent}>{crumb.label}</span>
+            )}
+          </span>
+        ))}
+      </nav>
+
+      <div className={`${styles.mobileFilterBar} ${styles.previewFilterBar}`} />
+
+      <div className={styles.layout}>
+        <aside className={`${styles.sidebar} ${styles.desktopOnly}`}>
+          <div className={styles.filterTitle}>{tr.filterTitle}</div>
+        </aside>
+
+        <main className={styles.main}>
+          <h1 className={styles.pageTitle}>{preview.title || tr.catalog}</h1>
+          <CategoryTiles
+            items={preview.tiles}
+            getImage={(category) => category.image}
+            onSelect={onSelect}
+            texts={tr}
+          />
+          <div className={`${styles.toolbar} ${styles.previewToolbar}`} />
+          <div className={`${styles.grid} ${styles.grid}`}>
+            {preview.products.map((p) => (
+              <Card key={p.id} product={p} />
+            ))}
+          </div>
+        </main>
+      </div>
+    </div>
+  );
+}
+
+export default function CatalogPage({ seoH1 = "", preview = null }) {
   const PRICE_MIN_LIMIT = 0;
   const DEFAULT_PRICE_MAX_LIMIT = 200000;
   const PRICE_STEP = 1000;
@@ -998,8 +1060,11 @@ export default function CatalogPage({ seoH1 = "" }) {
   // Все товары загружаются один раз (тот же список, что у поиска в шапке)
   // и кэшируются. Категория, бренд, сортировка, цена и страницы считаются
   // в браузере. ВАЖНО: сам список фильтры НЕ учитывает — фильтруем ниже.
-  const { data: poolProducts = [], isLoading: isPoolLoading } =
-    useSearchProductsPool();
+  const {
+    data: poolProducts = [],
+    isLoading: isPoolLoading,
+    isError: isPoolError,
+  } = useSearchProductsPool();
 
   // Выбранная категория: путь от корня и сам узел дерева
   const categoryTrail = useMemo(
@@ -1720,7 +1785,21 @@ export default function CatalogPage({ seoH1 = "" }) {
   };
 
   // Пока не загрузились категории, фильтр по категории посчитать нельзя
-  if (isPoolLoading || (cat && isCategoriesLoading) || isMembersLoading) {
+  const isLoading =
+    isPoolLoading || (cat && isCategoriesLoading) || isMembersLoading;
+  // Список с сервера — для чистой категории без поиска, фильтров и сортировки.
+  // Остаётся и тогда, когда полный список не загрузился (так бывает у Google:
+  // robots.txt закрывает от него адреса с page=).
+  if (
+    preview &&
+    preview.category === cat &&
+    (isLoading || (isPoolError && poolProducts.length === 0))
+  ) {
+    return (
+      <CatalogPreview preview={preview} tr={tr} onSelect={handleTileSelect} />
+    );
+  }
+  if (isLoading) {
     // H1 с сервера для поисковиков: визуально скрыт, после загрузки его
     // заменяет видимый заголовок каталога
     return (

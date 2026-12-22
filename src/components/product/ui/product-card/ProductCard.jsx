@@ -53,7 +53,7 @@ const buildWhatsAppLink = (whatsapp, phone, message) => {
   return null;
 };
 
-const ProductCard = ({ productId, seoH1 }) => {
+const ProductCard = ({ productId, seoH1, initialProduct }) => {
   const [activeImage, setActiveImage] = useState(null);
   // Количество для корзины: штуки, а у кабеля — метры
   const [count, setCount] = useState(1);
@@ -66,6 +66,9 @@ const ProductCard = ({ productId, seoH1 }) => {
     queryKey: ["product", productId],
     queryFn: () => productApi.getById(productId),
     enabled: !!productId,
+    // Товар с сервера виден сразу; свежая цена и наличие догружаются
+    initialData: initialProduct ?? undefined,
+    initialDataUpdatedAt: 0,
   });
 
   const { data: cartItems } = useCart();

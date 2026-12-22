@@ -2,7 +2,8 @@ import CatalogPage from '@/components/catalog/CatalogPage'
 import CategorySeoText from '@/components/catalog/CategorySeoText'
 import { getServerJSON } from '@/lib/api/server'
 import { pageMeta, SITE_URL } from '@/lib/seo/meta'
-import { Suspense } from 'react'
+import { getCategoryProducts, getCategoryTree } from '@/lib/seo/serverData'
+import { permanentRedirect } from 'next/navigation'
 
 // Категория в адресе: /catalog/?category=<название или id>.
 // Возвращает путь от корня до категории (для крошек) или null.
@@ -29,6 +30,56 @@ async function getCategoryTrail(searchParams) {
 const hasSearch = async (searchParams) => {
   const params = await searchParams
   return Boolean(String(params?.query || '').trim())
+}
+
+// Сколько товаров на первой странице каталога (как DEFAULT_PAGE_SIZE в браузере)
+const PREVIEW_SIZE = 12
+
+// Фото плитки — у первого товара из неё или её подкатегорий, как в каталоге
+function coverFrom(category, products) {
+  const ids = new Set()
+  const walk = (c) => {
+    ids.add(c.id)
+    ;(c.subcategories || []).forEach(walk)
+  }
+  walk(category)
+  return (
+    products.find((p) => ids.has(p.category) && p.existing_images.length > 0)
+      ?.existing_images[0].image || null
+  )
+}
+
+// Первая страница категории для HTML с сервера. Только для чистого адреса
+// (без поиска, фильтров, сортировки и номера страницы) — иначе null.
+async function getPreview(searchParams, trail) {
+  const params = await searchParams
+  if (Object.keys(params || {}).some((key) => key !== 'category' && !key.startsWith('utm_'))) {
+    return null
+  }
+  if (params?.category && !trail) return null
+
+  const category = trail?.[trail.length - 1]
+  const [products, tree] = await Promise.all([
+    getCategoryProducts(category?.name || ''),
+    getCategoryTree(),
+  ])
+  if (!products?.length) return null
+  // Пустые разделы не показываем — как и сам каталог
+  const tiles = (category ? category.subcategories || [] : tree || [])
+    .filter((c) => c.product_count !== 0)
+    .map((c) => ({
+      id: c.id,
+      name: c.name,
+      parent: c.parent ?? null,
+      image: c.image || coverFrom(c, products),
+    }))
+  return {
+    category: category?.name ?? null,
+    title: category?.name || '',
+    crumbs: (trail || []).map((c) => c.name),
+    tiles,
+    products: products.slice(0, PREVIEW_SIZE),
+  }
 }
 
 // 1 товар, 2 товара, 5 товаров
@@ -77,6 +128,8 @@ export async function generateMetadata({ searchParams }) {
   const url = categoryUrl(category)
   return {
     ...meta,
+    // Пустая категория — «мягкая 404» для Google: не индексируем, пока нет товаров
+    ...(category.product_count === 0 ? { robots: { index: false, follow: true } } : {}),
     alternates: { canonical: url },
     openGraph: { ...meta.openGraph, url },
   }
@@ -85,7 +138,13 @@ export async function generateMetadata({ searchParams }) {
 export default async function Page({ searchParams }) {
   const trail = await getCategoryTrail(searchParams)
   const category = trail?.[trail.length - 1]
+  // Старые ссылки с номером (?category=153) — на адрес с названием
+  const params = await searchParams
+  if (category && String(params.category) === String(category.id)) {
+    permanentRedirect(`/catalog/?category=${encodeURIComponent(category.name)}`)
+  }
   const search = await hasSearch(searchParams)
+  const preview = await getPreview(searchParams, trail)
   const breadcrumbs = category
     ? {
         '@context': 'https://schema.org',
@@ -112,11 +171,12 @@ export default async function Page({ searchParams }) {
           }}
         />
       ) : null}
-      {/* Каталог грузит товары в браузере; пока он грузится, в HTML для
-          поисковиков есть H1 категории (визуально скрыт) */}
-      <Suspense fallback={null}>
-        <CatalogPage seoH1={search ? '' : category?.name || 'Каталог товаров'} />
-      </Suspense>
+      {/* Полный список с фильтрами грузится в браузере; до этого показываем
+          первую страницу категории с сервера (preview) */}
+      <CatalogPage
+        seoH1={search ? '' : category?.name || 'Каталог товаров'}
+        preview={preview}
+      />
       <CategorySeoText text={category?.seo_text} />
     </>
   )
