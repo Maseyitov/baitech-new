@@ -1,4 +1,4 @@
-import { $api } from "@/lib/api/client";
+import { $api, isLoggedIn } from "@/lib/api/client";
 import { sortCategoriesByCompanyOrder } from "../categoryOrder";
 import { getDealerPrice } from "@/lib/dealer/price";
 const apiClient = $api;
@@ -90,6 +90,25 @@ const fetchRestPages = async (first, fetchPage, { signal, tolerant } = {}) => {
   return [...firstResults, ...results.flat()];
 };
 
+// Готовый лёгкий список с нашего сервера: один запрос вместо ~50.
+// Вошедшим не подходит: дилерскую цену бэкенд отдаёт только по их токену.
+// null — сервер не смог, тогда собираем список сами.
+const fetchReadyPool = async (signal) => {
+  if (isLoggedIn()) return null;
+  try {
+    const lang = localStorage.getItem("language") || "ru";
+    const res = await fetch(
+      `/forms/catalog-pool/?lang=${encodeURIComponent(lang)}`,
+      { signal },
+    );
+    const items = res.ok ? await res.json() : null;
+    return Array.isArray(items) && items.length > 0 ? items : null;
+  } catch (error) {
+    if (signal?.aborted) throw error;
+    return null;
+  }
+};
+
 export const productApi = {
   search: async (query) => {
     const { data } = await apiClient.get("products/products/search/", {
@@ -123,6 +142,9 @@ export const productApi = {
   // Все товары для поиска одним запросом (через page_size).
   // Возвращает массив лёгких товаров (см. toSearchItem).
   getSearchPool: async ({ signal } = {}) => {
+    const ready = await fetchReadyPool(signal);
+    if (ready) return ready;
+
     const fetchPage = (page) =>
       apiClient
         .get(SEARCH_POOL_URL, {

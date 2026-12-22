@@ -72,14 +72,51 @@ export const getCategoryTree = cached("categories", async () =>
   asList(await load("/products/categories/")).map(slimCategory),
 );
 
-// Первая страница товаров категории (или всего каталога, если name пустой)
-export const getCategoryProducts = cached("category-products", async (name) =>
-  asList(
-    await load(
-      `/products/products/${name ? `?category=${encodeURIComponent(name)}` : ""}`,
+// Страница товаров категории (или всего каталога, если name пустой),
+// как её режет бэкенд: { count, products }
+const getBackendPage = cached("category-page", async (name, page) => {
+  const params = new URLSearchParams();
+  if (name) params.set("category", name);
+  if (page > 1) params.set("page", String(page));
+  const query = params.toString();
+  const data = await load(`/products/products/${query ? `?${query}` : ""}`);
+  const products = asList(data).map(slimProduct);
+  return { count: data?.count ?? products.length, products };
+});
+
+export const getCategoryProducts = async (name) =>
+  (await getBackendPage(name, 1))?.products ?? null;
+
+// Страница каталога из size товаров. У бэкенда страницы другого размера,
+// поэтому нужный кусок иногда лежит на стыке двух его страниц.
+export async function getCatalogPage(name, page, size) {
+  const first = await getBackendPage(name, 1);
+  if (!first?.products.length) return null;
+
+  const totalPages = Math.ceil(first.count / size);
+  if (page > totalPages) {
+    return { totalPages, firstProducts: first.products, products: [] };
+  }
+
+  const step = first.products.length;
+  const start = (page - 1) * size;
+  const end = Math.min(start + size, first.count);
+  const from = Math.floor(start / step);
+  const to = Math.floor((end - 1) / step);
+  const parts = await Promise.all(
+    Array.from({ length: to - from + 1 }, (_, i) =>
+      from + i === 0 ? first : getBackendPage(name, from + i + 1),
     ),
-  ).map(slimProduct),
-);
+  );
+  if (parts.some((part) => !part)) return null;
+  return {
+    totalPages,
+    firstProducts: first.products,
+    products: parts
+      .flatMap((part) => part.products)
+      .slice(start - from * step, end - from * step),
+  };
+}
 
 const getStarred = cached("starred", async () =>
   asList(await load("/products/recommended/?limit=48&fill=0")).map(slimProduct),

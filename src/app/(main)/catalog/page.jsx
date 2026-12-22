@@ -2,7 +2,7 @@ import CatalogPage from '@/components/catalog/CatalogPage'
 import CategorySeoText from '@/components/catalog/CategorySeoText'
 import { getServerJSON } from '@/lib/api/server'
 import { pageMeta, SITE_URL } from '@/lib/seo/meta'
-import { getCategoryProducts, getCategoryTree } from '@/lib/seo/serverData'
+import { getCatalogPage, getCategoryTree } from '@/lib/seo/serverData'
 import { permanentRedirect } from 'next/navigation'
 
 // Категория в адресе: /catalog/?category=<название или id>.
@@ -49,21 +49,27 @@ function coverFrom(category, products) {
   )
 }
 
-// Первая страница категории для HTML с сервера. Только для чистого адреса
-// (без поиска, фильтров, сортировки и номера страницы) — иначе null.
+// ?page=3 → 3; всё остальное — первая страница
+const getPageNumber = async (searchParams) => {
+  const { page } = (await searchParams) || {}
+  return /^[1-9]\d{0,3}$/.test(String(page)) ? Number(page) : 1
+}
+
+// Страница категории для HTML с сервера. Только для чистого адреса
+// (без поиска, фильтров и сортировки) — иначе null.
 async function getPreview(searchParams, trail) {
   const params = await searchParams
-  if (Object.keys(params || {}).some((key) => key !== 'category' && !key.startsWith('utm_'))) {
-    return null
-  }
+  const isPlain = (key) => key === 'category' || key === 'page' || key.startsWith('utm_')
+  if (!Object.keys(params || {}).every(isPlain)) return null
   if (params?.category && !trail) return null
 
   const category = trail?.[trail.length - 1]
-  const [products, tree] = await Promise.all([
-    getCategoryProducts(category?.name || ''),
+  const page = await getPageNumber(searchParams)
+  const [listing, tree] = await Promise.all([
+    getCatalogPage(category?.name || '', page, PREVIEW_SIZE),
     getCategoryTree(),
   ])
-  if (!products?.length) return null
+  if (!listing?.products.length) return null
   // Пустые разделы не показываем — как и сам каталог
   const tiles = (category ? category.subcategories || [] : tree || [])
     .filter((c) => c.product_count !== 0)
@@ -71,14 +77,16 @@ async function getPreview(searchParams, trail) {
       id: c.id,
       name: c.name,
       parent: c.parent ?? null,
-      image: c.image || coverFrom(c, products),
+      image: c.image || coverFrom(c, listing.firstProducts),
     }))
   return {
     category: category?.name ?? null,
     title: category?.name || '',
     crumbs: (trail || []).map((c) => c.name),
     tiles,
-    products: products.slice(0, PREVIEW_SIZE),
+    products: listing.products,
+    page,
+    totalPages: listing.totalPages,
   }
 }
 
@@ -106,13 +114,29 @@ export async function generateMetadata({ searchParams }) {
   }
   const trail = await getCategoryTrail(searchParams)
   const category = trail?.[trail.length - 1]
+  // Вторая и следующие страницы — отдельные адреса: иначе Google считает их
+  // копией первой и не доходит до остальных товаров
+  const page = await getPageNumber(searchParams)
+  const pageTitle = page > 1 ? ` — страница ${page}` : ''
+  // Страницы с таким номером уже нет (товаров стало меньше) — не индексируем
+  const listing =
+    page > 1 ? await getCatalogPage(category?.name || '', page, PREVIEW_SIZE) : null
+  const isEmptyPage = Boolean(listing) && listing.products.length === 0
+  const noindex = { robots: { index: false, follow: true } }
   if (!category) {
-    return pageMeta({
+    const url = page > 1 ? `${SITE_URL}/catalog/?page=${page}` : `${SITE_URL}/catalog/`
+    const meta = pageMeta({
       path: '/catalog',
-      title: 'Каталог товаров — камеры, видеонаблюдение, СКУД и сети',
+      title: `Каталог товаров — камеры, видеонаблюдение, СКУД и сети${pageTitle}`,
       description:
         'Каталог Байтех в Бишкеке: камеры видеонаблюдения, IP-камеры, регистраторы, СКУД, сигнализация, сетевое оборудование и комплектующие. Цены, наличие, доставка по Кыргызстану.',
     })
+    return {
+      ...meta,
+      ...(isEmptyPage ? noindex : {}),
+      alternates: { canonical: url },
+      openGraph: { ...meta.openGraph, url },
+    }
   }
 
   const count = Number(category.available_count ?? category.product_count) || 0
@@ -120,16 +144,16 @@ export async function generateMetadata({ searchParams }) {
   const ownTitle = String(category.meta_title || '')
     .replace(/\s*[|—–-]\s*(baitech(\.kg)?|байтех)\s*$/i, '')
     .trim()
-  const title = ownTitle || `${category.name} — купить в Бишкеке`
+  const title = `${ownTitle || `${category.name} — купить в Бишкеке`}${pageTitle}`
   const description =
     category.meta_description ||
     `${category.name} в Бишкеке${count ? `: ${count} ${productsWord(count)}` : ''} в каталоге Байтех. Цены, наличие и доставка по Кыргызстану.`
   const meta = pageMeta({ path: '/catalog', title, description })
-  const url = categoryUrl(category)
+  const url = `${categoryUrl(category)}${page > 1 ? `&page=${page}` : ''}`
   return {
     ...meta,
     // Пустая категория — «мягкая 404» для Google: не индексируем, пока нет товаров
-    ...(category.product_count === 0 ? { robots: { index: false, follow: true } } : {}),
+    ...(category.product_count === 0 || isEmptyPage ? noindex : {}),
     alternates: { canonical: url },
     openGraph: { ...meta.openGraph, url },
   }
@@ -145,6 +169,7 @@ export default async function Page({ searchParams }) {
   }
   const search = await hasSearch(searchParams)
   const preview = await getPreview(searchParams, trail)
+  const isFirstPage = (await getPageNumber(searchParams)) === 1
   const breadcrumbs = category
     ? {
         '@context': 'https://schema.org',
@@ -177,7 +202,8 @@ export default async function Page({ searchParams }) {
         seoH1={search ? '' : category?.name || 'Каталог товаров'}
         preview={preview}
       />
-      <CategorySeoText text={category?.seo_text} />
+      {/* Текст — только на первой странице, чтобы не повторялся на остальных */}
+      <CategorySeoText text={isFirstPage ? category?.seo_text : ''} />
     </>
   )
 }

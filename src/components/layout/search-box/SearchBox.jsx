@@ -1,5 +1,6 @@
 "use client";
 import {
+  Suspense,
   useCallback,
   useEffect,
   useId,
@@ -233,16 +234,30 @@ function AnimatedSearchPlaceholder({ hidden }) {
  * autoFocus: фокус сразу при появлении (для мобильной панели)
  * onDone: вызывается после перехода на другую страницу (закрыть мобильную панель)
  */
-export default function SearchBox({
+export default function SearchBox(props) {
+  // Поле поиска есть уже в HTML с сервера, текст запроса из адреса — в браузере
+  return (
+    <Suspense fallback={<SearchBoxView {...props} urlQuery="" />}>
+      <SearchBoxWithParams {...props} />
+    </Suspense>
+  );
+}
+
+function SearchBoxWithParams(props) {
+  return (
+    <SearchBoxView {...props} urlQuery={useSearchParams().get("query") || ""} />
+  );
+}
+
+function SearchBoxView({
   variant = "desktop",
   autoFocus = false,
   onDone,
+  urlQuery,
 }) {
   const { t } = useTranslation();
   const router = useRouter();
   const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const urlQuery = searchParams.get("query") || "";
 
   const listId = useId();
   const rootRef = useRef(null);

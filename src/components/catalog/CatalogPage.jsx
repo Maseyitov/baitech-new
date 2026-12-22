@@ -928,9 +928,64 @@ function MobileFilterSheet({
   );
 }
 
+// Номера страниц — настоящие ссылки: по ним поисковики доходят до всех товаров.
+// Обычный клик обрабатывает onSelect.
+function CatalogPagination({ currentPage, totalPages, tr, getHref, onSelect }) {
+  if (totalPages <= 1) return null;
+
+  const pageLink = (page, className, content, label) => (
+    <Link
+      key={label || page}
+      href={getHref(page)}
+      prefetch={false}
+      className={`${styles.pageBtn} ${className}`}
+      aria-label={label}
+      aria-current={page === currentPage ? "page" : undefined}
+      onClick={(event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+          return;
+        event.preventDefault();
+        onSelect(page);
+      }}
+    >
+      {content}
+    </Link>
+  );
+  // Стрелка на краю списка никуда не ведёт — остаётся неактивной кнопкой
+  const arrow = (page, label, icon) =>
+    page < 1 || page > totalPages ? (
+      <button
+        type="button"
+        className={`${styles.pageBtn} ${styles.pageNavBtn}`}
+        disabled
+        aria-label={label}
+      >
+        {icon}
+      </button>
+    ) : (
+      pageLink(page, styles.pageNavBtn, icon, label)
+    );
+
+  return (
+    <div className={styles.pagination}>
+      {arrow(currentPage - 1, tr.prev, <ChevronLeft size={16} />)}
+      {getPaginationItems(currentPage, totalPages).map((item, index) =>
+        item === "ellipsis" ? (
+          <span key={`dots-${index}`} className={styles.dots}>
+            ...
+          </span>
+        ) : (
+          pageLink(item, currentPage === item ? styles.pageBtnActive : "", item)
+        ),
+      )}
+      {arrow(currentPage + 1, tr.next, <ChevronRight size={16} />)}
+    </div>
+  );
+}
+
 // Каталог из данных сервера: виден сразу (и поисковикам), пока браузер грузит
-// полный список товаров с фильтрами. preview — { title, crumbs, tiles, products }
-function CatalogPreview({ preview, tr, onSelect }) {
+// полный список товаров с фильтрами. preview — { title, crumbs, tiles, products, page, totalPages }
+function CatalogPreview({ preview, tr, onSelect, getPageHref, onPageSelect }) {
   return (
     <div className={`${styles.catalogPage} container`}>
       <nav className={styles.breadcrumbs}>
@@ -984,6 +1039,13 @@ function CatalogPreview({ preview, tr, onSelect }) {
               <Card key={p.id} product={p} />
             ))}
           </div>
+          <CatalogPagination
+            currentPage={preview.page}
+            totalPages={preview.totalPages}
+            tr={tr}
+            getHref={getPageHref}
+            onSelect={onPageSelect}
+          />
         </main>
       </div>
     </div>
@@ -1727,10 +1789,20 @@ export default function CatalogPage({ seoH1 = "", preview = null }) {
 
   const handleBrandTileSelect = (brand) => handleTileSelect(brand.category);
 
-  const handlePageChange = (page) => {
-    if (page < 1 || page > totalPages || page === currentPage) return;
+  const openPage = (page) => {
     updateParams({ page: page > 1 ? page : null });
     window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+  const handlePageChange = (page) => {
+    if (page < 1 || page > totalPages || page === currentPage) return;
+    openPage(page);
+  };
+  const getPageHref = (page) => {
+    const params = new URLSearchParams(searchParams.toString());
+    if (page > 1) params.set("page", String(page));
+    else params.delete("page");
+    const queryString = params.toString();
+    return queryString ? `/catalog?${queryString}` : "/catalog";
   };
 
   const selectedCount = countSelected(selected);
@@ -1789,14 +1861,24 @@ export default function CatalogPage({ seoH1 = "", preview = null }) {
     isPoolLoading || (cat && isCategoriesLoading) || isMembersLoading;
   // Список с сервера — для чистой категории без поиска, фильтров и сортировки.
   // Остаётся и тогда, когда полный список не загрузился (так бывает у Google:
-  // robots.txt закрывает от него адреса с page=).
+  // robots.txt закрывает от него адреса с page=), и пока нет категорий: без них
+  // пропали бы плитки и страница дёрнулась бы.
   if (
     preview &&
     preview.category === cat &&
-    (isLoading || (isPoolError && poolProducts.length === 0))
+    String(preview.page) === (pageParam ?? "1") &&
+    (isLoading ||
+      isCategoriesLoading ||
+      (isPoolError && poolProducts.length === 0))
   ) {
     return (
-      <CatalogPreview preview={preview} tr={tr} onSelect={handleTileSelect} />
+      <CatalogPreview
+        preview={preview}
+        tr={tr}
+        onSelect={handleTileSelect}
+        getPageHref={getPageHref}
+        onPageSelect={openPage}
+      />
     );
   }
   if (isLoading) {
@@ -2378,46 +2460,13 @@ export default function CatalogPage({ seoH1 = "", preview = null }) {
             </div>
           </div>
 
-          {totalPages > 1 && (
-            <div className={styles.pagination}>
-              <button
-                type="button"
-                className={`${styles.pageBtn} ${styles.pageNavBtn}`}
-                onClick={() => handlePageChange(currentPage - 1)}
-                disabled={currentPage === 1}
-                aria-label={tr.prev}
-              >
-                <ChevronLeft size={16} />
-              </button>
-
-              {getPaginationItems(currentPage, totalPages).map((item, index) =>
-                item === "ellipsis" ? (
-                  <span key={`dots-${index}`} className={styles.dots}>
-                    ...
-                  </span>
-                ) : (
-                  <button
-                    key={item}
-                    type="button"
-                    className={`${styles.pageBtn} ${currentPage === item ? styles.pageBtnActive : ""}`}
-                    onClick={() => handlePageChange(item)}
-                  >
-                    {item}
-                  </button>
-                ),
-              )}
-
-              <button
-                type="button"
-                className={`${styles.pageBtn} ${styles.pageNavBtn}`}
-                onClick={() => handlePageChange(currentPage + 1)}
-                disabled={currentPage === totalPages}
-                aria-label={tr.next}
-              >
-                <ChevronRight size={16} />
-              </button>
-            </div>
-          )}
+          <CatalogPagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            tr={tr}
+            getHref={getPageHref}
+            onSelect={handlePageChange}
+          />
         </main>
       </div>
     </div>
