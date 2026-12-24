@@ -173,17 +173,6 @@ $green: #16a34a;
   }
 }
 
-.infoNote {
-  margin-bottom: 12px;
-  padding: 12px 14px;
-  border: 1px solid $border;
-  border-radius: 12px;
-  background: $soft;
-  color: $muted;
-  font-size: 13px;
-  line-height: 1.45;
-}
-
 // --- Поиск, чтобы скрыть ---
 .search {
   display: flex;
@@ -700,12 +689,6 @@ $green: #16a34a;
     background: #2a1416;
     border-color: #5a2427;
     color: #f3b9bb;
-  }
-
-  .infoNote {
-    background: #151c28;
-    border-color: #2a3345;
-    color: #8b97ab;
   }
 
   .search,

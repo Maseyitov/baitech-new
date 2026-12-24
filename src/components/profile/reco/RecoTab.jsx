@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Eye, EyeOff, Loader2, Search, Star } from "lucide-react";
+import { getSectionKeyOfRoot } from "@/lib/catalog/sectionKeys";
 import { productApi } from "@/lib/products/api/useProducts";
 import {
   RECO_HIDDEN,
@@ -16,37 +17,18 @@ import {
 import { useRecoActions, useRecoModeOf } from "@/lib/reco/hooks";
 import styles from "./RecoTab.module.scss";
 
-// Разделы главной — как в HomeContent (по корневой категории)
-const SECTION_MATCHERS = {
-  video: ["видеонаблюд", "камер", "video surveillance", "cctv", "видеокөз"],
-  pc: ["компьютер", "комплектующ", "pc component", "hardware", "компьютердик"],
-};
-
 const toList = (data) =>
   Array.isArray(data) ? data : Array.isArray(data?.results) ? data.results : [];
 
-const rootKeyOf = (name) => {
-  const n = String(name || "").toLowerCase();
-  return Object.keys(SECTION_MATCHERS).find((key) =>
-    SECTION_MATCHERS[key].some((word) => n.includes(word)),
-  );
-};
-
 // Название категории (как в админском списке) → раздел главной
 const buildSectionByName = (categories) => {
-  const roots = categories.filter((c) => c?.parent == null);
-  const chosen = {};
-  for (const root of roots) {
-    const key = rootKeyOf(root?.name);
-    if (key && !chosen[key]) chosen[key] = root;
-  }
   const map = new Map();
-  const walk = (node, key) => {
-    if (!node) return;
-    if (node.name && !map.has(node.name)) map.set(node.name, key);
-    for (const child of node.subcategories || []) walk(child, key);
+  const walk = (node, tab) => {
+    if (node.name && !map.has(node.name)) map.set(node.name, tab);
+    for (const child of node.subcategories || []) walk(child, tab);
   };
-  for (const [key, root] of Object.entries(chosen)) walk(root, key);
+  for (const root of categories.filter((c) => c?.parent == null))
+    walk(root, getSectionKeyOfRoot(root) === "videoSurveillance" ? "video" : "pc");
   return map;
 };
 
@@ -111,7 +93,7 @@ export default function RecoTab() {
   const { setMode, setMany } = useRecoActions();
   const modeOf = useRecoModeOf();
 
-  const { data: categories = [] } = useQuery({
+  const { data: categories = [], isLoading: isCategoriesLoading } = useQuery({
     queryKey: ["categories"],
     queryFn: productApi.getCategories,
     select: toList,
@@ -143,10 +125,10 @@ export default function RecoTab() {
   const sectionByName = useMemo(() => buildSectionByName(categories), [categories]);
 
   const groups = useMemo(() => {
-    const res = { video: [], pc: [], other: [] };
+    const res = { video: [], pc: [] };
     for (const row of top.data || []) {
       if (modeOf(row.id, row.mode) !== RECO_TOP) continue;
-      const key = sectionByName.get(row.category) || "other";
+      const key = sectionByName.get(row.category) || "pc";
       res[key].push(row);
     }
     for (const key of Object.keys(res)) res[key].sort(byHomeOrder);
@@ -164,15 +146,11 @@ export default function RecoTab() {
   const tabs = [
     { id: "video", label: t("navbar.videoSurveillance", { defaultValue: "Видеонаблюдение" }), short: t("reco.shortVideo", { defaultValue: "Видео" }), count: groups.video.length },
     { id: "pc", label: t("navbar.pcComponents", { defaultValue: "Комплектующие ПК" }), short: t("reco.shortPc", { defaultValue: "ПК" }), count: groups.pc.length },
-    ...(groups.other.length
-      ? [{ id: "other", label: t("reco.other", { defaultValue: "Другие" }), short: t("reco.other", { defaultValue: "Другие" }), count: groups.other.length }]
-      : []),
     { id: "hidden", label: t("reco.hiddenTab", { defaultValue: "Скрытые" }), short: t("reco.hiddenTab", { defaultValue: "Скрытые" }), count: hiddenRows.length, danger: true },
   ];
-  const activeTab = tabs.some((x) => x.id === tab) ? tab : "video";
-  const isHiddenTab = activeTab === "hidden";
-  const rows = isHiddenTab ? hiddenRows : groups[activeTab] || [];
-  const loading = isHiddenTab ? hidden.isLoading : top.isLoading;
+  const isHiddenTab = tab === "hidden";
+  const rows = isHiddenTab ? hiddenRows : groups[tab] || [];
+  const loading = isHiddenTab ? hidden.isLoading : top.isLoading || isCategoriesLoading;
   const failed = isHiddenTab ? hidden.isError : top.isError;
 
   const visibleIds = rows.map((r) => r.id);
@@ -235,13 +213,6 @@ export default function RecoTab() {
     setBusyId(null);
   };
 
-  const sectionNote =
-    activeTab === "other"
-      ? t("reco.otherNote", {
-          defaultValue: "Эти товары не входят ни в «Видеонаблюдение», ни в «Комплектующие ПК» — на главной их не видно. Они показываются первыми в своих категориях каталога.",
-        })
-      : null;
-
   return (
     <div className={styles.tab}>
       <div className={styles.switch} role="tablist">
@@ -250,8 +221,8 @@ export default function RecoTab() {
             key={x.id}
             type="button"
             role="tab"
-            aria-selected={activeTab === x.id}
-            className={`${styles.switchBtn} ${activeTab === x.id ? (x.danger ? styles.switchDanger : styles.switchOn) : ""}`}
+            aria-selected={tab === x.id}
+            className={`${styles.switchBtn} ${tab === x.id ? (x.danger ? styles.switchDanger : styles.switchOn) : ""}`}
             onClick={() => switchTab(x.id)}
           >
             {x.danger ? <EyeOff size={16} /> : null}
@@ -262,7 +233,7 @@ export default function RecoTab() {
         ))}
       </div>
 
-      <div className={styles.body} key={activeTab}>
+      <div className={styles.body} key={tab}>
         {isHiddenTab ? (
           <>
             <div className={styles.note}>
@@ -321,8 +292,6 @@ export default function RecoTab() {
               </div>
             ) : null}
           </>
-        ) : sectionNote ? (
-          <div className={styles.infoNote}>{sectionNote}</div>
         ) : null}
 
         {loading ? (
@@ -380,8 +349,7 @@ export default function RecoTab() {
 
             <ul className={styles.list}>
               {rows.map((row, index) => {
-                const showCut =
-                  !isHiddenTab && activeTab !== "other" && index === RECO_HOME_LIMIT;
+                const showCut = !isHiddenTab && index === RECO_HOME_LIMIT;
                 return (
                   <li
                     key={row.id}
@@ -399,7 +367,7 @@ export default function RecoTab() {
                       </div>
                     ) : null}
                     <div
-                      className={`${styles.row} ${!isHiddenTab && activeTab !== "other" && index >= RECO_HOME_LIMIT ? styles.rowOff : ""}`}
+                      className={`${styles.row} ${!isHiddenTab && index >= RECO_HOME_LIMIT ? styles.rowOff : ""}`}
                     >
                       <Check
                         checked={selected.has(row.id)}

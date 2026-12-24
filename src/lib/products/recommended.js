@@ -1,6 +1,8 @@
 // Какие товары показать в «Рекомендациях» на главной.
 // Общая логика: сервер отдаёт первый HTML, браузер обновляет данные.
 
+import { getSectionKeyOfRoot } from "@/lib/catalog/sectionKeys";
+
 // В разделе «Видеонаблюдение» рекомендуем только камеры, а не регистраторы,
 // кронштейны и диски. Категорию ищем по id, чтобы не зависеть от её названия.
 const VIDEO_MATCHERS = ["видеонаблюд", "камер", "cctv"];
@@ -46,9 +48,18 @@ export function getRecommendCategory(categoryName, categories) {
   );
 }
 
-// Раздел главной (Видеонаблюдение / Комплектующие ПК) со всеми подкатегориями
-export const getSectionIds = (categories, categoryName) =>
-  collectIds(findTopByName(categories, categoryName));
+// id всех категорий раздела главной. В «Комплектующие ПК» входят и мониторы,
+// и наушники, и сеть, а не только одноимённая категория.
+export const getSectionIds = (categories, categoryName) => {
+  const ids = new Set();
+  const root = findTopByName(categories, categoryName);
+  if (!root) return ids;
+  const key = getSectionKeyOfRoot(root);
+  for (const node of categories) {
+    if (getSectionKeyOfRoot(node) === key) collectIds(node, ids);
+  }
+  return ids;
+};
 
 // Сначала ★ этого раздела в порядке бэкенда, затем добивка товарами
 // раздела: ★, в наличии, с фото. Скрытые и «не рекомендуемые» бэкенд
