@@ -254,7 +254,9 @@
       "certificates": "Сертификаттар",
       "promotions": "Акциялар",
       "news": "Жаңылыктар",
-      "warranty": "Кепилдик"
+      "warranty": "Кепилдик",
+      "videoSurveillance": "Видеокөзөмөл",
+      "cameras": "Камералар"
     },
     "client": {
       "title": "Кардарга",

@@ -475,7 +475,8 @@ export default function SnowCanvas({ level = "normal" }) {
         );
         if (next !== pileTop) {
           pileTop = next;
-          pileCanvas.style.top = `${pileTop}px`;
+          // Не top: его браузер считает сдвигом страницы (CLS)
+          pileCanvas.style.transform = `translateY(${pileTop}px)`;
           pileDirty = true;
           return true;
         }

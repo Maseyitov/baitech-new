@@ -243,6 +243,17 @@ function Footer() {
                   {t("footer.information.certificates")}
                 </Link>
               </li>
+              <li>
+                <Link href="/videonablyudenie">
+                  {t("footer.information.videoSurveillance")}
+                </Link>
+              </li>
+              <li>
+                <Link href="/kamery">{t("footer.information.cameras")}</Link>
+              </li>
+              <li>
+                <Link href="/brands/hikvision">Hikvision</Link>
+              </li>
             </ul>
           </div>
         </div>

@@ -118,6 +118,44 @@ export async function getCatalogPage(name, page, size) {
   };
 }
 
+const minPrice = (products) => {
+  const prices = products
+    .filter((p) => p.is_available)
+    .map((p) => Number(p.price))
+    .filter((n) => n > 0);
+  return prices.length ? Math.min(...prices) : null;
+};
+
+// Самая низкая цена товара в наличии: читаем категорию целиком
+export const getCategoryMinPrice = cached("category-min-price", async (name) => {
+  const pathFor = (page) =>
+    `/products/products/?category=${encodeURIComponent(name)}&page=${page}`;
+  const first = await load(pathFor(1));
+  const items = asList(first);
+  if (!items.length) return null;
+  const pages = Math.ceil((first?.count ?? items.length) / items.length);
+  const rest = await Promise.all(
+    Array.from({ length: pages - 1 }, (_, i) => load(pathFor(i + 2))),
+  );
+  return minPrice([...items, ...rest.flatMap(asList)]);
+});
+
+const getProduct = cached("product", async (id) =>
+  slimProduct(await load(`/products/products/${id}/`)),
+);
+
+// Товары по id в том же порядке; снятые с продажи и без цены пропускаем
+export const getProductsByIds = async (ids) =>
+  (await Promise.all(ids.map((id) => getProduct(id)))).filter(
+    (p) => p?.is_available && Number(p.price) > 0,
+  );
+
+export const getBrandCount = cached(
+  "brand-count",
+  async (brandId) =>
+    (await load(`/products/products/?brand=${brandId}`))?.count || null,
+);
+
 const getStarred = cached("starred", async () =>
   asList(await load("/products/recommended/?limit=48&fill=0")).map(slimProduct),
 );

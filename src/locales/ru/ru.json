@@ -256,7 +256,9 @@
       "certificates": "Сертификаты",
       "promotions": "Акции",
       "news": "Новости",
-      "warranty": "Гарантия"
+      "warranty": "Гарантия",
+      "videoSurveillance": "Видеонаблюдение",
+      "cameras": "Камеры"
     },
     "client": {
       "title": "Клиенту",

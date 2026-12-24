@@ -254,7 +254,9 @@
       "certificates": "Certificates",
       "promotions": "Promotions",
       "news": "News",
-      "warranty": "Guarantee"
+      "warranty": "Guarantee",
+      "videoSurveillance": "Video surveillance",
+      "cameras": "Cameras"
     },
     "client": {
       "title": "Customer",
