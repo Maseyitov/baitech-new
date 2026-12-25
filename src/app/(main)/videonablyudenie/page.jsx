@@ -36,13 +36,13 @@ import {
 } from "@/lib/landing";
 import { pageMeta } from "@/lib/seo/meta";
 import { getCategoryTree, getProductsByIds } from "@/lib/seo/serverData";
-import monitoring from "../../../../assets/png/solution/monitoring.jpg";
+import heroImage from "../../../../assets/png/about/values-reliability.jpg";
 import ptz from "../../../../assets/png/solution/p-ptz.png";
 import ipcam from "../../../../assets/png/solution/p-ipcam.png";
 import nvr from "../../../../assets/png/solution/nvr.png";
-import reliability from "../../../../assets/png/about/values-reliability.jpg";
+import dirCctv from "../../../../assets/png/about/dir-cctv.jpg";
 import partnersSub from "../../../../assets/png/about/partners-sub.jpg";
-import night from "../../../../assets/png/solution/d-3.jpg";
+import ctaImage from "../../../../assets/png/about/hero-bg.jpg";
 
 // Цены берём из каталога при запросе (в кэше на час), а не при сборке
 export const dynamic = "force-dynamic";
@@ -164,7 +164,8 @@ export default async function VideoSurveillancePage() {
         title="Установка видеонаблюдения"
         accent="в Бишкеке под ключ"
         lead="Подберём камеры, проложим кабель, настроим запись и просмотр с телефона. Снимите место на видео и отправьте в WhatsApp, расчёт бесплатный."
-        image={monitoring}
+        image={heroImage}
+        shade
         buttons={[
           { label: "Отправить видео в WhatsApp", href: waLink(ASK) },
           { label: "Калькулятор", href: "/calculator/" },
@@ -249,14 +250,14 @@ export default async function VideoSurveillancePage() {
             : null
         }
         note="Точная цена зависит от числа камер, длины кабеля и высоты монтажа."
-        main={{ image: reliability, alt: "Специалист проверяет оборудование" }}
+        main={{ image: dirCctv, alt: "Камеры видеонаблюдения Hikvision" }}
         sub={{ image: partnersSub, alt: "Камера видеонаблюдения" }}
       />
       <Faq title="Частые вопросы об установке" items={faq} />
       <Cta
         title="Рассчитаем видеонаблюдение для вашего объекта"
         text="Отправьте короткое видео места. Подскажем, какие камеры нужны, и назовём стоимость."
-        image={night}
+        image={ctaImage}
         buttons={[
           { label: "Написать в WhatsApp", href: waLink(ASK) },
           { label: PHONE, href: PHONE_HREF },

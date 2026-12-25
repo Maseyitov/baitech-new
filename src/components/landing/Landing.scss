@@ -11,6 +11,25 @@
       display: block;
     }
   }
+  .ac-hero.ld-shade::after {
+    background: linear-gradient(
+      100deg,
+      rgba(0, 22, 42, 0.95) 0%,
+      rgba(0, 22, 42, 0.86) 42%,
+      rgba(0, 22, 42, 0.5) 66%,
+      rgba(0, 22, 42, 0.12) 88%,
+      rgba(0, 22, 42, 0.05) 100%
+    );
+
+    // текст на всю ширину экрана — затемняем ровно
+    @media (max-width: 1000px) {
+      background: linear-gradient(
+        100deg,
+        rgba(0, 22, 42, 0.92) 0%,
+        rgba(0, 22, 42, 0.72) 100%
+      );
+    }
+  }
   .ac-block {
     padding: 84px 0;
   }

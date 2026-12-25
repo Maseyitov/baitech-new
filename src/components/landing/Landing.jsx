@@ -59,9 +59,18 @@ export function Landing({ crumbs, children }) {
   );
 }
 
-export function Hero({ title, accent, lead, image, position, buttons }) {
+// shade — фон под текстом темнее: для светлых фото
+export function Hero({
+  title,
+  accent,
+  lead,
+  image,
+  position,
+  shade = false,
+  buttons,
+}) {
   return (
-    <section className="ac-hero">
+    <section className={shade ? "ac-hero ld-shade" : "ac-hero"}>
       <div className="ac-hero-bg">
         <Image
           src={image}
