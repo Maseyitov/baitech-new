@@ -39,7 +39,7 @@ import heroImage from "../../../../../assets/png/about/bt-img-01-cameras.jpg.jpe
 import dirCctv from "../../../../../assets/png/about/dir-cctv.jpg";
 import dirAccess from "../../../../../assets/png/about/dir-access.jpg";
 import nvr from "../../../../../assets/png/solution/nvr.png";
-import smartcity from "../../../../../assets/png/solution/smartcity.jpg";
+import ctaImage from "../../../../../assets/png/about/hero-bg.jpg";
 
 // Цены берём из каталога при запросе (в кэше на час), а не при сборке
 export const dynamic = "force-dynamic";
@@ -218,7 +218,7 @@ export default async function HikvisionPage() {
       <Cta
         title="Подберём оборудование Hikvision"
         text="Отправьте видео места или напишите, что нужно защитить. Менеджер посчитает комплект бесплатно."
-        image={smartcity}
+        image={ctaImage}
         buttons={[
           { label: "Написать в WhatsApp", href: waLink(ASK) },
           { label: PHONE, href: PHONE_HREF },

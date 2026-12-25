@@ -28,7 +28,7 @@ import dirCctv from "../../../../assets/png/about/dir-cctv.jpg";
 import partnersSub from "../../../../assets/png/about/partners-sub.jpg";
 import ipcam from "../../../../assets/png/solution/p-ipcam.png";
 import ptz from "../../../../assets/png/solution/p-ptz.png";
-import parking from "../../../../assets/png/solution/parking.jpg";
+import ctaImage from "../../../../assets/png/about/values-reliability.jpg";
 
 // Цены берём из каталога при запросе (в кэше на час), а не при сборке
 export const dynamic = "force-dynamic";
@@ -212,7 +212,7 @@ export default async function CamerasPage() {
       <Cta
         title="Не знаете, какая камера нужна?"
         text="Отправьте фото или видео места. Подберём камеры и посчитаем стоимость с установкой."
-        image={parking}
+        image={ctaImage}
         buttons={[
           { label: "Написать в WhatsApp", href: waLink(ASK) },
           { label: "Цены на установку", href: "/videonablyudenie/" },
