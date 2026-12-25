@@ -11,6 +11,7 @@ import { productApi } from "@/lib/products/api/useProducts";
 import { getCategoryIcon } from "./Categoryicons";
 import { useSectionCategories } from "@/lib/catalog/sectionCategories";
 import { withoutMenuHidden } from "@/lib/catalog/menuHidden";
+import { catalogUrl, categoryHref } from "@/lib/catalog/links";
 
 // Сколько под-подкатегорий показывать сразу. Остальные — по кнопке «Показать ещё»,
 // чтобы одна длинная группа не растягивала колонку (как на Дельте)
@@ -220,18 +221,20 @@ export default function Catalog({ onClose }) {
 
   const handleCategoryClick = (category) => {
     onClose();
-    router.push(`/catalog?category=${encodeURIComponent(category.name)}`);
+    router.push(categoryHref(category));
   };
 
   const handleSubcategoryClick = (subcategory) => {
     onClose();
-    router.push(`/catalog?category=${encodeURIComponent(subcategory.name)}`);
+    router.push(categoryHref(subcategory));
   };
 
   const handleBrandClick = (sub, brandId) => {
     onClose();
     router.push(
-      `/catalog?category=${encodeURIComponent(sub.name)}&brand=${brandId}`,
+      catalogUrl(new URLSearchParams({ category: sub.name, brand: brandId }), [
+        sub,
+      ]),
     );
   };
 

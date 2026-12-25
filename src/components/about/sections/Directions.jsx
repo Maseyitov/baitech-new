@@ -16,6 +16,7 @@ import {
   Turnstile,
   Wrench,
 } from "../icons";
+import { categoryHref } from "@/lib/catalog/links";
 
 // category — точное название раздела в каталоге сайта (одинаково для всех языков)
 const CARDS = [
@@ -56,8 +57,6 @@ const CARDS = [
     category: "Интерактивная панель",
   },
 ];
-const catalogUrl = (category) =>
-  `/catalog/?category=${encodeURIComponent(category)}`;
 const STEPS = [Pencil, Box, Wrench, Gear];
 const DELAY = ["", "ac-d1", "ac-d2"];
 
@@ -85,7 +84,7 @@ const Directions = () => {
             <Reveal
               key={i}
               as={Link}
-              href={catalogUrl(category)}
+              href={categoryHref(category)}
               className={`ac-card ac-rv ${DELAY[i % 3]}`}
             >
               <span className="ac-num">{String(i + 1).padStart(2, "0")}</span>

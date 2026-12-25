@@ -8,6 +8,7 @@ import { productApi } from '@/lib/products/api/useProducts';
 import { CATEGORY_ICONS, DEFAULT_CATEGORY_ICON } from '../../layout/catalog-menu/Categoryicons';
 import { useSectionCategories } from '@/lib/catalog/sectionCategories';
 import { withoutMenuHidden } from '@/lib/catalog/menuHidden';
+import { catalogUrl, categoryHref } from '@/lib/catalog/links';
 
 export default function CatalogButton() {
   const router = useRouter();
@@ -114,17 +115,21 @@ export default function CatalogButton() {
 
   const handleCategoryClick = (category) => {
     setIsOpen(false);
-    router.push(`/catalog?category=${encodeURIComponent(category.name)}`);
+    router.push(categoryHref(category));
   };
 
   const handleSubcategoryClick = (subcategory) => {
     setIsOpen(false);
-    router.push(`/catalog?category=${encodeURIComponent(subcategory.name)}`);
+    router.push(categoryHref(subcategory));
   };
 
   const handleBrandClick = (sub, brandId) => {
     setIsOpen(false);
-    router.push(`/catalog?category=${encodeURIComponent(sub.name)}&brand=${brandId}`);
+    router.push(
+      catalogUrl(new URLSearchParams({ category: sub.name, brand: brandId }), [
+        sub,
+      ]),
+    );
   };
 
   return (

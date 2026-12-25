@@ -20,6 +20,7 @@ import {
   getMinQty,
   isMeterProduct,
 } from "@/lib/cart/units";
+import { productHref } from "@/lib/catalog/links";
 
 const HIGH_PRICE_LIMIT = 100000;
 const PRODUCT_PLACEHOLDER = "/product-placeholder.svg";
@@ -72,7 +73,7 @@ export default function CatalogRowCard({
   const productId =
     product?.id ?? product?.pk ?? product?.product_id ?? product?.product?.id;
   const detailPath = productId
-    ? `/productdetail/${encodeURIComponent(String(productId))}`
+    ? productHref({ id: productId, slug: product.slug })
     : "#";
   const imageUrl = product?.existing_images?.[0]?.image || PRODUCT_PLACEHOLDER;
 

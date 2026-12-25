@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ChevronDown, ChevronRight, LayoutGrid } from "lucide-react";
 import { getCategoryIcon } from "../layout/catalog-menu/Categoryicons";
 import styles from "./CategoryTiles.module.scss";
+import { categoryHref } from "@/lib/catalog/links";
 
 // Показ плиток (свёрнуты / развёрнуты) запоминается в браузере
 const COLLAPSE_KEY = "catalogTilesCollapsed";
@@ -21,7 +22,7 @@ const isRootCategory = (category) =>
 // Плитка — настоящая ссылка: её видят поисковики и можно открыть в новой вкладке.
 // Обычный клик обрабатывает onSelect (сохраняет сортировку и вид).
 const linkProps = (item, onSelect) => ({
-  href: `/catalog?category=${encodeURIComponent(item.name)}`,
+  href: categoryHref(item),
   prefetch: false,
   onClick: (event) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;

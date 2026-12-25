@@ -1,7 +1,7 @@
 ﻿"use client";
-import { useState, useMemo, useEffect, useRef } from "react";
+import { useCallback, useState, useMemo, useEffect, useRef } from "react";
 import { useQuery, useQueries } from "@tanstack/react-query";
-import { useSearchParams, useRouter } from "next/navigation";
+import { useParams, useSearchParams, useRouter } from "next/navigation";
 import { useProducts } from "@/lib/products/hooks/hooks";
 import { productApi } from "@/lib/products/api/useProducts";
 import styles from "./CatalogPage.module.scss";
@@ -37,6 +37,7 @@ import {
 import CatalogRowCard from "./CatalogRowCard";
 import Card from "../ui/card/Card";
 import { CategoryTiles, BrandTiles } from "./CategoryTiles";
+import { catalogUrl, categoryHref, findCategory } from "@/lib/catalog/links";
 import {
   getCategoryBrandKey,
   getLogoByKey,
@@ -280,6 +281,7 @@ function MobileFilterSheet({
   activeFilterCount,
   router,
   searchParams,
+  toUrl,
 }) {
   const sheetRef = useRef(null);
   const dragStartY = useRef(null);
@@ -352,10 +354,7 @@ function MobileFilterSheet({
     else params.delete("max_price");
     // Фильтры поменялись — начинаем с первой страницы
     params.delete("page");
-    const queryString = params.toString();
-    router.push(queryString ? `?${queryString}` : "/catalog", {
-      scroll: false,
-    });
+    router.push(toUrl(params), { scroll: false });
     onClose();
   };
 
@@ -995,11 +994,11 @@ function CatalogPreview({ preview, tr, onSelect, getPageHref, onPageSelect }) {
             label: tr.catalog,
             href: preview.crumbs.length > 0 ? "/catalog" : null,
           },
-          ...preview.crumbs.map((name, i) => ({
-            label: name,
+          ...preview.crumbs.map((c, i) => ({
+            label: c.name,
             href:
               i < preview.crumbs.length - 1
-                ? `/catalog?category=${encodeURIComponent(name)}`
+                ? categoryHref(c)
                 : null,
           })),
         ].map((crumb, i) => (
@@ -1052,7 +1051,11 @@ function CatalogPreview({ preview, tr, onSelect, getPageHref, onPageSelect }) {
   );
 }
 
-export default function CatalogPage({ seoH1 = "", preview = null }) {
+export default function CatalogPage({
+  seoH1 = "",
+  preview = null,
+  category = null,
+}) {
   const PRICE_MIN_LIMIT = 0;
   const DEFAULT_PRICE_MAX_LIMIT = 200000;
   const PRICE_STEP = 1000;
@@ -1070,13 +1073,36 @@ export default function CatalogPage({ seoH1 = "", preview = null }) {
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
   const isUserPriceChange = useRef(false);
 
-  const searchParams = useSearchParams();
+  const urlParams = useSearchParams();
+  const { slug } = useParams();
   const router = useRouter();
   const { i18n } = useTranslation();
   const localeKey = (i18n.resolvedLanguage || i18n.language || "ru").split(
     "-",
   )[0];
   const tr = CATALOG_TEXTS[localeKey] || CATALOG_TEXTS.ru;
+
+  const {
+    brands: allBrands,
+    categories,
+    isInitialLoading: isCategoriesLoading,
+  } = useProducts({ withProducts: false });
+
+  // Категория стоит в пути (/catalog/<slug>/). Добавляем её к параметрам под
+  // именем category — дальше всё работает одинаково с фильтрами и сортировкой.
+  const pathCategory = slug
+    ? (category?.name ??
+      findCategory(categories, (c) => c.slug === slug[0])?.name)
+    : undefined;
+  const searchParams = useMemo(() => {
+    const params = new URLSearchParams(urlParams.toString());
+    if (pathCategory) params.set("category", pathCategory);
+    return params;
+  }, [urlParams, pathCategory]);
+  const toUrl = useCallback(
+    (params) => catalogUrl(params, category ? [category, ...categories] : categories),
+    [category, categories],
+  );
 
   const cat = searchParams.get("category");
   const bnd = searchParams.get("brand");
@@ -1108,11 +1134,6 @@ export default function CatalogPage({ seoH1 = "", preview = null }) {
     parsePageSize(storedPrefs.pageSize) ??
     DEFAULT_PAGE_SIZE;
 
-  const {
-    brands: allBrands,
-    categories,
-    isInitialLoading: isCategoriesLoading,
-  } = useProducts({ withProducts: false });
   const categoriesById = useMemo(
     () => buildCategoryNameMap(categories),
     [categories],
@@ -1307,10 +1328,7 @@ export default function CatalogPage({ seoH1 = "", preview = null }) {
     const params = new URLSearchParams(searchParams.toString());
     if (wanted) params.set("page", wanted);
     else params.delete("page");
-    const queryString = params.toString();
-    router.replace(queryString ? `?${queryString}` : "/catalog", {
-      scroll: false,
-    });
+    router.replace(toUrl(params), { scroll: false });
   }, [
     isPoolLoading,
     isMembersLoading,
@@ -1318,6 +1336,7 @@ export default function CatalogPage({ seoH1 = "", preview = null }) {
     currentPage,
     searchParams,
     router,
+    toUrl,
   ]);
 
   // Бренды выбранной категории — по ВСЕМ её товарам (раньше бралась
@@ -1580,7 +1599,7 @@ export default function CatalogPage({ seoH1 = "", preview = null }) {
       const isLast = i === trail.length - 1;
       crumbs.push({
         label: c.name,
-        href: isLast ? null : `/catalog?category=${encodeURIComponent(c.name)}`,
+        href: isLast ? null : categoryHref(c),
       });
     });
 
@@ -1644,8 +1663,7 @@ export default function CatalogPage({ seoH1 = "", preview = null }) {
       else params.delete(key);
     });
     if (!("page" in newParams)) params.delete("page");
-    const queryString = params.toString();
-    const url = queryString ? `?${queryString}` : "/catalog";
+    const url = toUrl(params);
     if (replace) router.replace(url, { scroll: false });
     else router.push(url, { scroll: false });
   };
@@ -1733,10 +1751,7 @@ export default function CatalogPage({ seoH1 = "", preview = null }) {
       if (nextMaxParam) params.set("max_price", nextMaxParam);
       else params.delete("max_price");
       params.delete("page");
-      const queryString = params.toString();
-      router.replace(queryString ? `?${queryString}` : "/catalog", {
-        scroll: false,
-      });
+      router.replace(toUrl(params), { scroll: false });
     }, 600);
     return () => clearTimeout(timeoutId);
   }, [
@@ -1747,6 +1762,7 @@ export default function CatalogPage({ seoH1 = "", preview = null }) {
     maxParam,
     searchParams,
     router,
+    toUrl,
   ]);
 
   useEffect(() => {
@@ -1801,8 +1817,7 @@ export default function CatalogPage({ seoH1 = "", preview = null }) {
     const params = new URLSearchParams(searchParams.toString());
     if (page > 1) params.set("page", String(page));
     else params.delete("page");
-    const queryString = params.toString();
-    return queryString ? `/catalog?${queryString}` : "/catalog";
+    return toUrl(params);
   };
 
   const selectedCount = countSelected(selected);
@@ -1854,6 +1869,7 @@ export default function CatalogPage({ seoH1 = "", preview = null }) {
     activeFilterCount,
     router,
     searchParams,
+    toUrl,
   };
 
   // Пока не загрузились категории, фильтр по категории посчитать нельзя
@@ -2099,8 +2115,7 @@ export default function CatalogPage({ seoH1 = "", preview = null }) {
                   p.delete("min_price");
                   p.delete("max_price");
                   p.delete("page");
-                  const qs = p.toString();
-                  router.push(qs ? `?${qs}` : "/catalog", { scroll: false });
+                  router.push(toUrl(p), { scroll: false });
                 }}
               />
             ) : (

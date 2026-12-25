@@ -1,5 +1,6 @@
 import ProductDetail from "@/components/product/ProductDetail";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
+import { productHref } from "@/lib/catalog/links";
 import { getServerJSONOrMissing } from "@/lib/api/server";
 import { localize } from "@/lib/api/localize";
 import { pickSimilar } from "@/lib/products/similar";
@@ -25,20 +26,25 @@ export default async function Page({ params }) {
   // Проверяем и саму карточку: она открывается в любом режиме товара.
   if (missing && card.missing) notFound();
 
+  // Старый адрес с номером (/productdetail/3416/) — на новый с названием
+  if (card.data?.slug && id !== card.data.slug) {
+    permanentRedirect(productHref(card.data));
+  }
+
   const product = card.data ? localize(card.data) : null;
   const trail = product
     ? findCategoryTrail(categories, (c) => c.id === product.category)
     : null;
   const categoryName = trail?.[trail.length - 1]?.name;
   const similar = categoryName
-    ? pickSimilar(await getCategoryProducts(categoryName), id)
+    ? pickSimilar(await getCategoryProducts(categoryName), product.id)
     : [];
 
   return (
     <ProductDetail
       seoH1={seo?.h1 || ""}
       initialProduct={product}
-      initialTrail={trail?.map(({ id: cid, name }) => ({ id: cid, name }))}
+      initialTrail={trail?.map(({ id: cid, name, slug }) => ({ id: cid, name, slug }))}
       initialSimilar={similar}
     />
   );

@@ -16,6 +16,7 @@ import {
 } from "@/lib/reco/api";
 import { useRecoActions, useRecoModeOf } from "@/lib/reco/hooks";
 import styles from "./RecoTab.module.scss";
+import { productHref } from "@/lib/catalog/links";
 
 const toList = (data) =>
   Array.isArray(data) ? data : Array.isArray(data?.results) ? data.results : [];
@@ -263,7 +264,7 @@ export default function RecoTab() {
                       <div key={row.id} className={styles.found}>
                         <Thumb src={row.image} alt={row.name} />
                         <div className={styles.name}>
-                          <Link href={`/productdetail/${row.id}/`}>{row.name}</Link>
+                          <Link href={productHref(row)}>{row.name}</Link>
                           <span>
                             {t("card.article", { defaultValue: "Артикул" })}: {row.article || "—"}
                           </span>
@@ -377,7 +378,7 @@ export default function RecoTab() {
                       {!isHiddenTab ? <span className={styles.num}>{index + 1}</span> : null}
                       <Thumb src={row.image} alt={row.name} />
                       <div className={styles.name}>
-                        <Link href={`/productdetail/${row.id}/`}>{row.name}</Link>
+                        <Link href={productHref(row)}>{row.name}</Link>
                         <span>
                           {t("card.article", { defaultValue: "Артикул" })}: {row.article || "—"} ·{" "}
                           {isHiddenTab ? (

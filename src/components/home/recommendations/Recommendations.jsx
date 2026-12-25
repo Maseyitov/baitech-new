@@ -20,6 +20,7 @@ import {
   getSectionIds,
   pickRecommended,
 } from "@/lib/products/recommended";
+import { categoryHref } from "@/lib/catalog/links";
 
 const CardSkeleton = () => (
   <div className="card-skeleton animate-pulse">
@@ -100,9 +101,7 @@ export function Recommendations({ categoryName, initialProducts }) {
 
         <Link
           href={
-            recommendCategory
-              ? `/catalog?category=${encodeURIComponent(recommendCategory)}`
-              : "/catalog"
+            recommendCategory ? categoryHref(recommendCategory) : "/catalog/"
           }
           className="recommendations__all"
         >

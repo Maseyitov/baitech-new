@@ -1,12 +1,11 @@
 ﻿import path from "node:path";
 
-// Категории по id: кириллицу в адресе редиректа Next не принимает (ошибка 500).
-// Каталог сам переведёт номер на адрес с названием.
+// Разделы каталога, куда ведут старые ссылки
 const CATALOG = {
-  cameras: "/catalog/?category=209", // Видеонаблюдение
-  networking: "/catalog/?category=327", // Сетевое оборудование
-  computers: "/catalog/?category=353", // Комплектующие ПК
-  monitors: "/catalog/?category=102", // Монитор
+  cameras: "/catalog/videonablyudenie/", // Видеонаблюдение
+  networking: "/catalog/setevoe-oborudovanie/", // Сетевое оборудование
+  computers: "/catalog/komplektuyuschie-pk/", // Комплектующие ПК
+  monitors: "/catalog/monitor/", // Монитор
 };
 
 /** @type {import('next').NextConfig} */

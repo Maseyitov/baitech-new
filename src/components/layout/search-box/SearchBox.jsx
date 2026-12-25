@@ -24,6 +24,7 @@ import {
   normalizeText,
 } from "@/lib/products/search";
 import styles from "./SearchBox.module.scss";
+import { categoryHref, productHref } from "@/lib/catalog/links";
 
 const DEBOUNCE_MS = 120; // поиск локальный, поэтому задержка маленькая
 const INITIAL_PRODUCTS = 30; // сколько товаров показать сразу
@@ -443,15 +444,15 @@ function SearchBoxView({
   const goToProduct = useCallback(
     (product) => {
       saveToHistory(query);
-      router.push(`/productdetail/${product.id}`);
+      router.push(productHref(product));
       finish();
     },
     [router, saveToHistory, query, finish],
   );
 
   const goToCategory = useCallback(
-    (name) => {
-      router.push(`/catalog?category=${encodeURIComponent(name)}`);
+    (category) => {
+      router.push(categoryHref(category));
       finish();
     },
     [router, finish],
@@ -515,7 +516,7 @@ function SearchBoxView({
 
   // Выбор пункта подсказки (Enter или клик)
   const selectItem = (item) => {
-    if (item.type === "category") goToCategory(item.category.name);
+    if (item.type === "category") goToCategory(item.category);
     else if (item.type === "product") goToProduct(item.product);
     else goToResults(item.text);
   };

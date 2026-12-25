@@ -3,28 +3,41 @@ import CategorySeoText from '@/components/catalog/CategorySeoText'
 import { getServerJSON } from '@/lib/api/server'
 import { pageMeta, SITE_URL } from '@/lib/seo/meta'
 import { getCatalogPage, getCategoryTree } from '@/lib/seo/serverData'
-import { permanentRedirect } from 'next/navigation'
+import { catalogUrl, categoryHref } from '@/lib/catalog/links'
+import { CATEGORY_TEXTS } from '@/lib/seo/categoryTexts'
+import { resolveOldLink } from '@/lib/seo/oldLinks'
+import { notFound, permanentRedirect } from 'next/navigation'
 
-// Категория в адресе: /catalog/?category=<название или id>.
-// Возвращает путь от корня до категории (для крошек) или null.
-async function getCategoryTrail(searchParams) {
-  const params = await searchParams
-  const raw = Array.isArray(params?.category) ? params.category[0] : params?.category
-  const key = String(raw || '').trim().toLowerCase()
-  if (!key) return null
+const one = (value) => (Array.isArray(value) ? value[0] : value)
 
+async function getCategories() {
   const data = await getServerJSON('/products/categories/')
-  const list = Array.isArray(data) ? data : data?.results || []
+  return Array.isArray(data) ? data : data?.results || []
+}
+
+// Категория в адресе: /catalog/<slug>/, в старых ссылках — ?category=<название или id>
+// (в разметке товаров с бэкенда был ещё ?category_id=).
+// Возвращает путь от корня до категории (для крошек) или null.
+async function getCategoryTrail({ params, searchParams }) {
+  const [{ slug }, query] = await Promise.all([params, searchParams])
+  const key = String(one(query?.category) || one(query?.category_id) || '')
+    .trim()
+    .toLowerCase()
+  if (!slug && !key) return null
+
+  const matches = slug
+    ? (c) => slug.length === 1 && c.slug === slug[0]
+    : (c) => String(c.id) === key || String(c.name || '').trim().toLowerCase() === key
   const find = (items, trail) => {
     for (const c of items || []) {
       const next = [...trail, c]
-      if (String(c.id) === key || String(c.name || '').trim().toLowerCase() === key) return next
+      if (matches(c)) return next
       const found = find(c.subcategories || c.children, next)
       if (found) return found
     }
     return null
   }
-  return find(list, [])
+  return find(await getCategories(), [])
 }
 
 const hasSearch = async (searchParams) => {
@@ -76,13 +89,14 @@ async function getPreview(searchParams, trail) {
     .map((c) => ({
       id: c.id,
       name: c.name,
+      slug: c.slug,
       parent: c.parent ?? null,
       image: c.image || coverFrom(c, listing.firstProducts),
     }))
   return {
     category: category?.name ?? null,
     title: category?.name || '',
-    crumbs: (trail || []).map((c) => c.name),
+    crumbs: (trail || []).map(({ name, slug }) => ({ name, slug })),
     tiles,
     products: listing.products,
     page,
@@ -99,11 +113,11 @@ const productsWord = (n) => {
   return 'товаров'
 }
 
-const categoryUrl = (c) => `${SITE_URL}/catalog/?category=${encodeURIComponent(c.name)}`
+const categoryUrl = (c) => `${SITE_URL}${categoryHref(c)}`
 
 // SEO категории: meta_title, meta_description, seo_text с бэкенда, а если они
 // не заполнены — заголовок и описание из названия категории. Рендерится на сервере.
-export async function generateMetadata({ searchParams }) {
+export async function generateMetadata({ params, searchParams }) {
   // Результаты поиска не индексируем: это тонкие дубли каталога
   if (await hasSearch(searchParams)) {
     return {
@@ -112,7 +126,7 @@ export async function generateMetadata({ searchParams }) {
       alternates: { canonical: `${SITE_URL}/catalog/` },
     }
   }
-  const trail = await getCategoryTrail(searchParams)
+  const trail = await getCategoryTrail({ params, searchParams })
   const category = trail?.[trail.length - 1]
   // Вторая и следующие страницы — отдельные адреса: иначе Google считает их
   // копией первой и не доходит до остальных товаров
@@ -149,7 +163,7 @@ export async function generateMetadata({ searchParams }) {
     category.meta_description ||
     `${category.name} в Бишкеке${count ? `: ${count} ${productsWord(count)}` : ''} в каталоге Байтех. Цены, наличие и доставка по Кыргызстану.`
   const meta = pageMeta({ path: '/catalog', title, description })
-  const url = `${categoryUrl(category)}${page > 1 ? `&page=${page}` : ''}`
+  const url = `${categoryUrl(category)}${page > 1 ? `?page=${page}` : ''}`
   return {
     ...meta,
     // Пустая категория — «мягкая 404» для Google: не индексируем, пока нет товаров
@@ -159,16 +173,28 @@ export async function generateMetadata({ searchParams }) {
   }
 }
 
-export default async function Page({ searchParams }) {
-  const trail = await getCategoryTrail(searchParams)
+export default async function Page({ params, searchParams }) {
+  const [{ slug }, query] = await Promise.all([params, searchParams])
+  const trail = await getCategoryTrail({ params, searchParams })
   const category = trail?.[trail.length - 1]
-  // Старые ссылки с номером (?category=153) — на адрес с названием
-  const params = await searchParams
-  if (category && String(params.category) === String(category.id)) {
-    permanentRedirect(`/catalog/?category=${encodeURIComponent(category.name)}`)
+  // Старые ссылки (?category=…) — на адрес категории; фильтры и страница остаются
+  if (category?.slug && !slug) {
+    const rest = new URLSearchParams()
+    for (const [key, value] of Object.entries(query)) {
+      if (key !== 'category_id') rest.set(key, one(value))
+    }
+    rest.set('category', category.name)
+    permanentRedirect(catalogUrl(rest, trail))
+  }
+  // Такой категории нет. Если молчит бэкенд, 404 не отдаём: каталог откроется
+  // и сам найдёт категорию в браузере.
+  if (slug && !category && (await getCategories()).some((c) => c.slug)) {
+    const target = await resolveOldLink(['catalog', ...slug], query)
+    if (target) permanentRedirect(target)
+    notFound()
   }
   const search = await hasSearch(searchParams)
-  const preview = await getPreview(searchParams, trail)
+  const preview = slug && !category ? null : await getPreview(searchParams, trail)
   const isFirstPage = (await getPageNumber(searchParams)) === 1
   const breadcrumbs = category
     ? {
@@ -201,9 +227,12 @@ export default async function Page({ searchParams }) {
       <CatalogPage
         seoH1={search ? '' : category?.name || 'Каталог товаров'}
         preview={preview}
+        category={category ? { name: category.name, slug: category.slug } : null}
       />
       {/* Текст — только на первой странице, чтобы не повторялся на остальных */}
-      <CategorySeoText text={isFirstPage ? category?.seo_text : ''} />
+      <CategorySeoText
+        text={isFirstPage ? category?.seo_text || CATEGORY_TEXTS[category?.slug] : ''}
+      />
     </>
   )
 }

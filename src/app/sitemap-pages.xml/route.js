@@ -3,6 +3,7 @@
 import { pageUrl, SITE_URL } from "@/lib/seo/meta";
 import { getCategoryTree, getNews } from "@/lib/seo/serverData";
 import { solutionsData } from "@/lib/solution/data";
+import { categoryHref } from "@/lib/catalog/links";
 
 // Собираем при запросе, а не при сборке: во время сборки бэкенд недоступен,
 // и карта застывала без категорий и новостей. Ответы бэка в кэше на час.
@@ -61,7 +62,7 @@ export async function GET() {
 
   for (const c of flatCategories(categories)) {
     urls.push({
-      loc: `${SITE_URL}/catalog/?category=${encodeURIComponent(c.name)}`,
+      loc: `${SITE_URL}${categoryHref(c)}`,
       changefreq: "daily",
       priority: "0.8",
     });

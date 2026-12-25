@@ -18,6 +18,7 @@ export const poolLang = (value) => (LANGS.includes(value) ? value : "ru");
 
 const FIELDS = [
   "id",
+  "slug",
   "name",
   "name_ru",
   "name_ky",

@@ -18,6 +18,7 @@ const sortCategoriesTree = (items) => sortCategoriesByCompanyOrder(items);
 // чтобы меньше хранить в памяти и чтобы Fuse работал быстрее.
 const toSearchItem = (p) => ({
   id: p.id,
+  slug: p.slug,
   name: p.name,
   name_ru: p.name_ru,
   name_ky: p.name_ky,

@@ -30,13 +30,14 @@ async function load(path) {
 }
 
 const cached = (name, fn) => {
-  const run = unstable_cache(fn, ["seo-data-v1", name], { revalidate: HOUR });
+  const run = unstable_cache(fn, ["seo-data-v2", name], { revalidate: HOUR });
   return (...args) => run(...args).catch(() => null);
 };
 
 const slimCategory = (c) => ({
   id: c.id,
   name: c.name,
+  slug: c.slug,
   parent: c.parent ?? null,
   image: c.image || null,
   product_count: c.product_count,
@@ -50,6 +51,7 @@ const slimProduct = (raw) => {
   const image = p.existing_images?.find((i) => i?.image)?.image;
   return {
     id: p.id,
+    slug: p.slug,
     article: p.article,
     name: p.name,
     price: p.price,

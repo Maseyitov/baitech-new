@@ -1,6 +1,7 @@
 // Общие данные страниц «Видеонаблюдение», «Камеры» и «Hikvision».
 import { JsonLd, pageLd } from "@/lib/seo/jsonld";
 import { SITE_URL, pageUrl } from "@/lib/seo/meta";
+import { categoryHref, productHref } from "@/lib/catalog/links";
 
 export const PHONE = "+996 558 000 222";
 export const PHONE_HREF = "tel:+996558000222";
@@ -8,8 +9,7 @@ export const PHONE_HREF = "tel:+996558000222";
 export const waLink = (text) =>
   `https://wa.me/996558000222?text=${encodeURIComponent(text)}`;
 
-export const catalogLink = (category) =>
-  `/catalog/?category=${encodeURIComponent(category)}`;
+export const catalogLink = categoryHref;
 
 export const som = (n) =>
   `${Number(n).toLocaleString("ru-RU").replace(/\s/g, "\u00a0")}\u00a0сом`;
@@ -74,7 +74,7 @@ export const productListLd = (path, name, products) => ({
     "@type": "ListItem",
     position: i + 1,
     name: p.name,
-    url: pageUrl(`/productdetail/${p.id}`),
+    url: pageUrl(productHref(p)),
   })),
 });
 

@@ -13,6 +13,7 @@ import SimilarProducts from "@/components/product/similar-products/SimilarProduc
 import { useTranslation } from "react-i18next";
 import { useProducts } from "@/lib/products/hooks/hooks";
 import { productApi } from "@/lib/products/api/useProducts";
+import { categoryHref } from "@/lib/catalog/links";
 
 // Ищет путь от корня дерева до нужной категории
 function findCategoryPath(tree, matcher, trail = []) {
@@ -28,7 +29,9 @@ function findCategoryPath(tree, matcher, trail = []) {
 // initial* — данные с сервера: видны сразу и поисковикам, и покупателю
 function ProductDetail({ seoH1, initialProduct, initialTrail, initialSimilar }) {
   const { t } = useTranslation();
-  const { id } = useParams();
+  const { id: param } = useParams();
+  // В адресе — название товара, а всё остальное работает по номеру
+  const id = initialProduct?.id ? String(initialProduct.id) : param;
   const { categories } = useProducts({ withProducts: false });
 
   // ВАЖНО: ключ и функция должны совпадать с теми, что использует ProductCard,
@@ -80,7 +83,7 @@ function ProductDetail({ seoH1, initialProduct, initialTrail, initialSimilar }) 
     (categoryTrail || []).forEach((c) => {
       crumbs.push({
         label: c.name,
-        path: `/catalog/?category=${encodeURIComponent(c.name)}`,
+        path: categoryHref(c),
       });
     });
 

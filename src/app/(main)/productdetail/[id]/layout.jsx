@@ -1,6 +1,9 @@
 // SEO страницы товара: title, description, canonical, Open Graph и Schema.org
 // приходят с бэкенда (GET /products/products/<id>/seo/) и рендерятся на сервере.
 import { getServerJSON, getServerJSONOrMissing } from "@/lib/api/server";
+import { productHref } from "@/lib/catalog/links";
+import { getCategoryTree } from "@/lib/seo/serverData";
+import { productJsonLd } from "@/lib/seo/productLd";
 import { pageUrl } from "@/lib/seo/meta";
 
 export const dynamicParams = true;
@@ -13,19 +16,18 @@ export async function generateStaticParams() {
   const products = Array.isArray(data) ? data : data?.results || [];
   const params = products
     .filter((p) => p?.id !== undefined && p?.id !== null)
-    .map((p) => ({ id: String(p.id) }));
+    .map((p) => ({ id: String(p.slug || p.id) }));
   return params.length > 0 ? params : FALLBACK_IDS.map((id) => ({ id }));
 }
 
-function productSeo(id) {
-  return getServerJSON(`/products/products/${encodeURIComponent(id)}/seo/`);
-}
+const productPath = (id) => `/products/products/${encodeURIComponent(id)}/`;
 
 export async function generateMetadata({ params }) {
   const { id } = await params;
-  const { data: seo, missing } = await getServerJSONOrMissing(
-    `/products/products/${encodeURIComponent(id)}/seo/`,
-  );
+  const [{ data: seo, missing }, product] = await Promise.all([
+    getServerJSONOrMissing(`${productPath(id)}seo/`),
+    getServerJSON(productPath(id)),
+  ]);
   if (!seo) {
     // noindex — только если товара нет. Бэкенд просто не ответил — не просим
     // Google выкинуть рабочую страницу из поиска.
@@ -37,6 +39,7 @@ export async function generateMetadata({ params }) {
     };
   }
 
+  const canonical = product ? pageUrl(productHref(product)) : seo.canonical;
   const images = seo.image
     ? [{ url: seo.image, alt: seo.h1 }]
     : [{ url: "/og-image.jpg", width: 1200, height: 630 }];
@@ -44,13 +47,13 @@ export async function generateMetadata({ params }) {
   return {
     title: seo.title,
     description: seo.description,
-    alternates: { canonical: seo.canonical },
+    alternates: { canonical },
     robots: seo.noindex
       ? { index: false, follow: true }
       : { index: true, follow: true },
     openGraph: {
       type: "website",
-      url: seo.canonical,
+      url: canonical,
       title: seo.title,
       description: seo.description,
       siteName: "Baitech",
@@ -68,14 +71,18 @@ export async function generateMetadata({ params }) {
 
 export default async function ProductDetailLayout({ children, params }) {
   const { id } = await params;
-  const seo = await productSeo(id);
+  const [seo, product, categories] = await Promise.all([
+    getServerJSON(`${productPath(id)}seo/`),
+    getServerJSON(productPath(id)),
+    getCategoryTree(),
+  ]);
   return (
     <>
       {seo?.json_ld ? (
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify(seo.json_ld).replace(/</g, "\\u003c"),
+            __html: productJsonLd(seo.json_ld, product, categories),
           }}
         />
       ) : null}

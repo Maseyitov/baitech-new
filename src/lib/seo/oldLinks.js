@@ -6,6 +6,7 @@
 // ищем по модели из адреса и сверяем с названием.
 import { unstable_cache } from "next/cache";
 import { getServerJSON } from "@/lib/api/server";
+import { categoryHref, productHref } from "@/lib/catalog/links";
 
 const TRANSLIT = {
   а: "a", б: "b", в: "v", г: "g", д: "d", е: "e", ё: "e", ж: "zh", з: "z",
@@ -41,9 +42,6 @@ const SECTIONS = [
   [/klaviatur|mysh|naushnik|monitor/, "Компьютерная периферия"],
 ];
 
-const catalogUrl = (key, value) =>
-  `/catalog/?${key}=${encodeURIComponent(value)}`;
-
 const search = unstable_cache(
   async (query) => {
     const data = await getServerJSON(
@@ -51,9 +49,9 @@ const search = unstable_cache(
       { revalidate: 0, timeout: 8000 },
     );
     if (data === null) throw new Error("Поиск бэкенда не ответил");
-    return (data.results || []).map((p) => ({ id: p.id, name: p.name }));
+    return (data.results || []).map((p) => ({ id: p.id, slug: p.slug, name: p.name }));
   },
-  ["old-links-search-v1"],
+  ["old-links-search-v2"],
   { revalidate: 24 * 3600 },
 );
 
@@ -66,7 +64,7 @@ function bestMatch(products, slugTokens, model) {
     if (!own.has(model)) continue;
     const common = [...wanted].filter((t) => own.has(t)).length;
     const score = common / (wanted.size + own.size - common);
-    if (!best || score > best.score) best = { id: p.id, score };
+    if (!best || score > best.score) best = { product: p, score };
   }
   return best;
 }
@@ -78,7 +76,7 @@ export async function resolveOldLink(segments, searchParams = {}) {
   if (last === "index.php") {
     const text = searchParams.search || searchParams.tag;
     return typeof text === "string" && text.trim()
-      ? catalogUrl("query", text.trim())
+      ? `/catalog/?query=${encodeURIComponent(text.trim())}`
       : "/catalog/";
   }
 
@@ -94,9 +92,9 @@ export async function resolveOldLink(segments, searchParams = {}) {
     .slice(0, 2);
   for (const model of models) {
     const match = bestMatch(await search(model).catch(() => []), tokens, model);
-    if (match) return `/productdetail/${match.id}/`;
+    if (match) return productHref(match.product);
   }
 
   const section = SECTIONS.find(([re]) => re.test(segments.join("/")));
-  return section ? catalogUrl("category", section[1]) : null;
+  return section ? categoryHref(section[1]) : null;
 }
