@@ -9,8 +9,17 @@ import { useTranslation } from "react-i18next";
 import Lightbox from "@/components/ui/lightbox/Lightbox";
 
 // Фото в своих пропорциях, без фона и обрезки, с ограничением высоты
-const PhotoBox = ({ src, alt, priority = false, onOpen }) => (
-  <div className="flex justify-center">
+const PhotoBox = ({ src, alt, priority = false, onOpen }) => {
+  // Пока фото грузится, держим под него место — текст ниже не прыгает
+  const [ready, setReady] = useState(false);
+  return (
+  <div
+    className={`flex justify-center ${
+      ready
+        ? ""
+        : "w-full aspect-[4/3] max-h-[300px] sm:max-h-[400px] lg:max-h-[480px]"
+    }`}
+  >
     <button
       type="button"
       onClick={onOpen}
@@ -23,6 +32,8 @@ const PhotoBox = ({ src, alt, priority = false, onOpen }) => (
         width={0}
         height={0}
         priority={priority}
+        onLoad={() => setReady(true)}
+        onError={() => setReady(true)}
         sizes="(max-width: 768px) 100vw, 50vw"
         className="block w-auto h-auto max-w-full max-h-[300px] sm:max-h-[400px] lg:max-h-[480px] transition-transform duration-300 group-hover:scale-[1.02]"
       />
@@ -33,7 +44,8 @@ const PhotoBox = ({ src, alt, priority = false, onOpen }) => (
       </span>
     </button>
   </div>
-);
+  );
+};
 
 // initialItem — новость с сервера: текст виден сразу и поисковикам
 export default function NewsDetail({ initialItem }) {

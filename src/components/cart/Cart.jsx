@@ -143,7 +143,13 @@ export default function Cart() {
     { label: t("cart.card") },
   ];
 
-  if (isLoading) return <div className="loader"></div>;
+  // Высота как у готовой корзины — футер не прыгает после загрузки
+  if (isLoading)
+    return (
+      <div className={`${styles.cartWrapper} container`}>
+        <div className="loader"></div>
+      </div>
+    );
 
   return (
     <div className={`${styles.cartWrapper} container`}>

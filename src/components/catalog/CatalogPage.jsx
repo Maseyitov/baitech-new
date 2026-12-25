@@ -1872,9 +1872,9 @@ export default function CatalogPage({
     toUrl,
   };
 
-  // Пока не загрузились категории, фильтр по категории посчитать нельзя
-  const isLoading =
-    isPoolLoading || (cat && isCategoriesLoading) || isMembersLoading;
+  // Без категорий нельзя посчитать фильтр, а плитки появились бы позже товаров
+  // и сдвинули бы их вниз
+  const isLoading = isPoolLoading || isCategoriesLoading || isMembersLoading;
   // Список с сервера — для чистой категории без поиска, фильтров и сортировки.
   // Остаётся и тогда, когда полный список не загрузился (так бывает у Google:
   // robots.txt закрывает от него адреса с page=), и пока нет категорий: без них

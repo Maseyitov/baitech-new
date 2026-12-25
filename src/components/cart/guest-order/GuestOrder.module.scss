@@ -619,6 +619,7 @@ $red: #e35845;
 }
 
 .loaderWrap {
+  min-height: 100vh; // футер не прыгает, когда заказ загрузился
   display: flex;
   justify-content: center;
   padding: 80px 0;

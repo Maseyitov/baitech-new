@@ -36,7 +36,7 @@ function SectionHeroBanner({ section, lang, description }) {
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(217,121,65,0.28),transparent_30%),radial-gradient(circle_at_bottom_left,rgba(255,255,255,0.08),transparent_28%)]" />
 
       <div className="container mx-auto px-4 xl:px-0 max-w-[1280px] py-[48px] md:py-[60px] relative z-10">
-        <h1 className="text-[28px] md:text-[38px] font-bold text-white mb-3 leading-tight">
+        <h1 className="text-[28px] max-[350px]:text-[25px] md:text-[38px] font-bold text-white mb-3 leading-tight">
           {section.title[lang] || section.title.ru}
         </h1>
 

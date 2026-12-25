@@ -263,6 +263,7 @@
 .loader {
   display: flex;
   justify-content: center;
+  min-height: 100vh; // футер не прыгает, когда товары загрузились
   padding: 100px;
   font-size: 18px;
   color: #666;

@@ -1858,3 +1858,10 @@
     padding: 14px 20px 12px;
   }
 }
+
+// 320px: «специализируемся» помещается в строку
+@media (max-width: 350px) {
+  .about-company .ac-head h2 {
+    font-size: 30px;
+  }
+}

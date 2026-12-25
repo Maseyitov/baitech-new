@@ -196,7 +196,13 @@ function OrderContent() {
 
 export default function OrderPage() {
   return (
-    <Suspense fallback={<div className="loader" />}>
+    <Suspense
+      fallback={
+        <div className={styles.loaderWrap}>
+          <div className="loader" />
+        </div>
+      }
+    >
       <OrderContent />
     </Suspense>
   );

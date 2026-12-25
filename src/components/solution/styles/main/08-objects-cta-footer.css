@@ -205,3 +205,12 @@
   margin-left: auto;
 }
 
+/* Самые узкие телефоны (320px): длинные слова в заголовках помещаются */
+@media (max-width: 350px) {
+  .bts .hero__title {
+    font-size: 34px;
+  }
+  .bts .dir__body h3 {
+    font-size: 25px;
+  }
+}

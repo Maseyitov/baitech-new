@@ -342,3 +342,15 @@
   }
 }
 
+/* Узкие телефоны: карточки в два столбца, длинные слова не обрезаются */
+@media (max-width: 480px) {
+  .bts:where(.bts--sub) .cond__grid .cond__card h3 {
+    margin: 18px 4px 0;
+    font-size: 16px;
+    hyphens: auto;
+    overflow-wrap: anywhere;
+  }
+  .bts:where(.bts--sub) .cond__grid .cond__card .cond__txt {
+    margin-inline: 4px;
+  }
+}

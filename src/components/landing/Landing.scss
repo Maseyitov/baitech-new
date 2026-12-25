@@ -347,3 +347,10 @@ html[data-theme="dark"] .about-company.ld .ac-card .ac-cimg.ld-white {
 html[data-theme="dark"] .about-company.ld .ac-btn-ghost {
   border-color: rgba(255, 255, 255, 0.35);
 }
+
+// 320px: «видеонаблюдения» помещается в строку
+@media (max-width: 350px) {
+  .about-company.ld .ac-hero h1 {
+    font-size: 30px;
+  }
+}
