@@ -1,5 +1,6 @@
 "use client";
 import {
+  Suspense,
   useCallback,
   useEffect,
   useId,
@@ -23,6 +24,7 @@ import {
   normalizeText,
 } from "@/lib/products/search";
 import styles from "./SearchBox.module.scss";
+import { categoryHref, productHref } from "@/lib/catalog/links";
 
 const DEBOUNCE_MS = 120; // поиск локальный, поэтому задержка маленькая
 const INITIAL_PRODUCTS = 30; // сколько товаров показать сразу
@@ -233,16 +235,30 @@ function AnimatedSearchPlaceholder({ hidden }) {
  * autoFocus: фокус сразу при появлении (для мобильной панели)
  * onDone: вызывается после перехода на другую страницу (закрыть мобильную панель)
  */
-export default function SearchBox({
+export default function SearchBox(props) {
+  // Поле поиска есть уже в HTML с сервера, текст запроса из адреса — в браузере
+  return (
+    <Suspense fallback={<SearchBoxView {...props} urlQuery="" />}>
+      <SearchBoxWithParams {...props} />
+    </Suspense>
+  );
+}
+
+function SearchBoxWithParams(props) {
+  return (
+    <SearchBoxView {...props} urlQuery={useSearchParams().get("query") || ""} />
+  );
+}
+
+function SearchBoxView({
   variant = "desktop",
   autoFocus = false,
   onDone,
+  urlQuery,
 }) {
   const { t } = useTranslation();
   const router = useRouter();
   const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const urlQuery = searchParams.get("query") || "";
 
   const listId = useId();
   const rootRef = useRef(null);
@@ -428,15 +444,15 @@ export default function SearchBox({
   const goToProduct = useCallback(
     (product) => {
       saveToHistory(query);
-      router.push(`/productdetail/${product.id}`);
+      router.push(productHref(product));
       finish();
     },
     [router, saveToHistory, query, finish],
   );
 
   const goToCategory = useCallback(
-    (name) => {
-      router.push(`/catalog?category=${encodeURIComponent(name)}`);
+    (category) => {
+      router.push(categoryHref(category));
       finish();
     },
     [router, finish],
@@ -500,7 +516,7 @@ export default function SearchBox({
 
   // Выбор пункта подсказки (Enter или клик)
   const selectItem = (item) => {
-    if (item.type === "category") goToCategory(item.category.name);
+    if (item.type === "category") goToCategory(item.category);
     else if (item.type === "product") goToProduct(item.product);
     else goToResults(item.text);
   };

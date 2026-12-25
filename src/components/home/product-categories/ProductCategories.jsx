@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { ArrowRight } from "lucide-react";
 import styles from "./ProductCategories.module.scss";
 import { productCategories } from "./categoriesList";
+import { categoryHref } from "@/lib/catalog/links";
 
 export default function ProductCategories({ items = productCategories }) {
   const { t } = useTranslation();
@@ -28,7 +29,7 @@ export default function ProductCategories({ items = productCategories }) {
         {items.map((item) => (
           <Link
             key={item.key}
-            href={`/catalog?category=${encodeURIComponent(item.category)}`}
+            href={categoryHref(item.category)}
             className={styles.card}
           >
             {item.image && (

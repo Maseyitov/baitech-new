@@ -1,5 +1,13 @@
 ﻿import path from "node:path";
 
+// Разделы каталога, куда ведут старые ссылки
+const CATALOG = {
+  cameras: "/catalog/videonablyudenie/", // Видеонаблюдение
+  networking: "/catalog/setevoe-oborudovanie/", // Сетевое оборудование
+  computers: "/catalog/komplektuyuschie-pk/", // Комплектующие ПК
+  monitors: "/catalog/monitor/", // Монитор
+};
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   trailingSlash: true,
@@ -51,11 +59,18 @@ const nextConfig = {
       { source: "/admin/camera/:path*", destination: "/products", permanent: true },
 
       // Legacy/SEO links that should open catalog sections instead of 404.
-      { source: "/cameras", destination: "/catalog/cameras", permanent: true },
-      { source: "/video-surveillance", destination: "/catalog/cameras", permanent: true },
-      { source: "/cameras-and-video-surveillance", destination: "/catalog/cameras", permanent: true },
-      { source: "/kamery-i-videonablyudenie", destination: "/catalog/cameras", permanent: true },
-      { source: "/камеры-и-видеонаблюдение", destination: "/catalog/cameras", permanent: true },
+      { source: "/cameras", destination: CATALOG.cameras, permanent: true },
+      { source: "/video-surveillance", destination: CATALOG.cameras, permanent: true },
+      { source: "/cameras-and-video-surveillance", destination: CATALOG.cameras, permanent: true },
+      { source: "/kamery-i-videonablyudenie", destination: CATALOG.cameras, permanent: true },
+      { source: "/камеры-и-видеонаблюдение", destination: CATALOG.cameras, permanent: true },
+
+      // Бывшие страницы-заглушки: сразу в настоящую категорию каталога
+      { source: "/catalog/cameras", destination: CATALOG.cameras, permanent: true },
+      { source: "/catalog/networking", destination: CATALOG.networking, permanent: true },
+      { source: "/catalog/computers", destination: CATALOG.computers, permanent: true },
+      { source: "/catalog/monitors", destination: CATALOG.monitors, permanent: true },
+      { source: "/catalog/phones", destination: "/catalog/", permanent: true },
 
       { source: "/recommendations", destination: "/catalog", permanent: true },
       { source: "/rekomendatsii", destination: "/catalog", permanent: true },
@@ -65,8 +80,8 @@ const nextConfig = {
       { source: "/pokhozhie-tovary", destination: "/catalog", permanent: true },
       { source: "/похожие-товары", destination: "/catalog", permanent: true },
 
-      { source: "/raspredelitelnaya-korobka", destination: "/catalog/networking", permanent: true },
-      { source: "/распределительная-коробка", destination: "/catalog/networking", permanent: true },
+      { source: "/raspredelitelnaya-korobka", destination: CATALOG.networking, permanent: true },
+      { source: "/распределительная-коробка", destination: CATALOG.networking, permanent: true },
     ];
   },
 

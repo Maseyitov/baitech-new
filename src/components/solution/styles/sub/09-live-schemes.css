@@ -157,6 +157,27 @@
   }
 }
 
+/* Схема стоит рядом с текстом: узлы ужимаются и не вылезают из карточки */
+@media (min-width: 901px) and (max-width: 1180px) {
+  .bts:where(.bts--sub) .fmap--fire {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: 22px;
+    padding-inline: 16px;
+  }
+  .bts:where(.bts--sub) .fmap--fire .fnode {
+    padding-inline: 4px;
+  }
+  .bts:where(.bts--sub) .fmap--fire .fnode img {
+    max-width: 100%;
+  }
+  .bts:where(.bts--sub) .fmap--fire .fnode span {
+    font-size: 11px;
+  }
+  .bts:where(.bts--sub) .fmap--fire .fnode--core span {
+    font-size: 13px;
+  }
+}
+
 @media (max-width: 560px) {
   .bts:where(.bts--sub) .fmap {
     gap: 36px 16px;

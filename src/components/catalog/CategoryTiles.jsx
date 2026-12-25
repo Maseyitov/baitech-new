@@ -1,8 +1,10 @@
 "use client";
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { ChevronDown, ChevronRight, LayoutGrid } from "lucide-react";
 import { getCategoryIcon } from "../layout/catalog-menu/Categoryicons";
 import styles from "./CategoryTiles.module.scss";
+import { categoryHref } from "@/lib/catalog/links";
 
 // Показ плиток (свёрнуты / развёрнуты) запоминается в браузере
 const COLLAPSE_KEY = "catalogTilesCollapsed";
@@ -16,6 +18,18 @@ const label = (category) => category?.displayName || category?.name || "";
 // с иконкой, а не случайным фото первого товара
 const isRootCategory = (category) =>
   category?.parent === null || category?.parent === undefined;
+
+// Плитка — настоящая ссылка: её видят поисковики и можно открыть в новой вкладке.
+// Обычный клик обрабатывает onSelect (сохраняет сортировку и вид).
+const linkProps = (item, onSelect) => ({
+  href: categoryHref(item),
+  prefetch: false,
+  onClick: (event) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    onSelect(item);
+  },
+});
 
 /**
  * Плитки подкатегорий «картинка + название», как на Дельте.
@@ -78,11 +92,10 @@ export function CategoryTiles({ items, getImage, onSelect, texts }) {
           {isRoot ? (
             <div className={styles.rootGrid}>
               {items.map((item) => (
-                <button
+                <Link
                   key={item.id}
-                  type="button"
+                  {...linkProps(item, onSelect)}
                   className={styles.rootCard}
-                  onClick={() => onSelect(item)}
                   title={label(item)}
                   tabIndex={collapsed ? -1 : undefined}
                 >
@@ -91,7 +104,7 @@ export function CategoryTiles({ items, getImage, onSelect, texts }) {
                   </span>
                   <span className={styles.rootName}>{label(item)}</span>
                   <ChevronRight size={18} className={styles.rootArrow} />
-                </button>
+                </Link>
               ))}
             </div>
           ) : (
@@ -99,11 +112,10 @@ export function CategoryTiles({ items, getImage, onSelect, texts }) {
               {items.map((item) => {
                 const image = getImage(item);
                 return (
-                  <button
+                  <Link
                     key={item.id}
-                    type="button"
+                    {...linkProps(item, onSelect)}
                     className={styles.tile}
-                    onClick={() => onSelect(item)}
                     title={label(item)}
                     tabIndex={collapsed ? -1 : undefined}
                   >
@@ -115,7 +127,7 @@ export function CategoryTiles({ items, getImage, onSelect, texts }) {
                       )}
                     </span>
                     <span className={styles.name}>{label(item)}</span>
-                  </button>
+                  </Link>
                 );
               })}
             </div>

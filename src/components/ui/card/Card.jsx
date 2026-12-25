@@ -18,6 +18,7 @@ import { getDealerPrice } from "@/lib/dealer/price";
 import { useHydrated } from "@/lib/useHydrated";
 import { getStartQty } from "@/lib/cart/units";
 import RecoButtons, { useRecoHidden } from "@/components/reco/RecoButtons";
+import { productHref } from "@/lib/catalog/links";
 
 const HIGH_PRICE_LIMIT = 100000;
 const PRODUCT_PLACEHOLDER = "/product-placeholder.svg";
@@ -61,7 +62,7 @@ function Card({ product }) {
   const productId =
     product?.id ?? product?.pk ?? product?.product_id ?? product?.product?.id;
   const productDetailPath = productId
-    ? `/productdetail/${encodeURIComponent(String(productId))}`
+    ? productHref({ id: productId, slug: product.slug })
     : "#";
   const cartItem = cartItems?.find(
     (item) => item.product?.id === productId || item.product_id === productId,
@@ -189,7 +190,7 @@ function Card({ product }) {
             {imageSrc ? (
               <Image
                 src={imageSrc}
-                alt={"product"}
+                alt={product?.name || "product"}
                 width={300}
                 height={300}
                 className="product-card__img"

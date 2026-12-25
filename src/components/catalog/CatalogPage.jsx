@@ -1,7 +1,7 @@
 ﻿"use client";
-import { useState, useMemo, useEffect, useRef } from "react";
+import { useCallback, useState, useMemo, useEffect, useRef } from "react";
 import { useQuery, useQueries } from "@tanstack/react-query";
-import { useSearchParams, useRouter } from "next/navigation";
+import { useParams, useSearchParams, useRouter } from "next/navigation";
 import { useProducts } from "@/lib/products/hooks/hooks";
 import { productApi } from "@/lib/products/api/useProducts";
 import styles from "./CatalogPage.module.scss";
@@ -37,6 +37,7 @@ import {
 import CatalogRowCard from "./CatalogRowCard";
 import Card from "../ui/card/Card";
 import { CategoryTiles, BrandTiles } from "./CategoryTiles";
+import { catalogUrl, categoryHref, findCategory } from "@/lib/catalog/links";
 import {
   getCategoryBrandKey,
   getLogoByKey,
@@ -280,6 +281,7 @@ function MobileFilterSheet({
   activeFilterCount,
   router,
   searchParams,
+  toUrl,
 }) {
   const sheetRef = useRef(null);
   const dragStartY = useRef(null);
@@ -352,10 +354,7 @@ function MobileFilterSheet({
     else params.delete("max_price");
     // Фильтры поменялись — начинаем с первой страницы
     params.delete("page");
-    const queryString = params.toString();
-    router.push(queryString ? `?${queryString}` : "/catalog", {
-      scroll: false,
-    });
+    router.push(toUrl(params), { scroll: false });
     onClose();
   };
 
@@ -928,7 +927,135 @@ function MobileFilterSheet({
   );
 }
 
-export default function CatalogPage({ seoH1 = "" }) {
+// Номера страниц — настоящие ссылки: по ним поисковики доходят до всех товаров.
+// Обычный клик обрабатывает onSelect.
+function CatalogPagination({ currentPage, totalPages, tr, getHref, onSelect }) {
+  if (totalPages <= 1) return null;
+
+  const pageLink = (page, className, content, label) => (
+    <Link
+      key={label || page}
+      href={getHref(page)}
+      prefetch={false}
+      className={`${styles.pageBtn} ${className}`}
+      aria-label={label}
+      aria-current={page === currentPage ? "page" : undefined}
+      onClick={(event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+          return;
+        event.preventDefault();
+        onSelect(page);
+      }}
+    >
+      {content}
+    </Link>
+  );
+  // Стрелка на краю списка никуда не ведёт — остаётся неактивной кнопкой
+  const arrow = (page, label, icon) =>
+    page < 1 || page > totalPages ? (
+      <button
+        type="button"
+        className={`${styles.pageBtn} ${styles.pageNavBtn}`}
+        disabled
+        aria-label={label}
+      >
+        {icon}
+      </button>
+    ) : (
+      pageLink(page, styles.pageNavBtn, icon, label)
+    );
+
+  return (
+    <div className={styles.pagination}>
+      {arrow(currentPage - 1, tr.prev, <ChevronLeft size={16} />)}
+      {getPaginationItems(currentPage, totalPages).map((item, index) =>
+        item === "ellipsis" ? (
+          <span key={`dots-${index}`} className={styles.dots}>
+            ...
+          </span>
+        ) : (
+          pageLink(item, currentPage === item ? styles.pageBtnActive : "", item)
+        ),
+      )}
+      {arrow(currentPage + 1, tr.next, <ChevronRight size={16} />)}
+    </div>
+  );
+}
+
+// Каталог из данных сервера: виден сразу (и поисковикам), пока браузер грузит
+// полный список товаров с фильтрами. preview — { title, crumbs, tiles, products, page, totalPages }
+function CatalogPreview({ preview, tr, onSelect, getPageHref, onPageSelect }) {
+  return (
+    <div className={`${styles.catalogPage} container`}>
+      <nav className={styles.breadcrumbs}>
+        {[
+          { label: tr.home, href: "/" },
+          {
+            label: tr.catalog,
+            href: preview.crumbs.length > 0 ? "/catalog" : null,
+          },
+          ...preview.crumbs.map((c, i) => ({
+            label: c.name,
+            href:
+              i < preview.crumbs.length - 1
+                ? categoryHref(c)
+                : null,
+          })),
+        ].map((crumb, i) => (
+          <span key={i} className={styles.breadcrumbItem}>
+            {i > 0 && (
+              <ChevronRight size={14} className={styles.breadcrumbSep} />
+            )}
+            {crumb.href ? (
+              <Link href={crumb.href} className={styles.breadcrumbLink}>
+                {crumb.label}
+              </Link>
+            ) : (
+              <span className={styles.breadcrumbCurrent}>{crumb.label}</span>
+            )}
+          </span>
+        ))}
+      </nav>
+
+      <div className={`${styles.mobileFilterBar} ${styles.previewFilterBar}`} />
+
+      <div className={styles.layout}>
+        <aside className={`${styles.sidebar} ${styles.desktopOnly}`}>
+          <div className={styles.filterTitle}>{tr.filterTitle}</div>
+        </aside>
+
+        <main className={styles.main}>
+          <h1 className={styles.pageTitle}>{preview.title || tr.catalog}</h1>
+          <CategoryTiles
+            items={preview.tiles}
+            getImage={(category) => category.image}
+            onSelect={onSelect}
+            texts={tr}
+          />
+          <div className={`${styles.toolbar} ${styles.previewToolbar}`} />
+          <div className={`${styles.grid} ${styles.grid}`}>
+            {preview.products.map((p) => (
+              <Card key={p.id} product={p} />
+            ))}
+          </div>
+          <CatalogPagination
+            currentPage={preview.page}
+            totalPages={preview.totalPages}
+            tr={tr}
+            getHref={getPageHref}
+            onSelect={onPageSelect}
+          />
+        </main>
+      </div>
+    </div>
+  );
+}
+
+export default function CatalogPage({
+  seoH1 = "",
+  preview = null,
+  category = null,
+}) {
   const PRICE_MIN_LIMIT = 0;
   const DEFAULT_PRICE_MAX_LIMIT = 200000;
   const PRICE_STEP = 1000;
@@ -946,13 +1073,36 @@ export default function CatalogPage({ seoH1 = "" }) {
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
   const isUserPriceChange = useRef(false);
 
-  const searchParams = useSearchParams();
+  const urlParams = useSearchParams();
+  const { slug } = useParams();
   const router = useRouter();
   const { i18n } = useTranslation();
   const localeKey = (i18n.resolvedLanguage || i18n.language || "ru").split(
     "-",
   )[0];
   const tr = CATALOG_TEXTS[localeKey] || CATALOG_TEXTS.ru;
+
+  const {
+    brands: allBrands,
+    categories,
+    isInitialLoading: isCategoriesLoading,
+  } = useProducts({ withProducts: false });
+
+  // Категория стоит в пути (/catalog/<slug>/). Добавляем её к параметрам под
+  // именем category — дальше всё работает одинаково с фильтрами и сортировкой.
+  const pathCategory = slug
+    ? (category?.name ??
+      findCategory(categories, (c) => c.slug === slug[0])?.name)
+    : undefined;
+  const searchParams = useMemo(() => {
+    const params = new URLSearchParams(urlParams.toString());
+    if (pathCategory) params.set("category", pathCategory);
+    return params;
+  }, [urlParams, pathCategory]);
+  const toUrl = useCallback(
+    (params) => catalogUrl(params, category ? [category, ...categories] : categories),
+    [category, categories],
+  );
 
   const cat = searchParams.get("category");
   const bnd = searchParams.get("brand");
@@ -984,11 +1134,6 @@ export default function CatalogPage({ seoH1 = "" }) {
     parsePageSize(storedPrefs.pageSize) ??
     DEFAULT_PAGE_SIZE;
 
-  const {
-    brands: allBrands,
-    categories,
-    isInitialLoading: isCategoriesLoading,
-  } = useProducts({ withProducts: false });
   const categoriesById = useMemo(
     () => buildCategoryNameMap(categories),
     [categories],
@@ -998,8 +1143,11 @@ export default function CatalogPage({ seoH1 = "" }) {
   // Все товары загружаются один раз (тот же список, что у поиска в шапке)
   // и кэшируются. Категория, бренд, сортировка, цена и страницы считаются
   // в браузере. ВАЖНО: сам список фильтры НЕ учитывает — фильтруем ниже.
-  const { data: poolProducts = [], isLoading: isPoolLoading } =
-    useSearchProductsPool();
+  const {
+    data: poolProducts = [],
+    isLoading: isPoolLoading,
+    isError: isPoolError,
+  } = useSearchProductsPool();
 
   // Выбранная категория: путь от корня и сам узел дерева
   const categoryTrail = useMemo(
@@ -1180,10 +1328,7 @@ export default function CatalogPage({ seoH1 = "" }) {
     const params = new URLSearchParams(searchParams.toString());
     if (wanted) params.set("page", wanted);
     else params.delete("page");
-    const queryString = params.toString();
-    router.replace(queryString ? `?${queryString}` : "/catalog", {
-      scroll: false,
-    });
+    router.replace(toUrl(params), { scroll: false });
   }, [
     isPoolLoading,
     isMembersLoading,
@@ -1191,6 +1336,7 @@ export default function CatalogPage({ seoH1 = "" }) {
     currentPage,
     searchParams,
     router,
+    toUrl,
   ]);
 
   // Бренды выбранной категории — по ВСЕМ её товарам (раньше бралась
@@ -1453,7 +1599,7 @@ export default function CatalogPage({ seoH1 = "" }) {
       const isLast = i === trail.length - 1;
       crumbs.push({
         label: c.name,
-        href: isLast ? null : `/catalog?category=${encodeURIComponent(c.name)}`,
+        href: isLast ? null : categoryHref(c),
       });
     });
 
@@ -1517,8 +1663,7 @@ export default function CatalogPage({ seoH1 = "" }) {
       else params.delete(key);
     });
     if (!("page" in newParams)) params.delete("page");
-    const queryString = params.toString();
-    const url = queryString ? `?${queryString}` : "/catalog";
+    const url = toUrl(params);
     if (replace) router.replace(url, { scroll: false });
     else router.push(url, { scroll: false });
   };
@@ -1606,10 +1751,7 @@ export default function CatalogPage({ seoH1 = "" }) {
       if (nextMaxParam) params.set("max_price", nextMaxParam);
       else params.delete("max_price");
       params.delete("page");
-      const queryString = params.toString();
-      router.replace(queryString ? `?${queryString}` : "/catalog", {
-        scroll: false,
-      });
+      router.replace(toUrl(params), { scroll: false });
     }, 600);
     return () => clearTimeout(timeoutId);
   }, [
@@ -1620,6 +1762,7 @@ export default function CatalogPage({ seoH1 = "" }) {
     maxParam,
     searchParams,
     router,
+    toUrl,
   ]);
 
   useEffect(() => {
@@ -1662,10 +1805,19 @@ export default function CatalogPage({ seoH1 = "" }) {
 
   const handleBrandTileSelect = (brand) => handleTileSelect(brand.category);
 
-  const handlePageChange = (page) => {
-    if (page < 1 || page > totalPages || page === currentPage) return;
+  const openPage = (page) => {
     updateParams({ page: page > 1 ? page : null });
     window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+  const handlePageChange = (page) => {
+    if (page < 1 || page > totalPages || page === currentPage) return;
+    openPage(page);
+  };
+  const getPageHref = (page) => {
+    const params = new URLSearchParams(searchParams.toString());
+    if (page > 1) params.set("page", String(page));
+    else params.delete("page");
+    return toUrl(params);
   };
 
   const selectedCount = countSelected(selected);
@@ -1717,10 +1869,35 @@ export default function CatalogPage({ seoH1 = "" }) {
     activeFilterCount,
     router,
     searchParams,
+    toUrl,
   };
 
-  // Пока не загрузились категории, фильтр по категории посчитать нельзя
-  if (isPoolLoading || (cat && isCategoriesLoading) || isMembersLoading) {
+  // Без категорий нельзя посчитать фильтр, а плитки появились бы позже товаров
+  // и сдвинули бы их вниз
+  const isLoading = isPoolLoading || isCategoriesLoading || isMembersLoading;
+  // Список с сервера — для чистой категории без поиска, фильтров и сортировки.
+  // Остаётся и тогда, когда полный список не загрузился (так бывает у Google:
+  // robots.txt закрывает от него адреса с page=), и пока нет категорий: без них
+  // пропали бы плитки и страница дёрнулась бы.
+  if (
+    preview &&
+    preview.category === cat &&
+    String(preview.page) === (pageParam ?? "1") &&
+    (isLoading ||
+      isCategoriesLoading ||
+      (isPoolError && poolProducts.length === 0))
+  ) {
+    return (
+      <CatalogPreview
+        preview={preview}
+        tr={tr}
+        onSelect={handleTileSelect}
+        getPageHref={getPageHref}
+        onPageSelect={openPage}
+      />
+    );
+  }
+  if (isLoading) {
     // H1 с сервера для поисковиков: визуально скрыт, после загрузки его
     // заменяет видимый заголовок каталога
     return (
@@ -1938,8 +2115,7 @@ export default function CatalogPage({ seoH1 = "" }) {
                   p.delete("min_price");
                   p.delete("max_price");
                   p.delete("page");
-                  const qs = p.toString();
-                  router.push(qs ? `?${qs}` : "/catalog", { scroll: false });
+                  router.push(toUrl(p), { scroll: false });
                 }}
               />
             ) : (
@@ -2299,46 +2475,13 @@ export default function CatalogPage({ seoH1 = "" }) {
             </div>
           </div>
 
-          {totalPages > 1 && (
-            <div className={styles.pagination}>
-              <button
-                type="button"
-                className={`${styles.pageBtn} ${styles.pageNavBtn}`}
-                onClick={() => handlePageChange(currentPage - 1)}
-                disabled={currentPage === 1}
-                aria-label={tr.prev}
-              >
-                <ChevronLeft size={16} />
-              </button>
-
-              {getPaginationItems(currentPage, totalPages).map((item, index) =>
-                item === "ellipsis" ? (
-                  <span key={`dots-${index}`} className={styles.dots}>
-                    ...
-                  </span>
-                ) : (
-                  <button
-                    key={item}
-                    type="button"
-                    className={`${styles.pageBtn} ${currentPage === item ? styles.pageBtnActive : ""}`}
-                    onClick={() => handlePageChange(item)}
-                  >
-                    {item}
-                  </button>
-                ),
-              )}
-
-              <button
-                type="button"
-                className={`${styles.pageBtn} ${styles.pageNavBtn}`}
-                onClick={() => handlePageChange(currentPage + 1)}
-                disabled={currentPage === totalPages}
-                aria-label={tr.next}
-              >
-                <ChevronRight size={16} />
-              </button>
-            </div>
-          )}
+          <CatalogPagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            tr={tr}
+            getHref={getPageHref}
+            onSelect={handlePageChange}
+          />
         </main>
       </div>
     </div>

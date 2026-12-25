@@ -1,20 +1,24 @@
 // Дополнительная карта сайта: разделы решений, категории каталога и новости,
 // которых нет в основной /sitemap.xml с бэкенда. Добавляется в Search Console.
-import { getServerJSON } from "@/lib/api/server";
 import { pageUrl, SITE_URL } from "@/lib/seo/meta";
+import { getCategoryTree, getNews } from "@/lib/seo/serverData";
 import { solutionsData } from "@/lib/solution/data";
+import { categoryHref } from "@/lib/catalog/links";
 
-export const revalidate = 3600;
+// Собираем при запросе, а не при сборке: во время сборки бэкенд недоступен,
+// и карта застывала без категорий и новостей. Ответы бэка в кэше на час.
+export const dynamic = "force-dynamic";
 
 const STATIC_PAGES = [
   ["/", "daily", "1.0"],
   ["/catalog", "daily", "0.9"],
   ["/kamery", "daily", "0.9"],
-  ["/videonablyudenie", "weekly", "0.9"],
+  ["/videonablyudenie", "daily", "0.9"],
   ["/solution", "monthly", "0.8"],
   ["/kurs-videonablyudenie", "monthly", "0.7"],
   ["/calculator", "monthly", "0.6"],
   ["/brands", "monthly", "0.6"],
+  ["/brands/hikvision", "weekly", "0.8"],
   ["/about", "monthly", "0.5"],
   ["/garantiya", "yearly", "0.4"],
   ["/certificates", "yearly", "0.4"],
@@ -31,14 +35,11 @@ const xmlEscape = (s) =>
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&apos;");
 
-const asList = (data) =>
-  Array.isArray(data) ? data : Array.isArray(data?.results) ? data.results : [];
-
 function flatCategories(items, out = []) {
   for (const c of items || []) {
     const count = Number(c.available_count ?? c.product_count) || 0;
     if (c?.name && count > 0) out.push(c);
-    flatCategories(c.subcategories || c.children, out);
+    flatCategories(c.subcategories, out);
   }
   return out;
 }
@@ -57,20 +58,17 @@ export async function GET() {
     }
   }
 
-  const [categories, news] = await Promise.all([
-    getServerJSON("/products/categories/").catch(() => null),
-    getServerJSON("/banners/banners/?category=event").catch(() => null),
-  ]);
+  const [categories, news] = await Promise.all([getCategoryTree(), getNews()]);
 
-  for (const c of flatCategories(asList(categories))) {
+  for (const c of flatCategories(categories)) {
     urls.push({
-      loc: `${SITE_URL}/catalog/?category=${encodeURIComponent(c.name)}`,
+      loc: `${SITE_URL}${categoryHref(c)}`,
       changefreq: "daily",
       priority: "0.8",
     });
   }
 
-  for (const n of asList(news)) {
+  for (const n of news || []) {
     if (n?.id == null) continue;
     urls.push({ loc: pageUrl(`/news/${n.id}`), changefreq: "monthly", priority: "0.5" });
   }

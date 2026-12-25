@@ -243,6 +243,17 @@ function Footer() {
                   {t("footer.information.certificates")}
                 </Link>
               </li>
+              <li>
+                <Link href="/videonablyudenie">
+                  {t("footer.information.videoSurveillance")}
+                </Link>
+              </li>
+              <li>
+                <Link href="/kamery">{t("footer.information.cameras")}</Link>
+              </li>
+              <li>
+                <Link href="/brands/hikvision">Hikvision</Link>
+              </li>
             </ul>
           </div>
         </div>
@@ -263,7 +274,7 @@ function Footer() {
           >
             <ul>
               <li>
-                <a href="/profile">{t("footer.client.account")}</a>
+                <Link href="/profile">{t("footer.client.account")}</Link>
               </li>
               <li>
                 <Link href="/profile?tab=orders">

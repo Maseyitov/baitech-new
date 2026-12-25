@@ -109,6 +109,68 @@ input {
   animation: page-enter 0.32s ease-out;
 }
 
+/* Главная с сервера — раздел «Видеонаблюдение». Кто в прошлый раз смотрел
+   «Комплектующие ПК», не видит её, пока не откроется его раздел (page.jsx) */
+html[data-home-wait] .home-sections {
+  visibility: hidden;
+}
+
+/* Карусели в HTML с сервера: пока Swiper не запустился, слайды той же ширины,
+   что и после запуска (slidesPerView / spaceBetween в компонентах) */
+.recommendationsSwiper:not(.swiper-initialized),
+.similarProductsSwiper:not(.swiper-initialized) {
+  --per-view: 1.5;
+  --gap: 8px;
+}
+
+.news-slider__swiper:not(.swiper-initialized) {
+  --per-view: 1.2;
+  --gap: 20px;
+}
+
+:is(.recommendationsSwiper, .similarProductsSwiper, .news-slider__swiper):not(.swiper-initialized) .swiper-slide {
+  width: calc((100% - (var(--per-view) - 1) * var(--gap)) / var(--per-view));
+  margin-right: var(--gap);
+}
+
+@media (min-width: 640px) {
+  .recommendationsSwiper:not(.swiper-initialized),
+  .similarProductsSwiper:not(.swiper-initialized) {
+    --per-view: 2.2;
+    --gap: 10px;
+  }
+
+  .news-slider__swiper:not(.swiper-initialized) {
+    --per-view: 2;
+  }
+}
+
+@media (min-width: 768px) {
+  .recommendationsSwiper:not(.swiper-initialized),
+  .similarProductsSwiper:not(.swiper-initialized) {
+    --per-view: 3.2;
+    --gap: 18px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .recommendationsSwiper:not(.swiper-initialized),
+  .similarProductsSwiper:not(.swiper-initialized) {
+    --gap: 20px;
+  }
+
+  .news-slider__swiper:not(.swiper-initialized) {
+    --per-view: 3;
+  }
+}
+
+@media (min-width: 1200px) {
+  .recommendationsSwiper:not(.swiper-initialized),
+  .similarProductsSwiper:not(.swiper-initialized) {
+    --per-view: 4;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .page-enter {
     animation: none;

@@ -10,6 +10,7 @@ import { getProductImage } from "@/lib/cart/api/guestOrder";
 import { getDealerPrice } from "@/lib/dealer/price";
 import { getMaxQty, getMinQty, isMeterProduct } from "@/lib/cart/units";
 import QuantityInput from "@/components/ui/quantity/QuantityInput";
+import { productHref } from "@/lib/catalog/links";
 
 export default function CartItem({ item, checked, onToggle, index = 0 }) {
   const { t } = useTranslation();
@@ -19,7 +20,7 @@ export default function CartItem({ item, checked, onToggle, index = 0 }) {
   const { mutate: deleteItem, isPending: isDeleting } = useDeleteCartItem();
   const { mutate: updateItem, isPending } = useUpdateCartItem();
   const imageSrc = getProductImage(product);
-  const productLink = product.id ? `/productdetail/${product.id}` : null;
+  const productLink = product.id ? productHref(product) : null;
 
   const handleDelete = () => {
     if (item.id) deleteItem(item.id);

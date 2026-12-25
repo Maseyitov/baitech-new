@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
@@ -13,44 +13,16 @@ import Partners from "./partners/Partners";
 import PopularBrands from "@/components/home/popular-brands/PopularBrands";
 import ProductCategories from "@/components/home/product-categories/ProductCategories";
 import { productApi } from "@/lib/products/api/useProducts";
+import { getSectionKeyByName } from "@/lib/catalog/sectionKeys";
 
 const STORAGE_KEY = "lastSection"; // раздел: videoSurveillance / pcComponents
 const NAME_KEY = "lastSectionName"; // точное название категории
 const DEFAULT_SECTION = "videoSurveillance";
 
-const SECTION_MATCHERS = {
-  videoSurveillance: [
-    "видеонаблюд",
-    "камер",
-    "video surveillance",
-    "cctv",
-    "видеокөз",
-  ],
-  pcComponents: [
-    "компьютер",
-    "комплектующ",
-    "pc component",
-    "hardware",
-    "компьютердик",
-  ],
-};
-
-const normalize = (value) =>
-  String(value || "")
-    .toLowerCase()
-    .trim();
-
 const normalizeListResponse = (data) => {
   if (Array.isArray(data)) return data;
   if (Array.isArray(data?.results)) return data.results;
   return [];
-};
-
-const getSectionKeyByName = (name) => {
-  const n = normalize(name);
-  return Object.keys(SECTION_MATCHERS).find((key) =>
-    SECTION_MATCHERS[key].some((word) => n.includes(word)),
-  );
 };
 
 const findTopCategory = (categoryName, categories) => {
@@ -66,7 +38,8 @@ const getCategoryNameByKey = (key, categories) => {
   return found?.name;
 };
 
-function HomeInner() {
+// Без Suspense: содержимое должно быть прямо в HTML, а не приходить отдельным куском
+export default function HomeContent({ initial = null }) {
   const searchParams = useSearchParams();
   const { t } = useTranslation();
   const categoryName = searchParams.get("category");
@@ -108,6 +81,7 @@ function HomeInner() {
     } catch {}
     // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage есть только в браузере: читаем после монтирования, иначе разметка разойдётся с серверной
     setSaved({ key, name });
+    document.documentElement.removeAttribute("data-home-wait");
   }, [categoryName]);
 
   // Точное название из категорий (на случай, если сменили язык)
@@ -130,11 +104,18 @@ function HomeInner() {
     return () => clearTimeout(timer);
   }, [categoryName, categories.length, saved?.name]);
 
-  // Что показывать: адрес → категории → память → запасное название
+  // Раздел с сервера подходит, пока не выяснили, что в памяти другой раздел
+  const initialName =
+    initial && (!saved || saved.key === DEFAULT_SECTION)
+      ? initial.categoryName
+      : null;
+
+  // Что показывать: адрес → категории → память → раздел с сервера → запасное название
   const activeCategory =
     categoryName ||
     nameFromCategories ||
     saved?.name ||
+    initialName ||
     (waitedTooLong && saved
       ? saved.key === "pcComponents"
         ? t("navbar.pcComponents")
@@ -143,24 +124,25 @@ function HomeInner() {
 
   if (!activeCategory) return null;
 
+  // Данные с сервера годятся только для того же раздела
+  const first = initial?.categoryName === activeCategory ? initial : null;
+
   return (
-    <div>
-      <Banner categoryName={activeCategory} />
+    <div className="home-sections">
+      <Banner
+        categoryName={activeCategory}
+        initialBanners={initial?.banners}
+      />
       <CatalogButton />
       <Features categoryName={activeCategory} />
-      <Recommendations categoryName={activeCategory} />
+      <Recommendations
+        categoryName={activeCategory}
+        initialProducts={first?.recommended}
+      />
       <ProductCategories />
-      <News />
+      <News initialNews={initial?.news} />
       <PopularBrands />
       <Partners />
     </div>
-  );
-}
-
-export default function HomeContent() {
-  return (
-    <Suspense fallback={null}>
-      <HomeInner />
-    </Suspense>
   );
 }

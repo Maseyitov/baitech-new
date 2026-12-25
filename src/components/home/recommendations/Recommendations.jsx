@@ -15,40 +15,12 @@ import { useTranslation } from "react-i18next";
 import { IoChevronBackOutline, IoChevronForwardOutline } from "react-icons/io5";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-
-// В разделе «Видеонаблюдение» рекомендуем только камеры, а не регистраторы,
-// кронштейны и диски. Категорию ищем по id, чтобы не зависеть от её названия.
-const VIDEO_MATCHERS = ["видеонаблюд", "камер", "cctv"];
-const CAMERAS_CATEGORY_ID = 210; // «IP видеокамеры» (внутри все IP- и Wi-Fi-камеры)
-const CAMERAS_FALLBACK_NAME = "IP видеокамеры";
-
-const findCategoryById = (nodes, id) => {
-  for (const node of nodes || []) {
-    if (node.id === id) return node;
-    const found = findCategoryById(node.subcategories, id);
-    if (found) return found;
-  }
-  return null;
-};
-
-// id категории и всех её подкатегорий (у товара указана самая глубокая)
-const collectIds = (node, ids = new Set()) => {
-  if (!node) return ids;
-  ids.add(node.id);
-  for (const child of node.subcategories || []) collectIds(child, ids);
-  return ids;
-};
-
-const findTopByName = (nodes, name) => {
-  const contains = (node) =>
-    node?.name === name || (node?.subcategories || []).some(contains);
-  return (nodes || []).find(contains) || null;
-};
-
-const RECOMMENDED_LIMIT = 12;
-
-const hasImage = (product) =>
-  Boolean(product?.existing_images?.length || product?.image);
+import {
+  getRecommendCategory,
+  getSectionIds,
+  pickRecommended,
+} from "@/lib/products/recommended";
+import { categoryHref } from "@/lib/catalog/links";
 
 const CardSkeleton = () => (
   <div className="card-skeleton animate-pulse">
@@ -60,20 +32,16 @@ const CardSkeleton = () => (
   </div>
 );
 
-export function Recommendations({ categoryName }) {
+// initialProducts — товары с сервера: видны сразу, пока браузер грузит свежие
+export function Recommendations({ categoryName, initialProducts }) {
   const { t } = useTranslation();
   const { categories } = useProducts({ withProducts: false });
 
   // Какую категорию на самом деле показываем в рекомендациях
-  const recommendCategory = useMemo(() => {
-    const lower = String(categoryName || "").toLowerCase();
-    const isVideo = VIDEO_MATCHERS.some((m) => lower.includes(m));
-    if (!isVideo) return categoryName || "";
-    return (
-      findCategoryById(categories, CAMERAS_CATEGORY_ID)?.name ||
-      CAMERAS_FALLBACK_NAME
-    );
-  }, [categoryName, categories]);
+  const recommendCategory = useMemo(
+    () => getRecommendCategory(categoryName, categories),
+    [categoryName, categories],
+  );
 
   const {
     products = [],
@@ -87,35 +55,33 @@ export function Recommendations({ categoryName }) {
     queryFn: () => productApi.getRecommended({ limit: 48, fill: 0 }),
     retry: false,
   });
-  const isLoading = isCategoryLoading || isStarredLoading;
+  const hasInitial = Boolean(initialProducts?.length);
+  const isPending = isCategoryLoading || isStarredLoading;
+  const isLoading = isPending && !hasInitial;
 
-  // Раздел главной (Видеонаблюдение / Комплектующие ПК) со всеми подкатегориями
   const sectionIds = useMemo(
-    () => collectIds(findTopByName(categories, categoryName)),
+    () => getSectionIds(categories, categoryName),
     [categories, categoryName],
   );
 
   const prevRef = useRef(null);
   const nextRef = useRef(null);
 
-  // Сначала ★ этого раздела в порядке бэкенда, затем добивка товарами
-  // раздела: ★, в наличии, с фото. Скрытые и «не рекомендуемые» бэкенд
-  // сам не отдаёт.
   const recommendedProducts = useMemo(() => {
-    const starredHere = starred.filter((p) => sectionIds.has(p.category));
-    const filler = [...products].sort(
-      (a, b) =>
-        Boolean(b.is_recommended) - Boolean(a.is_recommended) ||
-        (a.is_available === false) - (b.is_available === false) ||
-        hasImage(b) - hasImage(a),
-    );
-    const seen = new Set();
-    return [...starredHere, ...filler]
-      .filter((p) => p?.id != null && !seen.has(p.id) && seen.add(p.id))
-      .slice(0, RECOMMENDED_LIMIT);
-  }, [starred, sectionIds, products]);
+    if (hasInitial && (isPending || isError || sectionIds.size === 0))
+      return initialProducts;
+    return pickRecommended({ starred, sectionIds, products });
+  }, [
+    hasInitial,
+    isPending,
+    isError,
+    initialProducts,
+    starred,
+    sectionIds,
+    products,
+  ]);
 
-  if (isError) {
+  if (isError && !hasInitial) {
     return (
       <div className="recommendations">
         <h2 className="recommendations__title">{t("recommendations.title")}</h2>
@@ -135,9 +101,7 @@ export function Recommendations({ categoryName }) {
 
         <Link
           href={
-            recommendCategory
-              ? `/catalog?category=${encodeURIComponent(recommendCategory)}`
-              : "/catalog"
+            recommendCategory ? categoryHref(recommendCategory) : "/catalog/"
           }
           className="recommendations__all"
         >

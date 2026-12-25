@@ -37,11 +37,11 @@
 }
 @keyframes ac-scan {
   0% {
-    top: -140px;
+    transform: none;
   }
   70%,
   100% {
-    top: 100%;
+    transform: translateY(900px);
   }
 }
 @keyframes ac-tick {
@@ -129,9 +129,10 @@
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
 
-  *,
-  *::before,
-  *::after {
+  // Карточки товаров (.ld-products) оформлены своими стилями — их не сбрасываем
+  *:where(:not(.ld-products *)),
+  *:where(:not(.ld-products *))::before,
+  *:where(:not(.ld-products *))::after {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
@@ -140,17 +141,17 @@
   * {
     font-family: inherit;
   }
-  img {
+  img:where(:not(.ld-products *)) {
     display: block;
     max-width: 100%;
   }
-  a {
+  a:where(:not(.ld-products *)) {
     color: inherit;
     text-decoration: none;
   }
   h1,
   h2,
-  h3 {
+  h3:where(:not(.ld-products *)) {
     color: var(--ink);
     line-height: 1.15;
     letter-spacing: -0.02em;
@@ -1855,5 +1856,12 @@
   padding: 18px 32px 16px;
   @media (max-width: 640px) {
     padding: 14px 20px 12px;
+  }
+}
+
+// 320px: «специализируемся» помещается в строку
+@media (max-width: 350px) {
+  .about-company .ac-head h2 {
+    font-size: 30px;
   }
 }

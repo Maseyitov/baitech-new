@@ -1,5 +1,5 @@
 ﻿"use client";
-import { useState, useEffect } from "react";
+import { Suspense, useState, useEffect } from "react";
 import { useHydrated } from "@/lib/useHydrated";
 import styles from "./Navbar.module.scss";
 import {
@@ -33,11 +33,26 @@ const CATEGORY_MATCHERS = {
   ],
 };
 
+const NO_PARAMS = new URLSearchParams();
+
+// Параметры адреса известны только в браузере, а меню должно быть уже в HTML:
+// иначе оно появляется позже и сдвигает страницу вниз
 export default function NavItem() {
+  return (
+    <Suspense fallback={<NavMenu searchParams={NO_PARAMS} />}>
+      <NavMenuWithParams />
+    </Suspense>
+  );
+}
+
+function NavMenuWithParams() {
+  return <NavMenu searchParams={useSearchParams()} />;
+}
+
+function NavMenu({ searchParams }) {
   const [open, setOpen] = useState(false);
   const { t } = useTranslation();
   const pathname = usePathname();
-  const searchParams = useSearchParams();
   // Пока меню «оживает», ссылки — как на сервере (без категорий из кэша)
   const hydrated = useHydrated();
   const { categories: loadedCategories } = useProducts({ withProducts: false });

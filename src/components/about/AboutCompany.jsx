@@ -1,6 +1,5 @@
 "use client";
 import React, { useEffect, useRef } from "react";
-import localFont from "next/font/local";
 import { useTranslation } from "react-i18next";
 import Breadcrumb from "../product/ui/Breadcrumb/Breadcrumb.jsx";
 import Hero from "./sections/Hero";
@@ -12,15 +11,8 @@ import Goal from "./sections/Goal";
 import Partners from "./sections/Partners";
 import Team from "./sections/Team";
 import Values from "./sections/Values";
+import { manrope } from "./font";
 import "./AboutCompany.scss";
-
-// Manrope лежит в проекте (латиница + кириллица, толщины 200–800) — сборка не зависит от Google Fonts
-const manrope = localFont({
-  src: "../../app/fonts/manrope-latin-cyrillic.woff2",
-  weight: "200 800",
-  variable: "--font-manrope",
-  display: "swap",
-});
 
 const AboutCompany = () => {
   const { t } = useTranslation();
