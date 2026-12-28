@@ -4,6 +4,7 @@ import { getServerJSON, getServerJSONOrMissing } from "@/lib/api/server";
 import { productHref } from "@/lib/catalog/links";
 import { getCategoryTree } from "@/lib/seo/serverData";
 import { productJsonLd } from "@/lib/seo/productLd";
+import { productDescription, productTitle } from "@/lib/seo/productMeta";
 import { pageUrl } from "@/lib/seo/meta";
 
 export const dynamicParams = true;
@@ -39,14 +40,16 @@ export async function generateMetadata({ params }) {
     };
   }
 
+  const title = productTitle(seo);
+  const description = productDescription(seo);
   const canonical = product ? pageUrl(productHref(product)) : seo.canonical;
   const images = seo.image
     ? [{ url: seo.image, alt: seo.h1 }]
     : [{ url: "/og-image.jpg", width: 1200, height: 630 }];
 
   return {
-    title: seo.title,
-    description: seo.description,
+    title,
+    description,
     alternates: { canonical },
     robots: seo.noindex
       ? { index: false, follow: true }
@@ -54,16 +57,16 @@ export async function generateMetadata({ params }) {
     openGraph: {
       type: "website",
       url: canonical,
-      title: seo.title,
-      description: seo.description,
+      title,
+      description,
       siteName: "Baitech",
       locale: "ru_KG",
       images,
     },
     twitter: {
       card: "summary_large_image",
-      title: seo.title,
-      description: seo.description,
+      title,
+      description,
       images: images.map((i) => i.url),
     },
   };

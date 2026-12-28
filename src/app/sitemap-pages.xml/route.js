@@ -1,9 +1,9 @@
-// Дополнительная карта сайта: разделы решений, категории каталога и новости,
-// которых нет в основной /sitemap.xml с бэкенда. Добавляется в Search Console.
+// Карта сайта фронта: страницы, решения, категории, новости и товары.
+// В основной /sitemap.xml с бэкенда товары ещё по старым адресам с номерами.
 import { pageUrl, SITE_URL } from "@/lib/seo/meta";
-import { getCategoryTree, getNews } from "@/lib/seo/serverData";
+import { getCategoryTree, getNews, getProductSlugs } from "@/lib/seo/serverData";
 import { solutionsData } from "@/lib/solution/data";
-import { categoryHref } from "@/lib/catalog/links";
+import { categoryHref, productHref } from "@/lib/catalog/links";
 
 // Собираем при запросе, а не при сборке: во время сборки бэкенд недоступен,
 // и карта застывала без категорий и новостей. Ответы бэка в кэше на час.
@@ -59,7 +59,11 @@ export async function GET() {
     }
   }
 
-  const [categories, news] = await Promise.all([getCategoryTree(), getNews()]);
+  const [categories, news, slugs] = await Promise.all([
+    getCategoryTree(),
+    getNews(),
+    getProductSlugs(),
+  ]);
 
   for (const c of flatCategories(categories)) {
     urls.push({
@@ -72,6 +76,14 @@ export async function GET() {
   for (const n of news || []) {
     if (n?.id == null) continue;
     urls.push({ loc: pageUrl(`/news/${n.id}`), changefreq: "monthly", priority: "0.5" });
+  }
+
+  for (const slug of slugs || []) {
+    urls.push({
+      loc: pageUrl(productHref({ slug })),
+      changefreq: "weekly",
+      priority: "0.6",
+    });
   }
 
   const seen = new Set();

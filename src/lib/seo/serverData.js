@@ -158,6 +158,20 @@ export const getBrandCount = cached(
     (await load(`/products/products/?brand=${brandId}`))?.count || null,
 );
 
+// Адреса всех товаров для карты сайта
+export const getProductSlugs = cached("product-slugs", async () => {
+  const pathFor = (page) => `/products/products/?light=1&page_size=500&page=${page}`;
+  const first = await load(pathFor(1));
+  const items = asList(first);
+  const pages = items.length ? Math.ceil((first?.count ?? 0) / items.length) : 0;
+  const rest = await Promise.all(
+    Array.from({ length: Math.max(pages - 1, 0) }, (_, i) => load(pathFor(i + 2))),
+  );
+  return [...items, ...rest.flatMap(asList)]
+    .filter((p) => p.slug && p.is_available)
+    .map((p) => p.slug);
+});
+
 const getStarred = cached("starred", async () =>
   asList(await load("/products/recommended/?limit=48&fill=0")).map(slimProduct),
 );
