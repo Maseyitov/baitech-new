@@ -254,6 +254,9 @@ function Footer() {
               <li>
                 <Link href="/brands/hikvision">Hikvision</Link>
               </li>
+              <li>
+                <Link href="/brands/dahua">Dahua</Link>
+              </li>
             </ul>
           </div>
         </div>
