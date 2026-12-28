@@ -19,6 +19,7 @@ const STATIC_PAGES = [
   ["/calculator", "monthly", "0.6"],
   ["/brands", "monthly", "0.6"],
   ["/brands/hikvision", "weekly", "0.8"],
+  ["/brands/dahua", "weekly", "0.8"],
   ["/about", "monthly", "0.5"],
   ["/garantiya", "yearly", "0.4"],
   ["/certificates", "yearly", "0.4"],

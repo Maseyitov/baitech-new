@@ -1,4 +1,4 @@
-// Дополнения к стилям «О компании» для страниц «Видеонаблюдение», «Камеры», «Hikvision».
+// Дополнения к стилям «О компании» для страниц «Видеонаблюдение», «Камеры», «Hikvision», «Dahua».
 .about-company.ld {
   .ac-hero {
     min-height: 560px;
@@ -32,6 +32,14 @@
   }
   .ac-block {
     padding: 84px 0;
+  }
+  // Перед тёмным блоком цифрам нужен отступ снизу
+  .ac-stats:has(+ .ld-deep) {
+    padding-bottom: 56px;
+
+    @media (max-width: 640px) {
+      padding-bottom: 28px;
+    }
   }
   .ac-head {
     margin-bottom: 38px;

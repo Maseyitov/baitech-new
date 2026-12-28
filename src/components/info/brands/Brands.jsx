@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef } from "react";
 import "./BrandsPage.scss";
+import Link from "next/link";
 import { useTranslation } from "react-i18next";
 import Breadcrumb from "../../product/ui/Breadcrumb/Breadcrumb.jsx";
 
@@ -15,6 +16,7 @@ import {
   LuHeadphones,
   LuShieldCheck,
   LuWrench,
+  LuArrowRight,
 } from "react-icons/lu";
 
 import panelsImg from "../../../../assets/png/Brands/panels.jpg";
@@ -29,6 +31,12 @@ const ICONS = {
   networking: <LuNetwork />,
   accessControl: <LuScanFace />,
   smartLocks: <LuLockKeyhole />,
+};
+
+// Бренды, у которых есть своя страница
+const BRAND_PAGES = {
+  Hikvision: "/brands/hikvision",
+  "Dahua Technology": "/brands/dahua",
 };
 
 const CLOSING_ICONS = [
@@ -363,9 +371,20 @@ const BrandsPage = () => {
                     <i>{ICONS[key]}</i>
                     <h3>{title}</h3>
                     <ul>
-                      {brands.map((brand, j) => (
-                        <li key={j}>{brand}</li>
-                      ))}
+                      {brands.map((brand, j) => {
+                        const page =
+                          key === "surveillance" && BRAND_PAGES[brand];
+                        return page ? (
+                          <li key={j} className="has-page">
+                            <Link href={page}>
+                              {brand}
+                              <LuArrowRight aria-hidden="true" />
+                            </Link>
+                          </li>
+                        ) : (
+                          <li key={j}>{brand}</li>
+                        );
+                      })}
                     </ul>
                   </div>
                 </article>

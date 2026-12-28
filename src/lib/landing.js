@@ -1,4 +1,4 @@
-// Общие данные страниц «Видеонаблюдение», «Камеры» и «Hikvision».
+// Общие данные страниц «Видеонаблюдение», «Камеры», «Hikvision» и «Dahua».
 import { JsonLd, pageLd } from "@/lib/seo/jsonld";
 import { SITE_URL, pageUrl } from "@/lib/seo/meta";
 import { categoryHref, productHref } from "@/lib/catalog/links";

@@ -501,6 +501,32 @@
         border-color: var(--navy);
       }
     }
+
+    li.has-page {
+      padding: 0;
+      background: #0a8f4a;
+      border-color: #0a8f4a;
+
+      &:hover {
+        background: #0b7a41;
+        border-color: #0b7a41;
+      }
+      a {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 13px;
+        border-radius: inherit;
+        color: #fff;
+        text-decoration: none;
+      }
+      svg {
+        transition: transform 0.25s;
+      }
+      a:hover svg {
+        transform: translateX(3px);
+      }
+    }
   }
 
   .bc.in li {
