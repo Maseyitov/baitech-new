@@ -5,6 +5,7 @@ import { Autoplay, Navigation } from "swiper/modules";
 import "swiper/css";
 import "./style.scss";
 import { useBanner } from "@/lib/news/hooks/hooks";
+import { useInView } from "@/components/about/hooks";
 import { getNewsImages } from "@/lib/news/utils/getNewsImages";
 import Image from "next/image";
 import Link from "next/link";
@@ -40,12 +41,17 @@ export function News({ initialNews }) {
   const [prevEl, setPrevEl] = useState(null);
   const [nextEl, setNextEl] = useState(null);
 
+  // Браузер качает lazy-фото за 1–2 экрана до блока, а их тут почти на мегабайт.
+  // Начинаем, когда до новостей осталось меньше экрана, и тогда грузим сразу все,
+  // чтобы карточки не выезжали сбоку пустыми
+  const [sectionRef, isNear] = useInView({ threshold: 0, rootMargin: "700px 0px" });
+
   const handleNewsClick = (item) => {
     router.push(`/news/${item.id}`);
   };
 
   return (
-    <section className="pb-16 max-w-[1350px] mx-auto xl:px-0">
+    <section ref={sectionRef} className="pb-16 max-w-[1350px] mx-auto xl:px-0">
       <div className="w-full mx-auto px-3 xl:px-0">
         <h2
           className="sm:text-5xl text-3xl font-bold md:text-center text-start text-[#1e293b]"
@@ -117,10 +123,11 @@ export function News({ initialNews }) {
                         onClick={() => handleNewsClick(item)}
                       >
                         <div className="h-[250px] lg:h-[320px] w-full bg-[#bfbfbf] rounded-[10px] shrink-0 overflow-hidden relative">
-                          {imageUrl ? (
+                          {imageUrl && !isNear ? null : imageUrl ? (
                             <>
                               <Image
                                 src={imageUrl}
+                                loading="eager"
                                 alt=""
                                 aria-hidden
                                 fill
@@ -130,6 +137,7 @@ export function News({ initialNews }) {
                               {/* само фото целиком, без обрезки */}
                               <Image
                                 src={imageUrl}
+                                loading="eager"
                                 alt={title}
                                 fill
                                 className="object-contain"

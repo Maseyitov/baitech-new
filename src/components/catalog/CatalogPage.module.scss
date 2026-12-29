@@ -141,6 +141,8 @@
 
 .main {
   flex-grow: 1;
+  // длинное название без пробелов не должно растягивать список шире страницы
+  min-width: 0;
 }
 
 .toolbar {
@@ -180,17 +182,17 @@
   transition: all 0.3s ease;
 
   &.grid {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   // Режим: Список (1 в ряд, компактно)
   &.list {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   // Режим: Полный (1 в ряд, подробно)
   &.full {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -260,6 +262,13 @@
   border-color: #1e3a8a;
 }
 
+// В тёмной теме стиль .pageBtn перебивал выделение текущей страницы
+:global(html[data-theme="dark"]) .pageBtn.pageBtnActive {
+  background: #2f5fd0;
+  border-color: #2f5fd0;
+  color: #fff;
+}
+
 .loader {
   display: flex;
   justify-content: center;
@@ -271,14 +280,14 @@
 
 @media (max-width: 1100px) {
   .grid.grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     &.list {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
 
     // Режим: Полный (1 в ряд, подробно)
     &.full {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 }
@@ -292,13 +301,13 @@
   }
   .grid.grid {
     gap: 5px;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     &.list {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
 
     &.full {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 }
@@ -311,13 +320,13 @@
   }
   .grid.grid {
     gap: 5px;
-    grid-template-columns: repeat(1, 1fr);
+    grid-template-columns: repeat(1, minmax(0, 1fr));
     &.list {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
 
     &.full {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 }

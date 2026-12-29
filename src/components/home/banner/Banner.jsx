@@ -33,12 +33,36 @@ export function Banner({ categoryName, initialBanners }) {
       })
     : banners;
 
+  // Слайды лежат друг на друге, и браузер скачал бы все баннеры сразу (около 2 МБ).
+  // Поэтому грузим первый, затем следующий, а остальные — по мере показа.
+  const [current, setCurrent] = useState(0);
+  const [shownIds, setShownIds] = useState(() => new Set());
+  const [firstLoaded, setFirstLoaded] = useState(false);
+  const [touched, setTouched] = useState(false);
+
+  const count = filteredBanners.length;
+  const isNeeded = (index) =>
+    index === current % count ||
+    shownIds.has(filteredBanners[index].id) ||
+    (firstLoaded && index === (current + 1) % count) ||
+    (touched && index === (current - 1 + count) % count);
+
+  const handleSlideChange = (swiper) => {
+    const ids = filteredBanners.filter((_, i) => isNeeded(i)).map((b) => b.id);
+    setShownIds((prev) => new Set([...prev, ...ids]));
+    setCurrent(swiper.realIndex);
+  };
+
   if (isLoading) return <div className="loader"></div>;
   if (error) return null;
   if (filteredBanners.length === 0) return null;
 
   return (
-    <div className="hero-banner container">
+    <div
+      className="hero-banner container"
+      onPointerEnter={() => setTouched(true)}
+      onTouchStart={() => setTouched(true)}
+    >
       <Swiper
         modules={[Pagination, Autoplay, EffectFade, Navigation]}
         spaceBetween={0}
@@ -51,13 +75,16 @@ export function Banner({ categoryName, initialBanners }) {
         loop={filteredBanners.length > 1}
         speed={200}
         className="hero-banner__swiper"
+        onSlideChange={handleSlideChange}
       >
         {filteredBanners.map((banner, index) => {
           const backgroundImage = banner.existing_images?.[0]?.image;
           return (
             <SwiperSlide key={banner.id}>
               <div className="banner-slide">
-                {backgroundImage ? (
+                {backgroundImage && !isNeeded(index) ? (
+                  <div className="banner-slide__img" />
+                ) : backgroundImage ? (
                   <Image
                     src={backgroundImage}
                     alt={banner.title || 'banner'}
@@ -67,6 +94,8 @@ export function Banner({ categoryName, initialBanners }) {
                     className="banner-slide__img"
                     priority={index === 0}
                     quality={80}
+                    loading={index === 0 ? undefined : 'eager'}
+                    onLoad={() => setFirstLoaded(true)}
                   />
                 ) : (
                   <div className="banner-slide__fallback" />

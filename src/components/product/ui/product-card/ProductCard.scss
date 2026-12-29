@@ -88,6 +88,8 @@
   }
 
   &__desc {
+    // Модели без пробелов («…/H.265+/IR30m/PoE/IP67») иначе растягивают страницу
+    overflow-wrap: anywhere;
     color: #000000;
     font-size: 24px;
     font-weight: 500;
