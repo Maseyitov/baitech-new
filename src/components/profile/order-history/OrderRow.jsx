@@ -19,7 +19,11 @@ import {
   X,
 } from "lucide-react";
 import { productHref } from "@/lib/catalog/links";
-import { getOrderDate, getStatusCode, orderLink } from "@/lib/cart/api/guestOrder";
+import {
+  getOrderDate,
+  getStatusCode,
+  orderLink,
+} from "@/lib/cart/api/guestOrder";
 import { getOrderLine } from "@/lib/order/history";
 import styles from "./OrderHistory.module.scss";
 
@@ -68,13 +72,7 @@ function StatusBadge({ code }) {
 
 function ProductPhoto({ src, size, className }) {
   return src ? (
-    <Image
-      src={src}
-      alt=""
-      width={size}
-      height={size}
-      className={className}
-    />
+    <Image src={src} alt="" width={size} height={size} className={className} />
   ) : (
     <span className={`${className} ${styles.noPhoto}`}>
       <Package size={size / 2.5} aria-hidden="true" />
@@ -146,6 +144,7 @@ export default function OrderRow({
     ...getOrderLine(item, order, productsById),
   }));
   const status = getStatusCode(order);
+  const date = getOrderDate(order, i18n.language);
   const total = `${formatSum(order.total_price)} ${t("cartItem.currency")}`;
   const name = order.customer_name;
   const phone = order.customer_phone || order.phone_number;
@@ -211,7 +210,7 @@ export default function OrderRow({
             {t("order.number", { number: order.order_number })}
           </span>
           <span className={styles.muted}>
-            {getOrderDate(order, i18n.language)} ·{" "}
+            {date && `${date} · `}
             <span className={styles.nowrap}>
               {t("search.productsCount", { count: lines.length })}
             </span>
@@ -232,7 +231,9 @@ export default function OrderRow({
         <div className={styles.bodyInner}>
           {wasOpen && (
             <>
-              <p className={styles.caption}>{t("guestOrder.items")}</p>
+              {lines.length > 0 && (
+                <p className={styles.caption}>{t("guestOrder.items")}</p>
+              )}
               <div className={styles.lines}>
                 {lines.map((line) => (
                   <OrderLine key={line.key} line={line} orderStatus={status} />
