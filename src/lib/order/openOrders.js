@@ -2,7 +2,7 @@
 // чтобы было понятно, что строки раскрываются, — дальше все закрыты.
 "use client";
 import { useEffect, useState } from "react";
-import { getAccessToken } from "@/lib/api/client";
+import { getTokenPayload } from "@/lib/api/client";
 
 const AUTO_OPEN_VISITS = 3;
 
@@ -10,15 +10,7 @@ const AUTO_OPEN_VISITS = 3;
 const leftOpen = new Map();
 
 // Считаем для каждого аккаунта отдельно: id покупателя лежит внутри токена
-const getAccountId = () => {
-  try {
-    const payload = getAccessToken().split(".")[1];
-    const json = atob(payload.replace(/-/g, "+").replace(/_/g, "/"));
-    return JSON.parse(json).user_id ?? "me";
-  } catch {
-    return "me";
-  }
-};
+const getAccountId = () => getTokenPayload()?.user_id ?? "me";
 
 export const useOpenOrders = (listName, orders) => {
   const [storageKey] = useState(

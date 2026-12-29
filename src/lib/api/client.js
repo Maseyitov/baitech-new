@@ -57,6 +57,55 @@ const clearAuthTokens = () => {
   ].forEach((key) => localStorage.removeItem(key));
 };
 
+// Данные внутри токена (id покупателя, срок действия)
+export const getTokenPayload = (token = getAccessToken()) => {
+  try {
+    const part = token.split(".")[1];
+    return JSON.parse(atob(part.replace(/-/g, "+").replace(/_/g, "/")));
+  } catch {
+    return null;
+  }
+};
+
+const isExpired = (token) => {
+  const exp = getTokenPayload(token)?.exp;
+  return Boolean(exp) && exp * 1000 < Date.now();
+};
+
+const SESSION_CHECK_MS = 60 * 1000;
+let sessionCheck = null; // { token, at, promise }
+
+// Действует ли ещё вход: спрашиваем бэк один раз на все запросы сразу.
+// Выходим из аккаунта, только если он сам отвечает 401 на профиль, —
+// случайная ошибка одного запроса или сбой сети вход не сбрасывает.
+const dropDeadSession = (token) => {
+  const isFresh =
+    sessionCheck?.token === token &&
+    Date.now() - sessionCheck.at < SESSION_CHECK_MS;
+
+  if (!isFresh) {
+    const promise = axios
+      .get(`${BASE_URL}api/profile/me/`, {
+        headers: { Authorization: `Bearer ${token}` },
+        timeout: 10000,
+      })
+      .then(
+        () => false,
+        (error) => error.response?.status === 401,
+      )
+      .then((isDead) => {
+        // Пока проверяли, человек мог войти заново
+        if (isDead && getAccessToken() === token) {
+          clearAuthTokens();
+          window.dispatchEvent(new Event("authChange"));
+        }
+        return isDead;
+      });
+    sessionCheck = { token, at: Date.now(), promise };
+  }
+  return sessionCheck.promise;
+};
+
 export const $api = axios.create({
   baseURL: BASE_URL,
   // Гостевая корзина хранится в cookie cart_token — без этого бэк её не увидит
@@ -70,6 +119,8 @@ $api.interceptors.request.use(
       if (token) {
         config.headers.Authorization = `Bearer ${token}`;
         config._autoAuth = true;
+        // С истёкшим токеном бэк молча отдаёт товары как гостю, без 401
+        if (isExpired(token)) dropDeadSession(token);
       }
     }
 
@@ -103,7 +154,7 @@ $api.interceptors.response.use(
     response.data = localize(data, lang, fixProxyUrl);
     return response;
   },
-  (error) => {
+  async (error) => {
     const config = error.config;
 
     // _keepAuth: 401 здесь значит «нет прав», а не «токен протух» — не выходим
@@ -112,12 +163,13 @@ $api.interceptors.response.use(
       typeof window !== "undefined" &&
       !config?._keepAuth
     ) {
-      clearAuthTokens();
-      window.dispatchEvent(new Event("authChange"));
+      const token = getAccessToken();
+      const isLoggedOut = !token || (await dropDeadSession(token));
 
       // Токен протух — запрос к корзине повторяем уже как гость
       const isCartRequest = String(config?.url || "").includes("/cart/");
       if (
+        isLoggedOut &&
         config &&
         config._autoAuth &&
         !config._retriedAsGuest &&

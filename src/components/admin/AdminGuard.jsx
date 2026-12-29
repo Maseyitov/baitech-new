@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
+import { getAccessToken } from "@/lib/api/client";
 import { authService } from "@/lib/auth/api/api";
 
 const subscribeToAuth = (callback) => {
@@ -17,6 +18,21 @@ const subscribeToAuth = (callback) => {
 const getAdminTokenSnapshot = () => Boolean(localStorage.getItem("adminToken"));
 const getServerSnapshot = () => false;
 
+const RETRY_DELAYS = [1000, 2000];
+
+// Сервер мог не ответить с первого раза — пробуем ещё
+const getProfile = async (attempt = 0) => {
+  try {
+    return await authService.getMe();
+  } catch (error) {
+    const status = error.response?.status;
+    const isFinal = status === 403 || !getAccessToken();
+    if (isFinal || attempt >= RETRY_DELAYS.length) throw error;
+    await new Promise((resolve) => setTimeout(resolve, RETRY_DELAYS[attempt]));
+    return getProfile(attempt + 1);
+  }
+};
+
 export default function AdminGuard({ children }) {
   const router = useRouter();
   const [isAuthorized, setIsAuthorized] = useState(false);
@@ -28,6 +44,10 @@ export default function AdminGuard({ children }) {
   );
 
   useEffect(() => {
+    // Сразу после обновления страницы hasAdminToken ещё серверный (false):
+    // ждём настоящего значения, иначе админа уводит на главную
+    if (hasAdminToken !== getAdminTokenSnapshot()) return;
+
     let isMounted = true;
 
     const verifyAdminAccess = async () => {
@@ -41,7 +61,7 @@ export default function AdminGuard({ children }) {
       }
 
       try {
-        const profile = await authService.getMe();
+        const profile = await getProfile();
         const role = profile?.role || profile?.user?.role || "";
         const isAdmin =
           role === "admin" ||
@@ -67,10 +87,14 @@ export default function AdminGuard({ children }) {
       } catch (error) {
         if (!isMounted) return;
 
-        localStorage.removeItem("adminToken");
-        localStorage.removeItem("adminRefreshToken");
-        localStorage.removeItem("isAdmin");
-        localStorage.setItem("userRole", "user");
+        // Недействительный вход уже сбросил клиент API. Сбой сервера —
+        // не повод выходить из аккаунта
+        if (error.response?.status === 403) {
+          localStorage.removeItem("adminToken");
+          localStorage.removeItem("adminRefreshToken");
+          localStorage.removeItem("isAdmin");
+          localStorage.setItem("userRole", "user");
+        }
         setIsAuthorized(false);
         setIsChecking(false);
         router.replace("/");

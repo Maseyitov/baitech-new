@@ -10,6 +10,7 @@ import "./recommendations.scss";
 import Card from "../../ui/card/Card";
 import { useProducts } from "@/lib/products/hooks/hooks";
 import { useQuery } from "@tanstack/react-query";
+import { retryOnFailure } from "@/lib/api/retry";
 import { productApi } from "@/lib/products/api/useProducts";
 import { useTranslation } from "react-i18next";
 import { IoChevronBackOutline, IoChevronForwardOutline } from "react-icons/io5";
@@ -53,7 +54,7 @@ export function Recommendations({ categoryName, initialProducts }) {
   const { data: starred = [], isLoading: isStarredLoading } = useQuery({
     queryKey: ["products", "recommended", "starred"],
     queryFn: () => productApi.getRecommended({ limit: 48, fill: 0 }),
-    retry: false,
+    retry: retryOnFailure,
   });
   const hasInitial = Boolean(initialProducts?.length);
   const isPending = isCategoryLoading || isStarredLoading;
