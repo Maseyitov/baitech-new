@@ -1,7 +1,8 @@
 // История заказов и возвраты в личном кабинете: загрузка по страницам и разбор полей
 "use client";
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { $api, getAccessToken } from "@/lib/api/client";
+import { $api } from "@/lib/api/client";
+import { getAccountKey } from "@/lib/api/session";
 import { getUnit } from "@/lib/cart/api/guestOrder";
 
 // Адрес следующей страницы бэк отдаёт целиком — берём из него только параметры
@@ -12,7 +13,7 @@ const nextParams = (data) => {
 
 const usePagedOrders = (name, url) =>
   useInfiniteQuery({
-    queryKey: ["orders", name, (getAccessToken() || "").slice(-12)],
+    queryKey: ["orders", name, getAccountKey()],
     queryFn: async ({ pageParam }) => {
       const { data } = await $api.get(url, { params: pageParam });
       return data;

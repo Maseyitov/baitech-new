@@ -1,24 +1,26 @@
 import axios from "axios";
+import { BASE_URL, DIRECT_URL, USE_PROXY } from "./baseUrl";
 import { localize } from "./localize";
+import {
+  getAccessToken,
+  isAccessDead,
+  needsRenewal,
+  rememberServerTime,
+  renewSession,
+} from "./session";
 
-const DIRECT_URL = process.env.NEXT_PUBLIC_API_URL || "https://baitech.kg/";
-
-// В браузере не на baitech.kg (Vercel, localhost) ходим в API через свой
-// прокси /backend/: напрямую чужой домен не пускает CORS, а cookie гостевой
-// корзины (cart_token, SameSite=Lax) браузер на другой сайт не отправляет.
-const USE_PROXY =
-  typeof window !== "undefined" &&
-  (process.env.NEXT_PUBLIC_USE_PROXY === "1" ||
-    !/(^|\.)baitech\.kg$/i.test(window.location.hostname));
-
-export const BASE_URL = USE_PROXY ? "/backend/" : DIRECT_URL;
+export { BASE_URL } from "./baseUrl";
+export { getAccessToken, isLoggedIn } from "./session";
 
 // Через прокси бэк отдаёт ссылки на картинки вида https://localhost:3000/media/...
 // Возвращаем их на настоящий домен
 const fixProxyUrl = (value) => {
   if (!USE_PROXY || typeof value !== "string") return value;
   const host = window.location.host;
-  if (value.startsWith(`https://${host}/`) || value.startsWith(`http://${host}/`)) {
+  if (
+    value.startsWith(`https://${host}/`) ||
+    value.startsWith(`http://${host}/`)
+  ) {
     const root = DIRECT_URL.endsWith("/") ? DIRECT_URL : `${DIRECT_URL}/`;
     return value.replace(/^https?:\/\/[^/]+\//, root);
   }
@@ -27,100 +29,32 @@ const fixProxyUrl = (value) => {
 
 export const WSS_URL = "baitech";
 
-const TOKEN_KEYS = ["accessToken", "access_token", "accesToken", "acces_token"];
-
-// Единая проверка: вошёл ли пользователь (токен в localStorage)
-export const getAccessToken = () => {
-  if (typeof window === "undefined") return null;
-  const adminToken = localStorage.getItem("adminToken");
-  if (adminToken && adminToken !== "undefined" && adminToken !== "null") {
-    return adminToken;
-  }
-  for (const key of TOKEN_KEYS) {
-    const value = localStorage.getItem(key);
-    if (value && value !== "undefined" && value !== "null") return value;
-  }
-  return null;
-};
-
-export const isLoggedIn = () => !!getAccessToken();
-
-const clearAuthTokens = () => {
-  [
-    ...TOKEN_KEYS,
-    "refresh_token",
-    "adminToken",
-    "adminRefreshToken",
-    "isAdmin",
-    "userRole",
-    "user",
-  ].forEach((key) => localStorage.removeItem(key));
-};
-
-// Данные внутри токена (id покупателя, срок действия)
-export const getTokenPayload = (token = getAccessToken()) => {
-  try {
-    const part = token.split(".")[1];
-    return JSON.parse(atob(part.replace(/-/g, "+").replace(/_/g, "/")));
-  } catch {
-    return null;
-  }
-};
-
-const isExpired = (token) => {
-  const exp = getTokenPayload(token)?.exp;
-  return Boolean(exp) && exp * 1000 < Date.now();
-};
-
-const SESSION_CHECK_MS = 60 * 1000;
-let sessionCheck = null; // { token, at, promise }
-
-// Действует ли ещё вход: спрашиваем бэк один раз на все запросы сразу.
-// Выходим из аккаунта, только если он сам отвечает 401 на профиль, —
-// случайная ошибка одного запроса или сбой сети вход не сбрасывает.
-const dropDeadSession = (token) => {
-  const isFresh =
-    sessionCheck?.token === token &&
-    Date.now() - sessionCheck.at < SESSION_CHECK_MS;
-
-  if (!isFresh) {
-    const promise = axios
-      .get(`${BASE_URL}api/profile/me/`, {
-        headers: { Authorization: `Bearer ${token}` },
-        timeout: 10000,
-      })
-      .then(
-        () => false,
-        (error) => error.response?.status === 401,
-      )
-      .then((isDead) => {
-        // Пока проверяли, человек мог войти заново
-        if (isDead && getAccessToken() === token) {
-          clearAuthTokens();
-          window.dispatchEvent(new Event("authChange"));
-        }
-        return isDead;
-      });
-    sessionCheck = { token, at: Date.now(), promise };
-  }
-  return sessionCheck.promise;
-};
-
 export const $api = axios.create({
   baseURL: BASE_URL,
   // Гостевая корзина хранится в cookie cart_token — без этого бэк её не увидит
   withCredentials: true,
 });
 
+const bearer = (token) => `Bearer ${token}`;
+
 $api.interceptors.request.use(
-  (config) => {
-    if (!config.headers.Authorization) {
-      const token = getAccessToken();
-      if (token) {
-        config.headers.Authorization = `Bearer ${token}`;
-        config._autoAuth = true;
-        // С истёкшим токеном бэк молча отдаёт товары как гостю, без 401
-        if (isExpired(token)) dropDeadSession(token);
+  async (config) => {
+    const token = getAccessToken();
+    const own = config.headers.Authorization;
+
+    // Свой заголовок (сброс пароля) не трогаем
+    if (token && (!own || own === bearer(token))) {
+      // С истёкшим токеном бэк молча отдаёт товары как гостю, без 401,
+      // поэтому продлеваем вход до запроса, а не после ошибки
+      if (needsRenewal(token) && !String(config.url).includes("api/auth/")) {
+        await renewSession(token);
+      }
+      const current = getAccessToken();
+      if (current) {
+        config.headers.Authorization = bearer(current);
+        config._token = current;
+      } else {
+        delete config.headers.Authorization;
       }
     }
 
@@ -139,6 +73,7 @@ $api.interceptors.request.use(
 $api.interceptors.response.use(
   (response) => {
     const data = response.data;
+    if (response.config.method !== "get") rememberServerTime(response);
     // Файлы (квитанция PNG) не переводим — иначе они ломаются
     if (
       (typeof Blob !== "undefined" && data instanceof Blob) ||
@@ -156,36 +91,31 @@ $api.interceptors.response.use(
   },
   async (error) => {
     const config = error.config;
+    const token = config?._token;
 
-    // _keepAuth: 401 здесь значит «нет прав», а не «токен протух» — не выходим
-    if (
+    // _keepAuth: 401 здесь значит «нет прав», а не «токен протух»
+    const isAuthError =
       error.response?.status === 401 &&
-      typeof window !== "undefined" &&
-      !config?._keepAuth
-    ) {
-      const token = getAccessToken();
-      const isLoggedOut = !token || (await dropDeadSession(token));
+      token &&
+      !config._keepAuth &&
+      !config._isRepeat;
+    if (!isAuthError) return Promise.reject(error);
 
-      // Токен протух — запрос к корзине повторяем уже как гость
-      const isCartRequest = String(config?.url || "").includes("/cart/");
-      if (
-        isLoggedOut &&
-        config &&
-        config._autoAuth &&
-        !config._retriedAsGuest &&
-        isCartRequest
-      ) {
-        config._retriedAsGuest = true;
-        config._autoAuth = false;
-        if (typeof config.headers?.delete === "function") {
-          config.headers.delete("Authorization");
-        } else if (config.headers) {
-          delete config.headers.Authorization;
-        }
-        return $api(config);
-      }
+    // Случайная 401 при живом токене вход не трогает
+    if (getAccessToken() === token) {
+      if (!(await isAccessDead(token))) return Promise.reject(error);
+      await renewSession(token);
     }
 
-    return Promise.reject(error);
+    const current = getAccessToken();
+    const isCartRequest = String(config.url || "").includes("/cart/");
+    // Вход продлён — повторяем запрос с новым токеном. Вход закончился —
+    // корзину повторяем уже как гость
+    if (current === token || (!current && !isCartRequest)) {
+      return Promise.reject(error);
+    }
+    config._isRepeat = true;
+    delete config.headers.Authorization;
+    return $api(config);
   },
 );
