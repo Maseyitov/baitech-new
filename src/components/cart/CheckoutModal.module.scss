@@ -94,6 +94,18 @@
   }
 }
 
+// Длинное название без пробелов не должно растягивать окно
+.left,
+.right,
+.orderCard,
+.orderInfo {
+  min-width: 0;
+}
+
+.orderInfo {
+  overflow-wrap: anywhere;
+}
+
 .left {
   display: flex;
   flex-direction: column;
