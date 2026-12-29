@@ -1,54 +1,85 @@
 "use client";
-import React, { useEffect, useState } from "react";
-import "./OrderHistory.scss";
-import OtherHistoryCard from "@/components/ui/order-history-card/OrderCard";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { $api } from "@/lib/api/client";
+import { useOrderHistory } from "@/lib/order/history";
+import { useSearchProductsPool } from "@/lib/products/hooks/useSearchProductsPool";
+import OrderRow from "./OrderRow";
+import styles from "./OrderHistory.module.scss";
 
 function OrderHistory() {
   const { t } = useTranslation();
-  const [data, setData] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const {
+    data: orders = [],
+    isPending,
+    isError,
+    hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
+  } = useOrderHistory();
+  // Последний заказ открыт сразу; остальные — как нажал посетитель
+  const [toggled, setToggled] = useState({});
+  // Админу приходят заказы всех покупателей — в строке нужно видеть, чей заказ
+  const [isAdmin] = useState(() => !!localStorage.getItem("adminToken"));
 
-  useEffect(() => {
-    const fetchOrders = async () => {
-      try {
-        const response = await $api.get("ordering/orders/");
-        setData(response.data.results);
-      } catch (err) {
-        setError(err.message);
-      } finally {
-        setLoading(false);
-      }
-    };
+  // Если бэк прислал у товара только id — название берём из списка товаров
+  const needsPool = orders.some((order) =>
+    order.items?.some((item) => {
+      const hasId = item.product_id ?? item.product;
+      return hasId && !item.product_name && !item.product?.name;
+    }),
+  );
+  const { data: pool } = useSearchProductsPool({ enabled: needsPool });
+  const productsById = useMemo(
+    () => Object.fromEntries((pool || []).map((p) => [p.id, p])),
+    [pool],
+  );
 
-    fetchOrders();
-  }, []);
-
-  if (loading)
+  if (isPending)
     return (
-      <div className="otderhistory">
+      <div className={styles.loading}>
         <p className="loader"></p>
       </div>
     );
 
-  if (error)
-    return (
-      <div className="otderhistory">
-        <p className="profile-empty">{t("profile.account.error")}</p>
-      </div>
-    );
+  if (isError && orders.length === 0)
+    return <p className="profile-empty">{t("profile.account.error")}</p>;
+
+  if (orders.length === 0)
+    return <p className="profile-empty">{t("orderHistory.empty")}</p>;
 
   return (
-    <div className="otderhistory">
-      <div className="orderhistorycards">
-        {data.length === 0 ? (
-          <p className="profile-empty">{t("orderHistory.empty")}</p>
-        ) : (
-          data.map((item) => <OtherHistoryCard key={item.id} item={item} />)
-        )}
-      </div>
+    <div className={styles.list}>
+      {orders.map((order, index) => {
+        const isOpen = toggled[order.id] ?? index === 0;
+        return (
+          <OrderRow
+            key={order.id}
+            order={order}
+            productsById={productsById}
+            showCustomer={isAdmin}
+            isOpen={isOpen}
+            onToggle={() =>
+              setToggled((prev) => ({ ...prev, [order.id]: !isOpen }))
+            }
+          />
+        );
+      })}
+
+      {isError && (
+        <p className="profile-empty">{t("profile.account.error")}</p>
+      )}
+      {hasNextPage && (
+        <button
+          type="button"
+          className={styles.showMore}
+          onClick={() => fetchNextPage()}
+          disabled={isFetchingNextPage}
+        >
+          {isFetchingNextPage
+            ? t("orderHistory.loading")
+            : t("orderHistory.showMore")}
+        </button>
+      )}
     </div>
   );
 }

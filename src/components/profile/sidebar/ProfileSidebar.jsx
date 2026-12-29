@@ -195,7 +195,7 @@ export default function SidebarApp() {
 
   if (isCheckingAuth) {
     return (
-      <div className={styles.center}>
+      <div className={styles.center} style={{ minHeight: "100vh" }}>
         <Loader2 className={styles.spin} size={34} />
         <p>{t("profile.loading")}</p>
       </div>

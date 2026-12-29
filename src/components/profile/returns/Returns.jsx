@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { $api } from "@/lib/api/client";
+import "./Returns.scss";
 import ReturnHistoryCard from "../../ui/return-card/ReturnCard";
 
 export function Returns() {

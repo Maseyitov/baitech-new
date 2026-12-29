@@ -1102,6 +1102,11 @@
   },
   "orderHistory": {
     "empty": "You have no orders yet",
+    "details": "Order details",
+    "recipient": "Recipient",
+    "open": "View order",
+    "showMore": "Show more",
+    "loading": "Loading...",
     "breadcrumbs": {
       "home": "Home",
       "account": "Personal Account",
