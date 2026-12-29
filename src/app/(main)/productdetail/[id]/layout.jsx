@@ -2,7 +2,7 @@
 // приходят с бэкенда (GET /products/products/<id>/seo/) и рендерятся на сервере.
 import { getServerJSON, getServerJSONOrMissing } from "@/lib/api/server";
 import { productHref } from "@/lib/catalog/links";
-import { getCategoryTree } from "@/lib/seo/serverData";
+import { getCategoryTree, getDistinctProductNames } from "@/lib/seo/serverData";
 import { productJsonLd } from "@/lib/seo/productLd";
 import { productDescription, productTitle } from "@/lib/seo/productMeta";
 import { pageUrl } from "@/lib/seo/meta";
@@ -25,9 +25,10 @@ const productPath = (id) => `/products/products/${encodeURIComponent(id)}/`;
 
 export async function generateMetadata({ params }) {
   const { id } = await params;
-  const [{ data: seo, missing }, product] = await Promise.all([
+  const [{ data: seo, missing }, product, distinctNames] = await Promise.all([
     getServerJSONOrMissing(`${productPath(id)}seo/`),
     getServerJSON(productPath(id)),
+    getDistinctProductNames(),
   ]);
   if (!seo) {
     // noindex — только если товара нет. Бэкенд просто не ответил — не просим
@@ -40,7 +41,7 @@ export async function generateMetadata({ params }) {
     };
   }
 
-  const title = productTitle(seo);
+  const title = productTitle(seo, distinctNames?.[product?.id]);
   const description = productDescription(seo);
   const canonical = product ? pageUrl(productHref(product)) : seo.canonical;
   const images = seo.image
