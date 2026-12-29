@@ -17,6 +17,9 @@ const usePagedOrders = (name, url) =>
       const { data } = await $api.get(url, { params: pageParam });
       return data;
     },
+    // Повторный заход показывает список сразу из кэша, без загрузки
+    staleTime: 60 * 1000,
+    gcTime: 30 * 60 * 1000,
     initialPageParam: {},
     getNextPageParam: nextParams,
     select: ({ pages }) => {
@@ -59,7 +62,8 @@ export const getOrderLine = (item, order, productsById = {}) => {
   const sumOf = (get) => lines.reduce((sum, line) => sum + get(line), 0);
   const isLineSum =
     total > 0 &&
-    Math.abs(sumOf((l) => toNumber(l.price) * toNumber(l.quantity)) - total) > 1 &&
+    Math.abs(sumOf((l) => toNumber(l.price) * toNumber(l.quantity)) - total) >
+      1 &&
     Math.abs(sumOf((l) => toNumber(l.price)) - total) <= 1;
   const unitPrice = isLineSum && qty > 0 ? price / qty : price;
 

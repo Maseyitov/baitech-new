@@ -14,6 +14,7 @@ export function Returns() {
 
   return (
     <OrderList
+      name="returns"
       query={query}
       emptyText={t("returns.empty")}
       errorText={t("returns.error")}

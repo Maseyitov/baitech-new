@@ -76,7 +76,7 @@ function ProductPhoto({ src, size, className }) {
   );
 }
 
-function OrderLine({ line, orderStatus }) {
+function OrderLine({ line, orderStatus, onLeave }) {
   const { t } = useTranslation();
   const currency = t("cartItem.currency");
   const name =
@@ -115,6 +115,7 @@ function OrderLine({ line, orderStatus }) {
     <Link
       href={productHref({ id: line.id, slug: line.slug })}
       className={`${styles.line} ${styles.lineLink}`}
+      onClick={onLeave}
     >
       {content}
     </Link>
@@ -130,6 +131,7 @@ export default function OrderRow({
   showCustomer,
   isOpen: isOpenProp,
   onToggle,
+  onLeave,
 }) {
   const { t, i18n } = useTranslation();
   const lines = (order.items || []).map((item) => ({
@@ -241,7 +243,12 @@ export default function OrderRow({
               )}
               <div className={styles.lines}>
                 {lines.map((line) => (
-                  <OrderLine key={line.key} line={line} orderStatus={status} />
+                  <OrderLine
+                    key={line.key}
+                    line={line}
+                    orderStatus={status}
+                    onLeave={onLeave}
+                  />
                 ))}
               </div>
 
@@ -265,7 +272,11 @@ export default function OrderRow({
 
               <div className={styles.foot}>
                 {orderHref && (
-                  <Link href={orderHref} className={styles.openLink}>
+                  <Link
+                    href={orderHref}
+                    className={styles.openLink}
+                    onClick={onLeave}
+                  >
                     <FileText size={17} aria-hidden="true" />
                     {t("orderHistory.open")}
                   </Link>

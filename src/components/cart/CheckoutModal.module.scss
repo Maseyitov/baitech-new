@@ -307,15 +307,39 @@
   margin-top: 8px;
 }
 
+/* Плавная смена «Доставка» ↔ «Самовывоз»: высота меняется вместе с появлением */
+.collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.4s ease,
+    opacity 0.3s ease;
+}
+
+.collapseOpen {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.collapseInner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Отступ — внутри блока, чтобы в закрытом виде от него ничего не оставалось */
+.field > .collapse {
+  margin-top: -6px;
+}
+
 /* Условия доставки — видны, пока выбрана «Доставка» */
 .terms {
-  margin-top: 2px;
+  margin-top: 8px;
   padding: 0 14px;
   border: 1px solid #e3e8f0;
   border-radius: 12px;
   background: #f5f8fc;
   color: #00162a;
-  animation: termsIn 0.45s ease-out both;
 
   ul {
     margin: 0;
@@ -375,17 +399,6 @@
 
   .termsFree {
     color: #5fd98a;
-  }
-}
-
-@keyframes termsIn {
-  from {
-    opacity: 0;
-    transform: translateY(-6px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
   }
 }
 
@@ -577,8 +590,11 @@
 
 @media (prefers-reduced-motion: reduce) {
   .overlay,
-  .modal,
-  .terms {
+  .modal {
     animation: none;
+  }
+
+  .collapse {
+    transition: none;
   }
 }

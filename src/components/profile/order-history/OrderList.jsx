@@ -2,11 +2,13 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchProductsPool } from "@/lib/products/hooks/useSearchProductsPool";
+import { useOpenOrders } from "@/lib/order/openOrders";
 import OrderRow from "./OrderRow";
 import styles from "./OrderHistory.module.scss";
 
 // Список раскрывающихся строк — общий для истории заказов и возвратов
 export default function OrderList({
+  name,
   query,
   emptyText,
   errorText,
@@ -21,8 +23,7 @@ export default function OrderList({
     isFetchingNextPage,
     fetchNextPage,
   } = query;
-  // Последний заказ открыт сразу; остальные — как нажал посетитель
-  const [toggled, setToggled] = useState({});
+  const { isOpen, toggle, rememberOpen } = useOpenOrders(name, orders);
   // Админу приходят заказы всех покупателей — в строке нужно видеть, чей заказ
   const [isAdmin] = useState(() => !!localStorage.getItem("adminToken"));
 
@@ -53,22 +54,18 @@ export default function OrderList({
 
   return (
     <div className={styles.list}>
-      {orders.map((order, index) => {
-        const isOpen = toggled[order.id] ?? index === 0;
-        return (
-          <OrderRow
-            key={order.id}
-            order={order}
-            orderHref={getOrderHref(order)}
-            productsById={productsById}
-            showCustomer={isAdmin}
-            isOpen={isOpen}
-            onToggle={() =>
-              setToggled((prev) => ({ ...prev, [order.id]: !isOpen }))
-            }
-          />
-        );
-      })}
+      {orders.map((order) => (
+        <OrderRow
+          key={order.id}
+          order={order}
+          orderHref={getOrderHref(order)}
+          productsById={productsById}
+          showCustomer={isAdmin}
+          isOpen={isOpen(order.id)}
+          onToggle={() => toggle(order.id)}
+          onLeave={() => rememberOpen(order.id)}
+        />
+      ))}
 
       {isError && <p className="profile-empty">{errorText}</p>}
       {hasNextPage && (

@@ -10,6 +10,7 @@ export default function OrderHistory() {
 
   return (
     <OrderList
+      name="history"
       query={query}
       emptyText={t("orderHistory.empty")}
       errorText={t("profile.account.error")}
