@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient, useInfiniteQuery } from '@tanstack/react-query';
 import { productApi } from '../api/useProducts';
+import { retryOnFailure } from '@/lib/api/retry';
 
 // withProducts: false — когда нужны только категории и бренды (меню, фильтры):
 // не качаем лишнюю страницу товаров.
@@ -16,7 +17,7 @@ export const useProducts = ({ page = 1, search = "", category = "", brand = "", 
       return productApi.getAll(params);
     },
     keepPreviousData: true,
-    retry: false,
+    retry: retryOnFailure,
     enabled: withProducts,
   });
 

@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import Cookies from "js-cookie";
 import { authService } from "../api/api";
+import { retryOnFailure } from "@/lib/api/retry";
 import toast from "react-hot-toast";
 
 const clearAuthStorage = () => {
@@ -231,7 +232,7 @@ export const useMyProfile = (options = {}) => {
     queryKey: ['profile', 'me'],
     queryFn: authService.getMyProfile,
     enabled: options.enabled !== false, // ✅ Поддержка enabled
-    retry: false,
+    retry: retryOnFailure,
     staleTime: 0,
   });
 };

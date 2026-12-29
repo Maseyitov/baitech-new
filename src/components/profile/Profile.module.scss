@@ -28,6 +28,12 @@ $shadow: 0 8px 28px rgba(14, 46, 91, 0.08);
   animation: spin 0.9s linear infinite;
 }
 
+/* Не ниже экрана — чтобы футер не прыгал, пока вкладка загружается */
+.page,
+.guest {
+  min-height: 100vh;
+}
+
 .page {
   max-width: 1280px;
   margin: 0 auto 60px;

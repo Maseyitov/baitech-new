@@ -117,25 +117,21 @@ function Footer() {
 
           <div className="footer__item footer__item--phones">
             <FiPhone />
-            {isLoading ? (
-              <span className="footer__skeleton" />
-            ) : (
-              <div className="footer__phones">
-                <div className="footer__phone">
-                  <span className="footer__phone-label">
-                    {t("footer.phones.shop")}
-                  </span>
-                  <span className="footer__phone-number">+996 558 000 222</span>
-                </div>
-
-                <div className="footer__phone">
-                  <span className="footer__phone-label">
-                    {t("footer.phones.academy")}
-                  </span>
-                  <span className="footer__phone-number">+996 505 406 805</span>
-                </div>
+            <div className="footer__phones">
+              <div className="footer__phone">
+                <span className="footer__phone-label">
+                  {t("footer.phones.shop")}
+                </span>
+                <span className="footer__phone-number">+996 558 000 222</span>
               </div>
-            )}
+
+              <div className="footer__phone">
+                <span className="footer__phone-label">
+                  {t("footer.phones.academy")}
+                </span>
+                <span className="footer__phone-number">+996 505 406 805</span>
+              </div>
+            </div>
           </div>
 
           <div className="footer__item">

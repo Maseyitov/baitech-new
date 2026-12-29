@@ -1102,6 +1102,11 @@
   },
   "orderHistory": {
     "empty": "You have no orders yet",
+    "details": "Order details",
+    "recipient": "Recipient",
+    "open": "View order",
+    "showMore": "Show more",
+    "loading": "Loading...",
     "breadcrumbs": {
       "home": "Home",
       "account": "Personal Account",
@@ -1457,6 +1462,14 @@
       "pickup": "Pickup from office",
       "delivery": "Delivery",
       "total": "Total",
+      "deliveryTerms": {
+        "cityFree": "Within Bishkek from 5,000 som",
+        "cityPaid": "Within Bishkek under 5,000 som",
+        "regions": "Outside the city and regions",
+        "free": "Free",
+        "paid": "Paid",
+        "note": "We ship via Yandex Delivery. The manager will tell you the cost."
+      },
       "deliveryMethod": "Receiving method",
       "name": "Name",
       "addressPlaceholder": "City, street, building, apartment",

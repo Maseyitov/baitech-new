@@ -343,6 +343,22 @@ $border: #e5e9f0;
   }
 }
 
+// Самый узкий телефон: текст кнопки в две строки, иначе она выходит за край
+@media (max-width: 360px) {
+  .deleteSelectedBtn {
+    flex-shrink: 1;
+    padding: 7px 8px;
+    font-size: 11px;
+    line-height: 1.2;
+    text-align: left;
+    white-space: normal;
+
+    svg {
+      display: none;
+    }
+  }
+}
+
 .itemsList {
   display: flex;
   flex-direction: column;
@@ -1230,6 +1246,7 @@ $border: #e5e9f0;
     font-weight: 600;
     color: #1f2937;
     font-size: 14px !important;
+    overflow-wrap: anywhere;
     margin-bottom: 4px;
   }
 

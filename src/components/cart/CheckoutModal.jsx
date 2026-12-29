@@ -7,6 +7,7 @@ import { toast } from "react-hot-toast";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import styles from "./CheckoutModal.module.scss";
+import DeliveryTerms from "./DeliveryTerms";
 import { $api } from "@/lib/api/client";
 import Image from "next/image";
 import PaymentDeadline from "@/components/cart/guest-order/PaymentDeadline";
@@ -20,6 +21,18 @@ import {
   getCustomerFromProfile,
   getAccessToken,
 } from "@/lib/cart/api/guestOrder";
+
+// Плавно раскрывает и прячет часть формы. Скрытое недоступно с клавиатуры
+function Collapse({ isOpen, children }) {
+  return (
+    <div
+      className={`${styles.collapse} ${isOpen ? styles.collapseOpen : ""}`}
+      inert={!isOpen}
+    >
+      <div className={styles.collapseInner}>{children}</div>
+    </div>
+  );
+}
 
 const FIELD_KEYS = [
   "name",
@@ -430,6 +443,9 @@ export default function CheckoutModal({ items, allItems, onClose }) {
                       {errors.delivery_method}
                     </p>
                   )}
+                  <Collapse isOpen={deliveryMethod === "delivery"}>
+                    <DeliveryTerms />
+                  </Collapse>
                 </div>
 
                 {/* Имя и телефон: гость вводит сам, у вошедшего — из аккаунта */}
@@ -474,46 +490,51 @@ export default function CheckoutModal({ items, allItems, onClose }) {
                   </>
                 }
 
-                {/* Адрес — только при доставке */}
-                {deliveryMethod === "delivery" ? (
-                  <div className={styles.field}>
-                    <label>* {t("checkoutModal.form.address")}</label>
-                    {isAuth && addresses.length > 0 ? (
-                      <select
-                        className={errors.address ? styles.inputError : ""}
-                        value={selectedAddressId || ""}
-                        onChange={(e) => handleAddressChange(e.target.value)}
-                      >
-                        {addresses.map((a) => (
-                          <option key={a.id} value={a.id}>
-                            {buildAddressString(a)}
-                          </option>
-                        ))}
-                      </select>
-                    ) : (
-                      <input
-                        className={errors.address ? styles.inputError : ""}
-                        placeholder={t(
-                          "checkoutModal.form.addressPlaceholder",
-                          { defaultValue: "Город, улица, дом, квартира" },
-                        )}
-                        value={form.address}
-                        onChange={(e) => updateField("address", e.target.value)}
-                        autoComplete="street-address"
-                      />
-                    )}
-                    {errors.address && (
-                      <p className={styles.fieldError}>{errors.address}</p>
-                    )}
-                  </div>
-                ) : (
-                  <p className={styles.hint}>
-                    {t("checkoutModal.form.pickupHint", {
-                      defaultValue: "Заберите заказ в нашем офисе:",
-                    })}{" "}
-                    {t("footer.address.street")}
-                  </p>
-                )}
+                {/* Адрес — только при доставке, иначе — где забрать заказ */}
+                <div>
+                  <Collapse isOpen={deliveryMethod === "delivery"}>
+                    <div className={styles.field}>
+                      <label>* {t("checkoutModal.form.address")}</label>
+                      {isAuth && addresses.length > 0 ? (
+                        <select
+                          className={errors.address ? styles.inputError : ""}
+                          value={selectedAddressId || ""}
+                          onChange={(e) => handleAddressChange(e.target.value)}
+                        >
+                          {addresses.map((a) => (
+                            <option key={a.id} value={a.id}>
+                              {buildAddressString(a)}
+                            </option>
+                          ))}
+                        </select>
+                      ) : (
+                        <input
+                          className={errors.address ? styles.inputError : ""}
+                          placeholder={t(
+                            "checkoutModal.form.addressPlaceholder",
+                            { defaultValue: "Город, улица, дом, квартира" },
+                          )}
+                          value={form.address}
+                          onChange={(e) =>
+                            updateField("address", e.target.value)
+                          }
+                          autoComplete="street-address"
+                        />
+                      )}
+                      {errors.address && (
+                        <p className={styles.fieldError}>{errors.address}</p>
+                      )}
+                    </div>
+                  </Collapse>
+                  <Collapse isOpen={deliveryMethod === "pickup"}>
+                    <p className={styles.hint}>
+                      {t("checkoutModal.form.pickupHint", {
+                        defaultValue: "Заберите заказ в нашем офисе:",
+                      })}{" "}
+                      {t("footer.address.street")}
+                    </p>
+                  </Collapse>
+                </div>
 
                 <div className={styles.paymentSection}>
                   <p className={styles.paymentTitle}>

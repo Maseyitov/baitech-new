@@ -3,7 +3,7 @@ import { useCallback, useSyncExternalStore } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "react-hot-toast";
 import { useTranslation } from "react-i18next";
-import { getAccessToken } from "@/lib/api/client";
+import { getAccessToken, getAccountKey } from "@/lib/api/session";
 import { siteConfirm } from "@/components/ui/dialog/siteDialog";
 import { RECO_HIDDEN, RECO_NORMAL, RECO_TOP, recoApi } from "./api";
 
@@ -28,7 +28,7 @@ export const useIsSuperadmin = () => {
     getServerToken,
   );
   const { data, isLoading } = useQuery({
-    queryKey: ["reco", "stats", token.slice(-12)],
+    queryKey: ["reco", "stats", getAccountKey(token)],
     queryFn: recoApi.stats,
     enabled: !!token,
     retry: false,

@@ -1,53 +1,24 @@
 "use client";
-import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { $api } from "@/lib/api/client";
-import ReturnHistoryCard from "../../ui/return-card/ReturnCard";
+import { orderLink } from "@/lib/cart/api/guestOrder";
+import { useReturns } from "@/lib/order/history";
+import OrderList from "../order-history/OrderList";
+
+// id возврата — не id заказа: ссылка на заказ есть, только если бэк прислал order_id
+const getOrderHref = (item) =>
+  item.order_id ? orderLink({ id: item.order_id }) : null;
 
 export function Returns() {
   const { t } = useTranslation();
-  const [data, setData] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-
-  useEffect(() => {
-    const fetchReturns = async () => {
-      try {
-        const response = await $api.get("api/returns/requests/");
-        setData(response.data.results);
-      } catch (err) {
-        setError(err.message);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchReturns();
-  }, []);
-
-  if (loading)
-    return (
-      <div className="otderhistory">
-        <p className="loader"></p>
-      </div>
-    );
-
-  if (error)
-    return (
-      <div className="otderhistory">
-        <p className="profile-empty">{t("returns.error")}</p>
-      </div>
-    );
+  const query = useReturns();
 
   return (
-    <div className="otderhistory">
-      <div className="orderhistorycards">
-        {data.length === 0 ? (
-          <p className="profile-empty">{t("returns.empty")}</p>
-        ) : (
-          data.map((item) => <ReturnHistoryCard item={item} key={item.id} />)
-        )}
-      </div>
-    </div>
+    <OrderList
+      name="returns"
+      query={query}
+      emptyText={t("returns.empty")}
+      errorText={t("returns.error")}
+      getOrderHref={getOrderHref}
+    />
   );
 }

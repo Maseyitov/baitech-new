@@ -94,6 +94,18 @@
   }
 }
 
+// Длинное название без пробелов не должно растягивать окно
+.left,
+.right,
+.orderCard,
+.orderInfo {
+  min-width: 0;
+}
+
+.orderInfo {
+  overflow-wrap: anywhere;
+}
+
 .left {
   display: flex;
   flex-direction: column;
@@ -295,6 +307,101 @@
   margin-top: 8px;
 }
 
+/* Плавная смена «Доставка» ↔ «Самовывоз»: высота меняется вместе с появлением */
+.collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.4s ease,
+    opacity 0.3s ease;
+}
+
+.collapseOpen {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.collapseInner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Отступ — внутри блока, чтобы в закрытом виде от него ничего не оставалось */
+.field > .collapse {
+  margin-top: -6px;
+}
+
+/* Условия доставки — видны, пока выбрана «Доставка» */
+.terms {
+  margin-top: 8px;
+  padding: 0 14px;
+  border: 1px solid #e3e8f0;
+  border-radius: 12px;
+  background: #f5f8fc;
+  color: #00162a;
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 11px 0;
+    border-bottom: 1px solid #e3e8f0;
+    font-size: 14px;
+    line-height: 1.35;
+
+    span {
+      flex: 1;
+    }
+
+    b {
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    svg {
+      color: #1e4ed8;
+    }
+  }
+
+  p {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 0;
+    padding: 10px 0;
+    color: #5b6676;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  svg {
+    flex-shrink: 0;
+  }
+
+  .termsFree {
+    color: #1f7a3e;
+  }
+}
+
+:global(html[data-theme="dark"]) .terms {
+  background: #232b38;
+
+  li svg {
+    color: #8fb0ff;
+  }
+
+  .termsFree {
+    color: #5fd98a;
+  }
+}
+
 @media (max-width: 640px) {
   .modal {
     padding: 24px 16px 16px;
@@ -485,5 +592,9 @@
   .overlay,
   .modal {
     animation: none;
+  }
+
+  .collapse {
+    transition: none;
   }
 }

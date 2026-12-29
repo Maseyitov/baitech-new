@@ -195,7 +195,11 @@ export default function SidebarApp() {
 
   if (isCheckingAuth) {
     return (
-      <div className={styles.center}>
+      <div
+        key="checking"
+        className={styles.center}
+        style={{ minHeight: "100vh" }}
+      >
         <Loader2 className={styles.spin} size={34} />
         <p>{t("profile.loading")}</p>
       </div>
@@ -204,20 +208,22 @@ export default function SidebarApp() {
 
   if (!isAuthenticated) {
     return (
-      <div className={styles.center}>
-        <div className={styles.guestCard}>
-          <span className={styles.guestIcon}>
-            <User size={30} />
-          </span>
-          <h2>{t("profile.notRegistered.title")}</h2>
-          <p>{t("profile.notRegistered.description")}</p>
-          <button
-            type="button"
-            onClick={() => router.push("/login")}
-            className={styles.primaryBtn}
-          >
-            {t("profile.notRegistered.loginButton")}
-          </button>
+      <div className={styles.guest}>
+        <div className={styles.center}>
+          <div className={styles.guestCard}>
+            <span className={styles.guestIcon}>
+              <User size={30} />
+            </span>
+            <h2>{t("profile.notRegistered.title")}</h2>
+            <p>{t("profile.notRegistered.description")}</p>
+            <button
+              type="button"
+              onClick={() => router.push("/login")}
+              className={styles.primaryBtn}
+            >
+              {t("profile.notRegistered.loginButton")}
+            </button>
+          </div>
         </div>
       </div>
     );
@@ -536,7 +542,6 @@ export default function SidebarApp() {
               <span>{t("profile.account.logout")}</span>
             </button>
           </nav>
-
         </aside>
 
         <main className={styles.content}>
