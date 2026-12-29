@@ -1,4 +1,8 @@
 {
+  "categoryText": {
+    "more": "Толугу менен окуу",
+    "less": "Жыйноо"
+  },
   "snowToggle": {
     "turnOff": "Карды өчүрүү",
     "turnOn": "Карды күйгүзүү",

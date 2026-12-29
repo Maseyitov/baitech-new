@@ -1,0 +1,137 @@
+// Блок с текстом о категории под списком товаров — в стиле карточек каталога
+
+.wrap {
+  max-width: 1280px;
+  margin: 10px auto 50px;
+
+  @media (max-width: 1200px) {
+    padding: 0 20px;
+  }
+  @media (max-width: 768px) {
+    margin-bottom: 36px;
+    padding: 0 15px;
+  }
+}
+
+// Плавное появление; без JS и при «уменьшить движение» блок виден сразу
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .wrap {
+    opacity: 0;
+    transform: translateY(20px);
+    transition:
+      opacity 0.9s ease,
+      transform 0.9s ease;
+  }
+  .visible {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.card {
+  padding: 30px 34px;
+  background: #fff;
+  border: 1px solid #e3e8ef;
+  border-radius: 16px;
+
+  @media (max-width: 768px) {
+    padding: 20px 18px;
+  }
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: #e8f7ee;
+  color: #0a8f4a;
+}
+
+.title {
+  min-width: 0;
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #0e2e5b;
+  overflow-wrap: anywhere;
+
+  @media (max-width: 768px) {
+    font-size: 19px;
+  }
+}
+
+.box {
+  --limit: 78px;
+  position: relative;
+  max-height: var(--limit);
+  overflow: hidden;
+  transition: max-height 0.45s ease;
+  // нижние строки свёрнутого текста мягко исчезают
+  mask-image: linear-gradient(#000 40%, transparent);
+
+  @media (max-width: 768px) {
+    --limit: 104px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.boxOpen {
+  max-height: none;
+  mask-image: none;
+}
+
+.text {
+  font-size: 15px;
+  line-height: 1.7;
+  color: #4b5768;
+
+  p {
+    margin: 0;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+  p + p {
+    padding-top: 12px;
+  }
+}
+
+.more {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 6px 0;
+  border: none;
+  background: none;
+  color: #1e4ed8;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+.chevron,
+.chevronOpen {
+  transition: transform 0.3s ease;
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
+}

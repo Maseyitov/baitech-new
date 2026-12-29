@@ -1,4 +1,8 @@
 {
+  "categoryText": {
+    "more": "Read more",
+    "less": "Collapse"
+  },
   "snowToggle": {
     "turnOff": "Turn off snow",
     "turnOn": "Turn on snow",

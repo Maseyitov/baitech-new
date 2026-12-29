@@ -1,4 +1,8 @@
 {
+  "categoryText": {
+    "more": "Читать полностью",
+    "less": "Свернуть"
+  },
   "snowToggle": {
     "turnOff": "Выключить снег",
     "turnOn": "Включить снег",

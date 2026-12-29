@@ -262,6 +262,13 @@
   border-color: #1e3a8a;
 }
 
+// В тёмной теме стиль .pageBtn перебивал выделение текущей страницы
+:global(html[data-theme="dark"]) .pageBtn.pageBtnActive {
+  background: #2f5fd0;
+  border-color: #2f5fd0;
+  color: #fff;
+}
+
 .loader {
   display: flex;
   justify-content: center;

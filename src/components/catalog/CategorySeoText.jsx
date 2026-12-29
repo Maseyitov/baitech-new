@@ -1,22 +1,82 @@
-// SEO-текст категории (поле seo_text из админки) под списком товаров.
-// Рендерится на сервере, чтобы его видели поисковики. Пустой текст — ничего не выводим.
-export default function CategorySeoText({ text }) {
+"use client";
+import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { ChevronDown, Info } from "lucide-react";
+import { useInView } from "@/components/about/hooks";
+import styles from "./CategorySeoText.module.scss";
+
+// Текст категории (поле seo_text из админки или categoryTexts.js) под списком товаров.
+// Весь текст всегда есть в HTML с сервера — его видят поисковики; для посетителя он
+// свёрнут до первых строк. Пустой текст — ничего не выводим.
+export default function CategorySeoText({ title, text }) {
+  const { t } = useTranslation();
+  const [ref, inView] = useInView({ threshold: 0.1 });
+  const boxRef = useRef(null);
+  const innerRef = useRef(null);
+  const [open, setOpen] = useState(false);
+  const [height, setHeight] = useState(null);
+  const [isLong, setIsLong] = useState(true);
+
   const paragraphs = String(text || "")
     .split(/\n\s*\n|\r\n\s*\r\n/)
     .map((p) => p.trim())
     .filter(Boolean);
-  if (paragraphs.length === 0) return null;
+  const hasText = paragraphs.length > 0;
+
+  // Высота нужна для плавного раскрытия; короткому тексту кнопка не нужна
+  useEffect(() => {
+    const box = boxRef.current;
+    const inner = innerRef.current;
+    if (!box || !inner) return;
+    const observer = new ResizeObserver(() => {
+      const limit = parseFloat(getComputedStyle(box).getPropertyValue("--limit"));
+      setHeight(inner.offsetHeight);
+      setIsLong(inner.offsetHeight > limit + 8);
+    });
+    observer.observe(inner);
+    return () => observer.disconnect();
+  }, [hasText]);
+
+  if (!hasText) return null;
+
+  const isOpen = open || !isLong;
 
   return (
-    <section
-      className="xl:p-[0px] p-[20px] text-[#00162acc]"
-      style={{ maxWidth: "1279px", margin: "0 auto 50px", fontSize: "15px", lineHeight: 1.6 }}
-    >
-      {paragraphs.map((p, i) => (
-        <p key={i} style={{ marginBottom: "12px", whiteSpace: "pre-line" }}>
-          {p}
-        </p>
-      ))}
+    <section ref={ref} className={`${styles.wrap} ${inView ? styles.visible : ""}`}>
+      <div className={styles.card}>
+        {title ? (
+          <div className={styles.head}>
+            <span className={styles.icon} aria-hidden="true">
+              <Info size={24} />
+            </span>
+            <h2 className={styles.title}>{title}</h2>
+          </div>
+        ) : null}
+        <div
+          ref={boxRef}
+          id="category-text"
+          className={`${styles.box} ${isOpen ? styles.boxOpen : ""}`}
+          style={isOpen && height ? { maxHeight: height } : undefined}
+        >
+          <div ref={innerRef} className={styles.text}>
+            {paragraphs.map((p, i) => (
+              <p key={i}>{p}</p>
+            ))}
+          </div>
+        </div>
+        {isLong ? (
+          <button
+            type="button"
+            className={styles.more}
+            aria-expanded={open}
+            aria-controls="category-text"
+            onClick={() => setOpen((prev) => !prev)}
+          >
+            {open ? t("categoryText.less") : t("categoryText.more")}
+            <ChevronDown size={16} className={open ? styles.chevronOpen : styles.chevron} />
+          </button>
+        ) : null}
+      </div>
     </section>
   );
 }

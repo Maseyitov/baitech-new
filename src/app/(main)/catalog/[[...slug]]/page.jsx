@@ -231,6 +231,8 @@ export default async function Page({ params, searchParams }) {
       />
       {/* Текст — только на первой странице, чтобы не повторялся на остальных */}
       <CategorySeoText
+        key={category?.slug}
+        title={category?.name}
         text={isFirstPage ? category?.seo_text || CATEGORY_TEXTS[category?.slug] : ''}
       />
     </>
