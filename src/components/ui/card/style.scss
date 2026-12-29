@@ -163,6 +163,8 @@
   }
 
   &__cart {
+    // Внизу карточки, даже если цена занимает несколько строк (дилерская)
+    align-self: flex-end;
     padding: 6px 17px;
     border-radius: 12px;
     border: 1px solid #0E2E5B;
