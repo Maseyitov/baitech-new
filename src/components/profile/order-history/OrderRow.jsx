@@ -19,11 +19,7 @@ import {
   X,
 } from "lucide-react";
 import { productHref } from "@/lib/catalog/links";
-import {
-  getOrderDate,
-  getStatusCode,
-  orderLink,
-} from "@/lib/cart/api/guestOrder";
+import { getOrderDate, getStatusCode } from "@/lib/cart/api/guestOrder";
 import { getOrderLine } from "@/lib/order/history";
 import styles from "./OrderHistory.module.scss";
 
@@ -129,16 +125,13 @@ function OrderLine({ line, orderStatus }) {
 
 export default function OrderRow({
   order,
+  orderHref,
   productsById,
   showCustomer,
-  isOpen,
+  isOpen: isOpenProp,
   onToggle,
 }) {
   const { t, i18n } = useTranslation();
-  // Содержимое рисуем после первого открытия — чтобы не грузить фото всех заказов
-  const [wasOpen, setWasOpen] = useState(isOpen);
-  if (isOpen && !wasOpen) setWasOpen(true);
-
   const lines = (order.items || []).map((item) => ({
     key: item.id,
     ...getOrderLine(item, order, productsById),
@@ -186,15 +179,24 @@ export default function OrderRow({
     },
   ].filter((item) => item.value);
 
+  // Нет ни товаров, ни данных — раскрывать нечего
+  const canOpen = lines.length > 0 || details.length > 0 || !!orderHref;
+  const isOpen = canOpen && isOpenProp;
+  // Содержимое рисуем после первого открытия — чтобы не грузить фото всех заказов
+  const [wasOpen, setWasOpen] = useState(isOpen);
+  if (isOpen && !wasOpen) setWasOpen(true);
+
+  const Head = canOpen ? "button" : "div";
+  const headProps = canOpen && {
+    type: "button",
+    onClick: onToggle,
+    "aria-expanded": isOpen,
+    "aria-controls": contentId,
+  };
+
   return (
     <article className={`${styles.order} ${isOpen ? styles.orderOpen : ""}`}>
-      <button
-        type="button"
-        className={styles.head}
-        onClick={onToggle}
-        aria-expanded={isOpen}
-        aria-controls={contentId}
-      >
+      <Head className={styles.head} {...headProps}>
         <span className={styles.thumbs}>
           {lines.slice(0, MAX_THUMBS).map((line) => (
             <ProductPhoto
@@ -210,10 +212,13 @@ export default function OrderRow({
             {t("order.number", { number: order.order_number })}
           </span>
           <span className={styles.muted}>
-            {date && `${date} · `}
-            <span className={styles.nowrap}>
-              {t("search.productsCount", { count: lines.length })}
-            </span>
+            {date}
+            {date && lines.length > 0 && " · "}
+            {lines.length > 0 && (
+              <span className={styles.nowrap}>
+                {t("search.productsCount", { count: lines.length })}
+              </span>
+            )}
           </span>
           {showCustomer && (name || phone) && (
             <span className={styles.customer}>
@@ -225,7 +230,7 @@ export default function OrderRow({
         <StatusBadge code={status} />
         <span className={styles.headSum}>{total}</span>
         <ChevronDown size={20} className={styles.chevron} aria-hidden="true" />
-      </button>
+      </Head>
 
       <div id={contentId} className={styles.body} inert={!isOpen}>
         <div className={styles.bodyInner}>
@@ -259,10 +264,12 @@ export default function OrderRow({
               )}
 
               <div className={styles.foot}>
-                <Link href={orderLink(order)} className={styles.openLink}>
-                  <FileText size={17} aria-hidden="true" />
-                  {t("orderHistory.open")}
-                </Link>
+                {orderHref && (
+                  <Link href={orderHref} className={styles.openLink}>
+                    <FileText size={17} aria-hidden="true" />
+                    {t("orderHistory.open")}
+                  </Link>
+                )}
                 <p className={styles.total}>
                   {t("checkoutModal.form.total")} <strong>{total}</strong>
                 </p>

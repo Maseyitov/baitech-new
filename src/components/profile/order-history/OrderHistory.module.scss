@@ -61,11 +61,19 @@ $blue: #1e4ed8;
   background: transparent;
   color: inherit;
   text-align: left;
-  cursor: pointer;
   transition: background 0.2s ease;
 
-  &:hover {
+  &:is(button) {
+    cursor: pointer;
+  }
+
+  &:is(button):hover {
     background: $soft;
+  }
+
+  /* Раскрывать нечего — место под стрелку остаётся, чтобы суммы стояли ровно */
+  &:is(div) .chevron {
+    visibility: hidden;
   }
 
   &:focus-visible {
@@ -382,7 +390,7 @@ $blue: #1e4ed8;
 }
 
 .total {
-  margin: 0;
+  margin: 0 0 0 auto;
   color: $muted;
   font-size: 14px;
   white-space: nowrap;
@@ -420,7 +428,7 @@ $blue: #1e4ed8;
     border-color: #7da2ff;
   }
 
-  .head:hover,
+  .head:is(button):hover,
   .openLink:hover,
   .showMore:hover {
     background: #232b38;
@@ -599,6 +607,7 @@ $blue: #1e4ed8;
 
   .total {
     display: flex;
+    margin: 0;
     align-items: baseline;
     justify-content: space-between;
   }

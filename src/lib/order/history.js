@@ -1,4 +1,4 @@
-// История заказов в личном кабинете: загрузка по страницам и разбор полей заказа
+// История заказов и возвраты в личном кабинете: загрузка по страницам и разбор полей
 "use client";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { $api, getAccessToken } from "@/lib/api/client";
@@ -10,13 +10,11 @@ const nextParams = (data) => {
   return query ? Object.fromEntries(new URLSearchParams(query)) : undefined;
 };
 
-export const useOrderHistory = () =>
+const usePagedOrders = (name, url) =>
   useInfiniteQuery({
-    queryKey: ["orders", "history", (getAccessToken() || "").slice(-12)],
+    queryKey: ["orders", name, (getAccessToken() || "").slice(-12)],
     queryFn: async ({ pageParam }) => {
-      const { data } = await $api.get("/ordering/orders/", {
-        params: pageParam,
-      });
+      const { data } = await $api.get(url, { params: pageParam });
       return data;
     },
     initialPageParam: {},
@@ -30,6 +28,12 @@ export const useOrderHistory = () =>
       return [...byId.values()];
     },
   });
+
+export const useOrderHistory = () =>
+  usePagedOrders("history", "/ordering/orders/");
+
+export const useReturns = () =>
+  usePagedOrders("returns", "/api/returns/requests/");
 
 const toNumber = (value) => {
   const n = Number(value);
