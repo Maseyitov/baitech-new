@@ -7,6 +7,7 @@ import { toast } from "react-hot-toast";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import styles from "./CheckoutModal.module.scss";
+import DeliveryTerms from "./DeliveryTerms";
 import { $api } from "@/lib/api/client";
 import Image from "next/image";
 import PaymentDeadline from "@/components/cart/guest-order/PaymentDeadline";
@@ -425,6 +426,7 @@ export default function CheckoutModal({ items, allItems, onClose }) {
                       })}
                     </label>
                   </div>
+                  {deliveryMethod === "delivery" && <DeliveryTerms />}
                   {errors.delivery_method && (
                     <p className={styles.fieldError}>
                       {errors.delivery_method}

@@ -347,9 +347,15 @@ $border: #e5e9f0;
 @media (max-width: 360px) {
   .deleteSelectedBtn {
     flex-shrink: 1;
+    padding: 7px 8px;
+    font-size: 11px;
     line-height: 1.2;
     text-align: left;
     white-space: normal;
+
+    svg {
+      display: none;
+    }
   }
 }
 
