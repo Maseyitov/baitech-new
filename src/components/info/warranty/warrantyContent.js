@@ -1,4 +1,5 @@
-export const warranty = {
+// Условия гарантии. Юридически главный текст — русский, остальные — перевод.
+export const warrantyRu = {
   title: "Гарантийные обязательства",
   subtitle: "Условия гарантии",
   intro:

@@ -229,7 +229,7 @@ export default function Calculator() {
                   ))}
                 </div>
                 <div className="calc-storage">
-                  {t('calculator.storage')}: <strong>{result.storage_info.required_tb} ТБ</strong> ({result.storage_info.required_gb} ГБ)
+                  {t('calculator.storage')}: <strong>{result.storage_info.required_tb} {t('calculator.tb')}</strong> ({result.storage_info.required_gb} {t('calculator.gb')})
                 </div>
                 <div className="calc-result__actions">
                   {result.excel_url && (
@@ -264,13 +264,13 @@ export default function Calculator() {
                 {step >= 3 && (
                   <div className="calc-choice__item">
                     <img src={PLACEMENT_IMAGES.internal} alt={t('calculator.internalShort')} className="calc-choice__img" />
-                    <span>{t('calculator.internalShort')}: {form.internal_count} шт.</span>
+                    <span>{t('calculator.internalShort')}: {form.internal_count} {t('calculator.pcs')}</span>
                   </div>
                 )}
                 {step >= 3 && form.object_type !== 'flat' && (
                   <div className="calc-choice__item">
                     <img src={PLACEMENT_IMAGES.external} alt={t('calculator.externalShort')} className="calc-choice__img" />
-                    <span>{t('calculator.externalShort')}: {form.external_count} шт.</span>
+                    <span>{t('calculator.externalShort')}: {form.external_count} {t('calculator.pcs')}</span>
                   </div>
                 )}
                 {step >= 4 && (

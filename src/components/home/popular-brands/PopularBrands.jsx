@@ -94,7 +94,7 @@ export default function PopularBrands({ brands = popularBrands }) {
             type="button"
             className={`${styles.arrow} ${styles.arrowPrev}`}
             onClick={() => scrollByPage(-1)}
-            aria-label="Назад"
+            aria-label={t("ui.back")}
           >
             <ChevronLeft size={20} />
           </button>
@@ -139,7 +139,7 @@ export default function PopularBrands({ brands = popularBrands }) {
             type="button"
             className={`${styles.arrow} ${styles.arrowNext}`}
             onClick={() => scrollByPage(1)}
-            aria-label="Вперёд"
+            aria-label={t("ui.forward")}
           >
             <ChevronRight size={20} />
           </button>

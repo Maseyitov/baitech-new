@@ -62,7 +62,7 @@ export function News({ initialNews }) {
 
         {error && !isLoading && (
           <div className="text-center py-10">
-            <p className="text-red-500">Ошибка загрузки новостей</p>
+            <p className="text-red-500">{t("ui.newsError")}</p>
           </div>
         )}
 
@@ -111,9 +111,9 @@ export function News({ initialNews }) {
                 ))
               : newsItems.map((item) => {
                   const { main: imageUrl } = getNewsImages(item); // только 1-е фото
-                  const title = item.title || "Без названия";
+                  const title = item.title || t("ui.newsNoTitle");
                   const description =
-                    item.description || "Описание отсутствует";
+                    item.description || t("ui.newsNoText");
 
                   return (
                     <SwiperSlide key={item.id}>
@@ -175,7 +175,7 @@ export function News({ initialNews }) {
 
           {!isLoading && !error && newsItems.length === 0 && (
             <div className="text-center py-10">
-              <p className="text-gray-500">Новостей пока нет</p>
+              <p className="text-gray-500">{t("ui.newsEmpty")}</p>
             </div>
           )}
         </div>

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import Image from "next/image";
 import { X, ChevronLeft, ChevronRight } from "lucide-react";
 
@@ -10,6 +11,7 @@ export default function Lightbox({
   onChange,
   alt = "",
 }) {
+  const { t } = useTranslation();
   const isOpen = index !== null && index !== undefined;
   const hasMany = images.length > 1;
 
@@ -53,7 +55,7 @@ export default function Lightbox({
         type="button"
         onClick={onClose}
         className="absolute top-4 right-4 z-10 p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition"
-        aria-label="Закрыть"
+        aria-label={t("ui.close")}
       >
         <X size={28} />
       </button>
@@ -67,7 +69,7 @@ export default function Lightbox({
               prev();
             }}
             className="absolute left-2 md:left-6 z-10 p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition"
-            aria-label="Предыдущее фото"
+            aria-label={t("ui.prevPhoto")}
           >
             <ChevronLeft size={32} />
           </button>
@@ -78,7 +80,7 @@ export default function Lightbox({
               next();
             }}
             className="absolute right-2 md:right-6 z-10 p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition"
-            aria-label="Следующее фото"
+            aria-label={t("ui.nextPhoto")}
           >
             <ChevronRight size={32} />
           </button>

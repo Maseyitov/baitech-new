@@ -74,9 +74,9 @@ const DocPlaceholder = () => (
 
 const CLOSING_ICONS = [<LuGraduationCap key="study" />, <LuCopy key="copy" />];
 
-const Certificates = () => {
+const Certificates = ({ initialData }) => {
   const { t, i18n } = useTranslation();
-  const { data, isLoading } = useCertificat();
+  const { data, isLoading } = useCertificat(initialData);
   const [lightboxImage, setLightboxImage] = useState(null);
   const [filter, setFilter] = useState("all");
   const [failed, setFailed] = useState(() => new Set());

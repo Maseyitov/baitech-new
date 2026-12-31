@@ -5,6 +5,9 @@ import { pageMeta, SITE_URL } from '@/lib/seo/meta'
 import { getCatalogPage, getCategoryTree } from '@/lib/seo/serverData'
 import { catalogUrl, categoryHref } from '@/lib/catalog/links'
 import { CATEGORY_TEXTS } from '@/lib/seo/categoryTexts'
+import { CATEGORY_TEXTS_EN } from '@/lib/seo/categoryTexts.en'
+import { CATEGORY_TEXTS_KY } from '@/lib/seo/categoryTexts.ky'
+import { tx } from '@/lib/tx'
 import { resolveOldLink } from '@/lib/seo/oldLinks'
 import { notFound, permanentRedirect } from 'next/navigation'
 
@@ -112,6 +115,14 @@ const productsWord = (n) => {
   if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'товара'
   return 'товаров'
 }
+
+// Русский текст из админки важнее нашего; переводы наши, пока их нет в админке
+const categoryText = (category) =>
+  tx(
+    category?.seo_text || CATEGORY_TEXTS[category?.slug] || '',
+    CATEGORY_TEXTS_EN[category?.slug],
+    CATEGORY_TEXTS_KY[category?.slug],
+  )
 
 const categoryUrl = (c) => `${SITE_URL}${categoryHref(c)}`
 
@@ -233,7 +244,7 @@ export default async function Page({ params, searchParams }) {
       <CategorySeoText
         key={category?.slug}
         title={category?.name}
-        text={isFirstPage ? category?.seo_text || CATEGORY_TEXTS[category?.slug] : ''}
+        text={isFirstPage ? categoryText(category) : ''}
       />
     </>
   )

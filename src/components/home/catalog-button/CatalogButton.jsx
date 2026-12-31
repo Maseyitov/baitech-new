@@ -1,5 +1,6 @@
 'use client';
 import { useState, useCallback, useEffect, useMemo } from 'react';
+import { useTranslation } from "react-i18next";
 import { Menu, ChevronDown, ChevronRight, Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import styles from './CatalogButton.module.scss';
@@ -11,6 +12,7 @@ import { withoutMenuHidden } from '@/lib/catalog/menuHidden';
 import { catalogUrl, categoryHref } from '@/lib/catalog/links';
 
 export default function CatalogButton() {
+  const { t } = useTranslation();
   const router = useRouter();
   const { categories: rawCategories, brands: allBrands, isLoading } = useProducts();
   const sectionCategories = useSectionCategories(rawCategories);
@@ -139,7 +141,7 @@ export default function CatalogButton() {
         onClick={() => setIsOpen((prev) => !prev)}
       >
         <Menu size={18} />
-        <span>Каталог</span>
+        <span>{t("ui.catalog")}</span>
         <ChevronDown
           size={16}
           className={`${styles.arrow} ${isOpen ? styles.rotate : ''}`}
@@ -152,7 +154,7 @@ export default function CatalogButton() {
 
           <div className={styles.catalogDropdown}>
             {isLoading ? (
-              <div className={styles.loader}>Загрузка...</div>
+              <div className={styles.loader}>{t("ui.loading")}</div>
             ) : (
               <ul className={styles.categoryList}>
                 {categories?.map((category) => (

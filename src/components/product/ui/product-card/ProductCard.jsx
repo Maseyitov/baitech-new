@@ -207,9 +207,14 @@ const ProductCard = ({ productId, seoH1, initialProduct }) => {
       (!hasPrice && !isBonusOnly));
   // «N бонусов» показываем, только если бонусы больше 0
   const bonusAmount = Number(product?.bonus) || 0;
-  const whatsappMessage = isHighPrice
-    ? `Здравствуйте! Интересует товар: ${product?.name || "-"}, артикул: ${product?.article || "-"}.`
-    : `Здравствуйте! Интересует товар: ${product?.name || "-"}, артикул: ${product?.article || "-"}, цена: ${formattedPrice} сом.`;
+  const whatsappMessage = t(
+    isHighPrice ? "whatsappOrder.product" : "whatsappOrder.productPrice",
+    {
+      name: product?.name || "-",
+      article: product?.article || "-",
+      price: formattedPrice,
+    },
+  );
   const whatsappLink = buildWhatsAppLink(
     settings?.whatsapp,
     settings?.phone,

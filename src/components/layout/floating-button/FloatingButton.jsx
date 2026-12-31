@@ -1,5 +1,6 @@
 'use client';
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 
 const PHONE = "996558000222";
 
@@ -20,7 +21,7 @@ const contacts = [
   },
   {
     id: "phone",
-    label: "Позвонить",
+    labelKey: "ui.call",
     sublabel: `+${PHONE}`,
     href: `tel:+${PHONE}`,
     color: "#4FC3F7",
@@ -49,6 +50,7 @@ const contacts = [
 ];
 
 export default function FloatingButton() {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [pressed, setPressed] = useState(false);
   const [ripples, setRipples] = useState([]);
@@ -377,7 +379,7 @@ export default function FloatingButton() {
                 {c.icon}
               </div>
               <div className="contact-text">
-                <span className="contact-name">{c.label}</span>
+                <span className="contact-name">{c.labelKey ? t(c.labelKey) : c.label}</span>
                 <span className="contact-sub">{c.sublabel}</span>
               </div>
             </a>
@@ -387,7 +389,7 @@ export default function FloatingButton() {
         <button
           className={`fab-btn ${pressed ? "pressed" : ""}`}
           onClick={handleFabClick}
-          aria-label="Связаться с нами"
+          aria-label={t("ui.contactUs")}
         >
           <div className={`pulse ${open ? "off" : ""}`} />
 
@@ -399,7 +401,7 @@ export default function FloatingButton() {
             />
           ))}
 
-          <span className="fab-tooltip">Связаться</span>
+          <span className="fab-tooltip">{t("ui.contact")}</span>
 
           <div className={`fab-inner ${open ? "spin" : ""}`}>
             {open ? (

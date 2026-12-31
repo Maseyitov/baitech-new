@@ -9,7 +9,7 @@ import {
   useState,
 } from "react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
-import { useTranslation } from "react-i18next";
+import { useHydratedTranslation } from "@/lib/useHydratedTranslation";
 import { useQuery } from "@tanstack/react-query";
 import { FiSearch, FiClock, FiX, FiTrendingUp, FiGrid } from "react-icons/fi";
 import { productApi } from "@/lib/products/api/useProducts";
@@ -168,8 +168,7 @@ function Completion({ text, query }) {
 }
 
 function AnimatedSearchPlaceholder({ hidden }) {
-  const { t, i18n } = useTranslation();
-  const lang = (i18n.resolvedLanguage || i18n.language || "ru").split("-")[0];
+  const { t, lang } = useHydratedTranslation();
   const hints = HINTS_BY_LANG[lang] || HINTS_BY_LANG.ru;
 
   const [step, setStep] = useState(-1);
@@ -256,7 +255,7 @@ function SearchBoxView({
   onDone,
   urlQuery,
 }) {
-  const { t } = useTranslation();
+  const { t } = useHydratedTranslation();
   const router = useRouter();
   const pathname = usePathname();
 

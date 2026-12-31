@@ -1,20 +1,32 @@
 // Общие данные страниц «Видеонаблюдение», «Камеры», «Hikvision» и «Dahua».
 import { JsonLd, pageLd } from "@/lib/seo/jsonld";
 import { SITE_URL, pageUrl } from "@/lib/seo/meta";
+import { pick, toRu, tx } from "@/lib/tx";
 import { categoryHref, productHref } from "@/lib/catalog/links";
 
 export const PHONE = "+996 558 000 222";
 export const PHONE_HREF = "tel:+996558000222";
 
-export const waLink = (text) =>
+const wa = (text) =>
   `https://wa.me/996558000222?text=${encodeURIComponent(text)}`;
+// Сообщение в WhatsApp — на языке посетителя
+export const waLink = (text) =>
+  tx(...["ru", "en", "ky"].map((lang) => wa(pick(text, lang))));
 
 export const catalogLink = categoryHref;
 
-export const som = (n) =>
-  `${Number(n).toLocaleString("ru-RU").replace(/\s/g, "\u00a0")}\u00a0сом`;
+const money = (n) => Number(n).toLocaleString("ru-RU").replace(/\s/g, "\u00a0");
 
-export const priceFrom = (n) => (n ? `от\u00a0${som(n)}` : null);
+export const som = (n) => {
+  const sum = money(n);
+  return tx(`${sum}\u00a0сом`, `${sum}\u00a0som`, `${sum}\u00a0сом`);
+};
+
+export const priceFrom = (n) => {
+  if (!n) return null;
+  const { ru, en, ky } = som(n);
+  return tx(`от\u00a0${ru}`, `from\u00a0${en}`, `${ky}дон`);
+};
 
 // Цены на работы от менеджера (декабрь 2026). Меняются только здесь.
 export const WORK = {
@@ -37,8 +49,8 @@ export const faqLd = (path, items) => ({
   "@id": `${pageUrl(path)}#faq`,
   mainEntity: items.map(({ q, a }) => ({
     "@type": "Question",
-    name: q,
-    acceptedAnswer: { "@type": "Answer", text: a },
+    name: toRu(q),
+    acceptedAnswer: { "@type": "Answer", text: toRu(a) },
   })),
 });
 

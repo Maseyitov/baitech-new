@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { useHydrated } from "@/lib/useHydrated";
@@ -7,6 +8,7 @@ import { useHydrated } from "@/lib/useHydrated";
 const CALCULATOR_URL = "/calculator"; // ← адрес вашей страницы калькулятора
 
 export default function FloatingCalculator({ href = CALCULATOR_URL }) {
+  const { t } = useTranslation();
   const router = useRouter();
   const [pressed, setPressed] = useState(false);
   const [ripples, setRipples] = useState([]);
@@ -156,7 +158,7 @@ export default function FloatingCalculator({ href = CALCULATOR_URL }) {
         <button
           className={`calc-btn ${pressed ? "pressed" : ""}`}
           onClick={handleClick}
-          aria-label="Открыть калькулятор"
+          aria-label={t("ui.openCalculator")}
         >
           <div className="calc-clip">
             {ripples.map((r) => (
@@ -168,7 +170,7 @@ export default function FloatingCalculator({ href = CALCULATOR_URL }) {
             ))}
           </div>
 
-          <span className="calc-tooltip">Калькулятор</span>
+          <span className="calc-tooltip">{t("ui.calculator")}</span>
 
           <div className="calc-inner">
             <svg width="27" height="27" viewBox="0 0 24 24" fill="white">

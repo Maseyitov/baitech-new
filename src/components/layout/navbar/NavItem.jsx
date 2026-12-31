@@ -13,7 +13,7 @@ import {
 import Catalog from "../catalog-menu/Catalog";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useTranslation } from "react-i18next";
+import { useHydratedTranslation } from "@/lib/useHydratedTranslation";
 import { useProducts } from "@/lib/products/hooks/hooks";
 
 const CATEGORY_MATCHERS = {
@@ -51,7 +51,7 @@ function NavMenuWithParams() {
 
 function NavMenu({ searchParams }) {
   const [open, setOpen] = useState(false);
-  const { t } = useTranslation();
+  const { t } = useHydratedTranslation();
   const pathname = usePathname();
   // Пока меню «оживает», ссылки — как на сервере (без категорий из кэша)
   const hydrated = useHydrated();
