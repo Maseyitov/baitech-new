@@ -4,34 +4,45 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useTranslation } from "react-i18next";
 import { ArrowRight, Plus } from "lucide-react";
 import Breadcrumb from "@/components/product/ui/Breadcrumb/Breadcrumb.jsx";
 import Card from "@/components/ui/card/Card";
 import { Reveal, cx } from "@/components/about/hooks";
 import { manrope } from "@/components/about/font";
+import { pick, toRu, tx } from "@/lib/tx";
 import "@/components/about/AboutCompany.scss";
 import "./Landing.scss";
 
 const DELAY = ["", "ac-d1", "ac-d2", "ac-d3"];
 
+// Тексты приходят на трёх языках (tx), блок показывает язык посетителя
+function usePick() {
+  const { i18n } = useTranslation();
+  return (value) => pick(value, i18n.language);
+}
+
 // Ссылка на сайт — через Link, WhatsApp — в новой вкладке, телефон — обычная
 function Anchor({ href, ...rest }) {
   if (href.startsWith("/")) return <Link href={href} {...rest} />;
   if (href.startsWith("http"))
-    return <a href={href} target="_blank" rel="noopener noreferrer" {...rest} />;
+    return (
+      <a href={href} target="_blank" rel="noopener noreferrer" {...rest} />
+    );
   return <a href={href} {...rest} />;
 }
 
 function Buttons({ items }) {
+  const p = usePick();
   return (
     <div className="ac-cta">
       {items.map(({ label, href }, i) => (
         <Anchor
-          key={href}
-          href={href}
+          key={i}
+          href={p(href)}
           className={cx("ac-btn", i ? "ac-btn-ghost" : "ld-btn")}
         >
-          {label}
+          {p(label)}
         </Anchor>
       ))}
     </div>
@@ -39,20 +50,26 @@ function Buttons({ items }) {
 }
 
 function Head({ eyebrow, title, text }) {
+  const p = usePick();
   return (
     <Reveal className="ac-head ac-rv">
-      <span className="ac-eyebrow">{eyebrow}</span>
-      <h2>{title}</h2>
-      {text ? <p>{text}</p> : null}
+      <span className="ac-eyebrow">{p(eyebrow)}</span>
+      <h2>{p(title)}</h2>
+      {text ? <p>{p(text)}</p> : null}
     </Reveal>
   );
 }
 
 export function Landing({ crumbs, children }) {
+  const p = usePick();
+  const path = [
+    { label: tx("Главная", "Home", "Башкы бет"), path: "/" },
+    ...crumbs,
+  ];
   return (
     <>
       <div className="ac-crumbs-bar">
-        <Breadcrumb items={[{ label: "Главная", path: "/" }, ...crumbs]} />
+        <Breadcrumb items={path.map((c) => ({ ...c, label: p(c.label) }))} />
       </div>
       <div className={`about-company ld ${manrope.variable}`}>{children}</div>
     </>
@@ -69,6 +86,7 @@ export function Hero({
   shade = false,
   buttons,
 }) {
+  const p = usePick();
   return (
     <section className={shade ? "ac-hero ld-shade" : "ac-hero"}>
       <div className="ac-hero-bg">
@@ -88,9 +106,10 @@ export function Hero({
       </span>
       <div className="ac-wrap">
         <h1 className="ac-rv ac-d1 in">
-          <span className="w">{title}</span> <span className="g">{accent}</span>
+          <span className="w">{p(title)}</span>{" "}
+          <span className="g">{p(accent)}</span>
         </h1>
-        <p className="ac-lead ac-rv ac-d2 in">{lead}</p>
+        <p className="ac-lead ac-rv ac-d2 in">{p(lead)}</p>
         <div className="ac-rv ac-d3 in">
           <Buttons items={buttons} />
         </div>
@@ -100,15 +119,16 @@ export function Hero({
 }
 
 export function Stats({ items }) {
+  const p = usePick();
   return (
     <section className="ac-stats">
       <div className="ac-wrap">
         <div className="ac-stats-grid">
           {items.map(({ icon, value, text }, i) => (
-            <Reveal key={text} className={`ac-stat ac-rv ${DELAY[i]}`}>
+            <Reveal key={toRu(text)} className={`ac-stat ac-rv ${DELAY[i]}`}>
               <i className="ac-sico">{icon}</i>
-              <b>{value}</b>
-              <span>{text}</span>
+              <b>{p(value)}</b>
+              <span>{p(text)}</span>
             </Reveal>
           ))}
         </div>
@@ -119,6 +139,7 @@ export function Stats({ items }) {
 
 // items: { image, fit: "white" | "dark" (нет — фото на всю карточку), icon, title, text, price, note, href, link }
 export function Cards({ eyebrow, title, text, items, footnote }) {
+  const p = usePick();
   return (
     <section className="ac-block alt">
       <div className="ac-wrap">
@@ -126,9 +147,9 @@ export function Cards({ eyebrow, title, text, items, footnote }) {
         <div className="ac-cards">
           {items.map((c, i) => (
             <Reveal
-              key={c.title}
+              key={toRu(c.title)}
               as={Anchor}
-              href={c.href}
+              href={p(c.href)}
               className={`ac-card ac-rv ${DELAY[i % 3]}`}
             >
               <span className="ac-num">{String(i + 1).padStart(2, "0")}</span>
@@ -141,35 +162,40 @@ export function Cards({ eyebrow, title, text, items, footnote }) {
                 />
               </div>
               <div className="ac-ico">{c.icon}</div>
-              <h3>{c.title}</h3>
-              <p className="ld-text">{c.text}</p>
-              {c.price ? <p className="ld-price">{c.price}</p> : null}
-              {c.note ? <p className="ld-small">{c.note}</p> : null}
+              <h3>{p(c.title)}</h3>
+              <p className="ld-text">{p(c.text)}</p>
+              {c.price ? <p className="ld-price">{p(c.price)}</p> : null}
+              {c.note ? <p className="ld-small">{p(c.note)}</p> : null}
               <span className="ac-card-link">
-                {c.link}
+                {p(c.link)}
                 <ArrowRight />
               </span>
             </Reveal>
           ))}
         </div>
-        {footnote ? <p className="ld-foot">{footnote}</p> : null}
+        {footnote ? <p className="ld-foot">{p(footnote)}</p> : null}
       </div>
     </section>
   );
 }
 
 export function Steps({ eyebrow, title, text, items }) {
+  const p = usePick();
   return (
     <section className="ac-block ld-deep">
       <div className="ac-wrap">
         <Head eyebrow={eyebrow} title={title} text={text} />
         <ol className="ld-steps">
           {items.map(({ icon, title: name, text: about }, i) => (
-            <Reveal key={name} as="li" className={`ld-step ac-rv ${DELAY[i]}`}>
+            <Reveal
+              key={toRu(name)}
+              as="li"
+              className={`ld-step ac-rv ${DELAY[i]}`}
+            >
               <em aria-hidden="true">{String(i + 1).padStart(2, "0")}</em>
               <i>{icon}</i>
-              <h3>{name}</h3>
-              <p>{about}</p>
+              <h3>{p(name)}</h3>
+              <p>{p(about)}</p>
             </Reveal>
           ))}
         </ol>
@@ -180,37 +206,38 @@ export function Steps({ eyebrow, title, text, items }) {
 
 // Строки «название — значение» слева и два фото справа
 export function Rows({ eyebrow, title, rows, total, note, main, sub }) {
+  const p = usePick();
   return (
     <section className="ac-block">
       <div className="ac-wrap ac-split">
         <Reveal className="ac-rv">
-          <span className="ac-eyebrow">{eyebrow}</span>
-          <h2>{title}</h2>
+          <span className="ac-eyebrow">{p(eyebrow)}</span>
+          <h2>{p(title)}</h2>
           <dl className="ld-rows">
             {rows.map(([name, value]) => (
-              <div key={name}>
-                <dt>{name}</dt>
-                <dd>{value}</dd>
+              <div key={toRu(name)}>
+                <dt>{p(name)}</dt>
+                <dd>{p(value)}</dd>
               </div>
             ))}
             {total ? (
               <div className="ld-total">
                 <dt>
-                  {total.title}
-                  <small>{total.text}</small>
+                  {p(total.title)}
+                  <small>{p(total.text)}</small>
                 </dt>
-                <dd>{total.value}</dd>
+                <dd>{p(total.value)}</dd>
               </div>
             ) : null}
           </dl>
-          {note ? <div className="ac-note">{note}</div> : null}
+          {note ? <div className="ac-note">{p(note)}</div> : null}
         </Reveal>
         <Reveal className="ac-collage ac-rv ac-d1">
           <div className="ac-dotsdeco" />
           <div className="ac-ph main">
             <Image
               src={main.image}
-              alt={main.alt}
+              alt={p(main.alt)}
               fill
               sizes="(max-width: 1000px) 90vw, 520px"
             />
@@ -218,7 +245,7 @@ export function Rows({ eyebrow, title, rows, total, note, main, sub }) {
           <div className="ac-ph sub">
             <Image
               src={sub.image}
-              alt={sub.alt}
+              alt={p(sub.alt)}
               fill
               sizes="(max-width: 1000px) 45vw, 280px"
             />
@@ -230,6 +257,7 @@ export function Rows({ eyebrow, title, rows, total, note, main, sub }) {
 }
 
 export function Products({ eyebrow, title, items, href, link }) {
+  const p = usePick();
   if (!items.length) return null;
   return (
     <section className="ac-block ld-deep">
@@ -243,7 +271,7 @@ export function Products({ eyebrow, title, items, href, link }) {
           ))}
         </div>
         <Link href={href} className="ac-btn ac-btn-ghost ld-all">
-          {link}
+          {p(link)}
           <ArrowRight size={18} />
         </Link>
       </div>
@@ -252,6 +280,7 @@ export function Products({ eyebrow, title, items, href, link }) {
 }
 
 export function Faq({ title, items }) {
+  const p = usePick();
   const [open, setOpen] = useState([0]);
   const toggle = (i) =>
     setOpen((prev) =>
@@ -260,11 +289,14 @@ export function Faq({ title, items }) {
   return (
     <section className="ac-block ld-faq">
       <div className="ac-wrap">
-        <Head eyebrow="Вопросы" title={title} />
+        <Head eyebrow={tx("Вопросы", "Questions", "Суроолор")} title={title} />
         {items.map(({ q, a }, i) => {
           const isOpen = open.includes(i);
           return (
-            <Reveal key={q} className={cx("ld-q ac-rv", isOpen && "open")}>
+            <Reveal
+              key={toRu(q)}
+              className={cx("ld-q ac-rv", isOpen && "open")}
+            >
               <h3>
                 <button
                   type="button"
@@ -272,7 +304,7 @@ export function Faq({ title, items }) {
                   aria-controls={`faq-${i}`}
                   onClick={() => toggle(i)}
                 >
-                  {q}
+                  {p(q)}
                   <span>
                     <Plus size={18} />
                   </span>
@@ -280,7 +312,7 @@ export function Faq({ title, items }) {
               </h3>
               <div className="ld-a" id={`faq-${i}`}>
                 <div>
-                  <p>{a}</p>
+                  <p>{p(a)}</p>
                 </div>
               </div>
             </Reveal>
@@ -292,12 +324,13 @@ export function Faq({ title, items }) {
 }
 
 export function Cta({ title, text, image, buttons }) {
+  const p = usePick();
   return (
     <section className="ld-cta">
       <Image src={image} alt="" fill sizes="100vw" />
       <Reveal className="ac-wrap ac-rv">
-        <h2>{title}</h2>
-        <p>{text}</p>
+        <h2>{p(title)}</h2>
+        <p>{p(text)}</p>
         <Buttons items={buttons} />
       </Reveal>
     </section>

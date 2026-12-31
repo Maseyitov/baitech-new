@@ -3,13 +3,14 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ChevronDown, Info } from "lucide-react";
 import { useInView } from "@/components/about/hooks";
+import { pick } from "@/lib/tx";
 import styles from "./CategorySeoText.module.scss";
 
 // Текст категории (поле seo_text из админки или categoryTexts.js) под списком товаров.
 // Весь текст всегда есть в HTML с сервера — его видят поисковики; для посетителя он
-// свёрнут до первых строк. Пустой текст — ничего не выводим.
+// свёрнут до первых строк. text — строка или три языка (tx). Пустой текст — ничего не выводим.
 export default function CategorySeoText({ title, text }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [ref, inView] = useInView({ threshold: 0.1 });
   const boxRef = useRef(null);
   const innerRef = useRef(null);
@@ -17,7 +18,7 @@ export default function CategorySeoText({ title, text }) {
   const [height, setHeight] = useState(null);
   const [isLong, setIsLong] = useState(true);
 
-  const paragraphs = String(text || "")
+  const paragraphs = String(pick(text, i18n.language) || "")
     .split(/\n\s*\n|\r\n\s*\r\n/)
     .map((p) => p.trim())
     .filter(Boolean);
@@ -29,7 +30,9 @@ export default function CategorySeoText({ title, text }) {
     const inner = innerRef.current;
     if (!box || !inner) return;
     const observer = new ResizeObserver(() => {
-      const limit = parseFloat(getComputedStyle(box).getPropertyValue("--limit"));
+      const limit = parseFloat(
+        getComputedStyle(box).getPropertyValue("--limit"),
+      );
       setHeight(inner.offsetHeight);
       setIsLong(inner.offsetHeight > limit + 8);
     });
@@ -42,7 +45,10 @@ export default function CategorySeoText({ title, text }) {
   const isOpen = open || !isLong;
 
   return (
-    <section ref={ref} className={`${styles.wrap} ${inView ? styles.visible : ""}`}>
+    <section
+      ref={ref}
+      className={`${styles.wrap} ${inView ? styles.visible : ""}`}
+    >
       <div className={styles.card}>
         {title ? (
           <div className={styles.head}>
@@ -73,7 +79,10 @@ export default function CategorySeoText({ title, text }) {
             onClick={() => setOpen((prev) => !prev)}
           >
             {open ? t("categoryText.less") : t("categoryText.more")}
-            <ChevronDown size={16} className={open ? styles.chevronOpen : styles.chevron} />
+            <ChevronDown
+              size={16}
+              className={open ? styles.chevronOpen : styles.chevron}
+            />
           </button>
         ) : null}
       </div>
