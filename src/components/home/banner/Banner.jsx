@@ -1,5 +1,6 @@
 "use client"
 import React, { useState } from 'react';
+import { useTranslation } from "react-i18next";
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Pagination, Autoplay, EffectFade, Navigation } from 'swiper/modules';
 import 'swiper/css';
@@ -14,6 +15,7 @@ import Image from 'next/image';
 import { getSectionKeyByName } from '@/lib/catalog/sectionCategories';
 
 export function Banner({ categoryName, initialBanners }) {
+  const { t } = useTranslation();
   const [prevEl, setPrevEl] = useState(null);
   const [nextEl, setNextEl] = useState(null);
 
@@ -111,7 +113,7 @@ export function Banner({ categoryName, initialBanners }) {
           type="button"
           ref={(node) => setPrevEl(node)}
           className="hero-banner__arrow hero-banner__arrow--prev"
-          aria-label="Назад"
+          aria-label={t("ui.back")}
         >
           <IoChevronBack size={24} />
         </button>
@@ -119,7 +121,7 @@ export function Banner({ categoryName, initialBanners }) {
           type="button"
           ref={(node) => setNextEl(node)}
           className="hero-banner__arrow hero-banner__arrow--next"
-          aria-label="Вперёд"
+          aria-label={t("ui.forward")}
         >
           <IoChevronForward size={24} />
         </button>

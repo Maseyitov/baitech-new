@@ -168,7 +168,7 @@ export function Recommendations({ categoryName, initialProducts }) {
             ))
           ) : recommendedProducts.length === 0 ? (
             <div className="w-full text-center py-8 text-gray-500">
-              Нет рекомендаций
+              {t("ui.noRecommendations")}
             </div>
           ) : (
             recommendedProducts.map((product) => (

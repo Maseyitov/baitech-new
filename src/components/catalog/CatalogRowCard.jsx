@@ -119,9 +119,14 @@ export default function CatalogRowCard({
     product?.brand_name ||
     (typeof product?.brand === "object" ? product.brand?.name : "");
 
-  const whatsappMessage = isHighPrice
-    ? `Здравствуйте! Интересует товар: ${product?.name || "-"}, артикул: ${product?.article || "-"}.`
-    : `Здравствуйте! Интересует товар: ${product?.name || "-"}, артикул: ${product?.article || "-"}, цена: ${formattedPrice} сом.`;
+  const whatsappMessage = t(
+    isHighPrice ? "whatsappOrder.product" : "whatsappOrder.productPrice",
+    {
+      name: product?.name || "-",
+      article: product?.article || "-",
+      price: formattedPrice,
+    },
+  );
   const whatsappLink =
     buildWhatsAppLink(settings?.whatsapp, settings?.phone, whatsappMessage) ??
     (settings?.phone ? `tel:${settings.phone}` : null);

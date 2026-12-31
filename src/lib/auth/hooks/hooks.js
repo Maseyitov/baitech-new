@@ -7,6 +7,7 @@ import Cookies from "js-cookie";
 import { authService } from "../api/api";
 import { retryOnFailure } from "@/lib/api/retry";
 import toast from "react-hot-toast";
+import i18n from "@/locales/i18n";
 
 const clearAuthStorage = () => {
   localStorage.removeItem("access_token");
@@ -26,12 +27,12 @@ export const useRegister = () => {
     mutationKey: ['register'],
     mutationFn: (formData) => authService.register(formData),
     onSuccess: () => {
-      toast.success('Регистрация успешна! Проверьте email для подтверждения.');
+      toast.success(i18n.t('authMessages.registered'));
     },
     onError: (error) => {
       const message = error.response?.data?.message || 
                      error.response?.data?.detail || 
-                     'Ошибка регистрации';
+                     i18n.t('authMessages.registerError');
       toast.error(message);
     }
   });
@@ -44,13 +45,13 @@ export const useVerifyRegistration = () => {
     mutationKey: ['verify-registration'],
     mutationFn: ({ email, otp }) => authService.verifyRegistration(email, otp),
     onSuccess: () => {
-      toast.success('Email подтвержден! Теперь вы можете войти.');
+      toast.success(i18n.t('authMessages.emailConfirmed'));
       router.push('/');
     },
     onError: (error) => {
       const message = error.response?.data?.message || 
                      error.response?.data?.detail || 
-                     'Неверный код';
+                     i18n.t('authMessages.wrongCode');
       toast.error(message);
     }
   });
@@ -61,12 +62,12 @@ export const useResendActivationCode = () => {
     mutationKey: ['resend-activation-code'],
     mutationFn: ({email}) => authService.resendActivationCode(email),
     onSuccess: () => {
-      toast.success('Код отправлен повторно на ваш email');
+      toast.success(i18n.t('authMessages.codeResent'));
     },
     onError: (error) => {
       const message = error.response?.data?.message || 
                      error.response?.data?.detail || 
-                     'Ошибка отправки кода';
+                     i18n.t('authMessages.codeError');
       toast.error(message);
     }
   });
@@ -104,7 +105,7 @@ export const useLogin = () => {
         localStorage.setItem('adminToken', data.access);
         localStorage.setItem('adminRefreshToken', data.refresh);
         
-        toast.success('Добро пожаловать!');
+        toast.success(i18n.t('authMessages.welcome'));
         
         window.dispatchEvent(new Event('authChange'));
         
@@ -119,7 +120,7 @@ export const useLogin = () => {
         localStorage.setItem('user', JSON.stringify(data.user));
         localStorage.setItem('userRole', data.user?.role || 'user');
         
-        toast.success('Вход выполнен успешно!');
+        toast.success(i18n.t('authMessages.loggedIn'));
         
         window.dispatchEvent(new Event('authChange'));
         
@@ -129,7 +130,7 @@ export const useLogin = () => {
     onError: (error) => {
       const message = error.response?.data?.message || 
                      error.response?.data?.detail || 
-                     'Неверный email или пароль';
+                     i18n.t('authMessages.wrongLogin');
       toast.error(message);
     }
   });
@@ -150,7 +151,7 @@ export const useLogout = () => {
       
       window.dispatchEvent(new Event('authChange'));
       
-      toast.success('Вы вышли из системы');
+      toast.success(i18n.t('authMessages.loggedOut'));
       router.push('/');
     },
     onError: (error) => {
@@ -172,13 +173,13 @@ export const usePasswordResetRequest = () => {
     mutationKey: ['password-reset-request'],
     mutationFn: ({ email }) => authService.passwordResetRequest(email),
     onSuccess: () => {
-      toast.success('Код для сброса пароля отправлен на ваш email');
+      toast.success(i18n.t('authMessages.resetSent'));
     },
     onError: (error) => {
       const message = error.response?.data?.message || 
                      error.response?.data?.detail || 
                      error.response?.data?.email || 
-                     'Ошибка отправки';
+                     i18n.t('authMessages.sendError');
       toast.error(message);
     }
   });
@@ -189,12 +190,12 @@ export const usePasswordResetVerify = () => {
     mutationKey: ['password-reset-verify'],
     mutationFn: ({ email, otp }) => authService.passwordResetVerify(email, otp),
     onSuccess: () => {
-      toast.success('Код подтвержден');
+      toast.success(i18n.t('authMessages.codeConfirmed'));
     },
     onError: (error) => {
       const message = error.response?.data?.message || 
                      error.response?.data?.detail || 
-                     'Неверный код';
+                     i18n.t('authMessages.wrongCode');
       toast.error(message);
     }
   });
@@ -208,13 +209,13 @@ export const usePasswordResetComplete = () => {
     mutationFn: ({ new_password, confirm_password}) => 
       authService.passwordResetComplete(new_password, confirm_password),
     onSuccess: () => {
-      toast.success('Пароль успешно изменен!');
+      toast.success(i18n.t('authMessages.passwordChanged'));
       router.push('/login');
     },
     onError: (error) => {
       const message = error.response?.data?.message || 
                      error.response?.data?.detail || 
-                     'Ошибка сброса пароля';
+                     i18n.t('authMessages.passwordError');
       toast.error(message);
     }
   });
@@ -245,13 +246,13 @@ export const useUpdateProfile = () => {
     mutationFn: authService.updateProfile,
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['profile', 'me'] });
-      toast.success('Профиль успешно обновлен');
+      toast.success(i18n.t('authMessages.profileUpdated'));
     },
     onError: (error) => {
       const errorMessage = 
         error?.response?.data?.message || 
         error?.response?.data?.detail ||
-        'Ошибка обновления профиля';
+        i18n.t('authMessages.profileError');
       toast.error(errorMessage);
     }
   });
@@ -265,13 +266,13 @@ export const usePatchProfile = () => {
     mutationFn: authService.patchProfile,
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['profile', 'me'] });
-      toast.success('Профиль успешно обновлен');
+      toast.success(i18n.t('authMessages.profileUpdated'));
     },
     onError: (error) => {
       const errorMessage = 
         error?.response?.data?.message || 
         error?.response?.data?.detail ||
-        'Ошибка обновления профиля';
+        i18n.t('authMessages.profileError');
       toast.error(errorMessage);
     }
   });

@@ -1,5 +1,6 @@
 "use client"
 import React, { useId, useState } from 'react';
+import { useTranslation } from "react-i18next";
 import './InputField.scss';
 import { Eye, EyeOff } from "lucide-react"
 
@@ -14,6 +15,7 @@ const InputField = React.forwardRef(({
   ...props 
 }, ref) => {
   const [passwordVisible, setPasswordVisible] = useState(false);
+  const { t } = useTranslation();
   const generatedId = useId();
   const inputId = id || generatedId;
   
@@ -42,7 +44,7 @@ const InputField = React.forwardRef(({
             type="button"
             onClick={() => setPasswordVisible(!passwordVisible)}
             className="input-field__toggle-visibility-button"
-            aria-label={passwordVisible ? "Скрыть пароль" : "Показать пароль"}
+            aria-label={passwordVisible ? t("ui.hidePassword") : t("ui.showPassword")}
           >
             {!passwordVisible ? <EyeOff /> : <Eye />}
           </button>

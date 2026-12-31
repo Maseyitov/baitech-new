@@ -1,4 +1,65 @@
 {
+  "whatsappOrder": {
+    "product": "Hello! I am interested in this product: {{name}}, SKU: {{article}}.",
+    "productPrice": "Hello! I am interested in this product: {{name}}, SKU: {{article}}, price: {{price}} som."
+  },
+  "ui": {
+    "back": "Back",
+    "forward": "Next",
+    "close": "Close",
+    "loading": "Loading...",
+    "catalog": "Catalog",
+    "openPhoto": "Open photo",
+    "prevPhoto": "Previous photo",
+    "nextPhoto": "Next photo",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "homeLink": "Baitech — go to home page",
+    "mapAlt": "Baitech on the 2GIS map",
+    "mapOpen": "Open Baitech in 2GIS",
+    "mapButton": "Open in 2GIS ↗",
+    "call": "Call us",
+    "contactUs": "Contact us",
+    "contact": "Contact",
+    "calculator": "Calculator",
+    "openCalculator": "Open the calculator",
+    "noRecommendations": "No recommendations",
+    "noPartners": "The list of partners will appear soon.",
+    "newsError": "Could not load the news",
+    "newsEmpty": "No news yet",
+    "newsNoTitle": "Untitled",
+    "newsNoText": "No description"
+  },
+  "authMessages": {
+    "registered": "Registration successful! Check your email to confirm it.",
+    "registerError": "Registration failed",
+    "emailConfirmed": "Email confirmed! You can now sign in.",
+    "wrongCode": "Wrong code",
+    "codeResent": "The code has been sent to your email again",
+    "codeError": "Could not send the code",
+    "welcome": "Welcome!",
+    "loggedIn": "You have signed in!",
+    "wrongLogin": "Wrong email or password",
+    "loggedOut": "You have signed out",
+    "resetSent": "A password reset code has been sent to your email",
+    "sendError": "Could not send",
+    "codeConfirmed": "Code confirmed",
+    "passwordChanged": "Password changed!",
+    "passwordError": "Could not reset the password",
+    "profileUpdated": "Profile updated",
+    "profileError": "Could not update the profile"
+  },
+  "newPassword": {
+    "title": "Create a new password",
+    "subtitle": "Enter a new password for your account",
+    "password": "Enter a new password",
+    "repeat": "Repeat the new password",
+    "save": "Save the new password",
+    "expired": "The session has expired, please start again",
+    "empty": "Enter the password",
+    "mismatch": "The passwords do not match",
+    "short": "The password must be at least 8 characters long"
+  },
   "categoryText": {
     "more": "Read more",
     "less": "Collapse"
@@ -846,9 +907,18 @@
         "levelTitle": "How the snow falls",
         "selected": "Selected",
         "levels": {
-          "light": { "title": "Light", "text": "A few flakes, almost no snow piles up" },
-          "normal": { "title": "Normal", "text": "Calm snowfall, drifts grow slowly" },
-          "blizzard": { "title": "Blizzard", "text": "Lots of snow and wind, drifts grow fast" }
+          "light": {
+            "title": "Light",
+            "text": "A few flakes, almost no snow piles up"
+          },
+          "normal": {
+            "title": "Normal",
+            "text": "Calm snowfall, drifts grow slowly"
+          },
+          "blizzard": {
+            "title": "Blizzard",
+            "text": "Lots of snow and wind, drifts grow fast"
+          }
         },
         "snowman": {
           "title": "Snowman",
@@ -1636,6 +1706,9 @@
     "cancelled": "Cancelled"
   },
   "calculator": {
+    "pcs": "pcs.",
+    "tb": "TB",
+    "gb": "GB",
     "title": "Video Surveillance Calculator",
     "subtitle": "Answer a few questions — it will take no more than 1 minute",
     "yourChoice": "Your choice:",

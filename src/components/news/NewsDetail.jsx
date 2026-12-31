@@ -12,6 +12,7 @@ import Lightbox from "@/components/ui/lightbox/Lightbox";
 const PhotoBox = ({ src, alt, priority = false, onOpen }) => {
   // Пока фото грузится, держим под него место — текст ниже не прыгает
   const [ready, setReady] = useState(false);
+  const { t } = useTranslation();
   return (
   <div
     className={`flex justify-center ${
@@ -24,7 +25,7 @@ const PhotoBox = ({ src, alt, priority = false, onOpen }) => {
       type="button"
       onClick={onOpen}
       className="group relative inline-block max-w-full rounded-lg overflow-hidden cursor-zoom-in"
-      aria-label="Открыть фото"
+      aria-label={t("ui.openPhoto")}
     >
       <Image
         src={src}

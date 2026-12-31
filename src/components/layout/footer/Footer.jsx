@@ -102,7 +102,7 @@ function Footer() {
           <a
             className="footer__logo-link"
             href="/"
-            aria-label="Байтех — на главную"
+            aria-label={t("ui.homeLink")}
           >
             <Image
               src={logo}
@@ -319,7 +319,7 @@ function Footer() {
           <div className="footer__map">
             <Image
               src={mapPreview}
-              alt="Байтех на карте 2ГИС"
+              alt={t("ui.mapAlt")}
               fill
               sizes="(max-width: 950px) 100vw, 360px"
               className="footer__map-img"
@@ -330,9 +330,9 @@ function Footer() {
               href={DGIS_LINK}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Открыть Байтех в 2ГИС"
+              aria-label={t("ui.mapOpen")}
             >
-              <span className="footer__map-btn">Открыть в 2ГИС ↗</span>
+              <span className="footer__map-btn">{t("ui.mapButton")}</span>
             </a>
           </div>
         </div>

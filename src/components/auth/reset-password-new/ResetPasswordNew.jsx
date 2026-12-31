@@ -20,24 +20,24 @@ function ResetPasswordNewContent() {
   useEffect(() => {
     const token = localStorage.getItem('reset_access_token');
     if (!token) {
-      toast.error("Сессия истекла, начните заново");
+      toast.error(t("newPassword.expired"), { id: "reset-expired" });
       router.push('/forgot-password');
     }
-  }, [router]);
+  }, [router, t]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (!password || !confirmPassword) {
-      toast.error("Введите пароль");
+      toast.error(t("newPassword.empty"));
       return;
     }
     if (password !== confirmPassword) {
-      toast.error("Пароли не совпадают");
+      toast.error(t("newPassword.mismatch"));
       return;
     }
     if (password.length < 8) {
-      toast.error("Пароль должен быть не менее 8 символов");
+      toast.error(t("newPassword.short"));
       return;
     }
 
@@ -50,7 +50,7 @@ function ResetPasswordNewContent() {
       localStorage.removeItem('reset_access_token');
       localStorage.removeItem('reset_refresh_token');
 
-      toast.success("Пароль успешно изменён");
+      toast.success(t("authMessages.passwordChanged"));
       router.push("/login");
     } catch (error) {
       const message =
@@ -58,7 +58,7 @@ function ResetPasswordNewContent() {
         error?.response?.data?.detail ||
         error?.response?.data?.new_password ||
         error?.response?.data?.confirm_password ||
-        "Ошибка сброса пароля";
+        t("authMessages.passwordError");
       toast.error(message);
     }
   };
@@ -69,14 +69,14 @@ function ResetPasswordNewContent() {
     <div className="forgot-password-page-container">
       <CloseRegister onClose={() => router.push("/")} />
       <div className="forgot-password-page">
-        <h2 className="forgot-password-page__title">Создайте новый пароль</h2>
-        <h4 className="forgot-password-page__subtitle">Введите новый пароль для вашего аккаунта</h4>
+        <h2 className="forgot-password-page__title">{t("newPassword.title")}</h2>
+        <h4 className="forgot-password-page__subtitle">{t("newPassword.subtitle")}</h4>
 
         <form className="forgot-password-page__form" onSubmit={handleSubmit}>
           <InputField
             type="password"
             required
-            placeholder="Введите новый пароль"
+            placeholder={t("newPassword.password")}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             disabled={isLoading}
@@ -84,7 +84,7 @@ function ResetPasswordNewContent() {
           <InputField
             type="password"
             required
-            placeholder="Повторите новый пароль"
+            placeholder={t("newPassword.repeat")}
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
             disabled={isLoading}
@@ -95,7 +95,7 @@ function ResetPasswordNewContent() {
               {resetMutation.error?.response?.data?.message ||
                 resetMutation.error?.response?.data?.detail ||
                 resetMutation.error?.response?.data?.new_password ||
-                "Ошибка сброса пароля"}
+                t("authMessages.passwordError")}
             </div>
           )}
 
@@ -105,7 +105,7 @@ function ResetPasswordNewContent() {
             loading={isLoading}
             disabled={isLoading}
           >
-            Сохранить новый пароль
+            {t("newPassword.save")}
           </Button>
         </form>
       </div>
@@ -115,7 +115,7 @@ function ResetPasswordNewContent() {
 
 export default function ResetPasswordNew() {
   return (
-    <Suspense fallback={<div>Загрузка...</div>}>
+    <Suspense fallback={null}>
       <ResetPasswordNewContent />
     </Suspense>
   );

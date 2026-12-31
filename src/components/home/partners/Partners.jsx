@@ -3,6 +3,7 @@ import React, { useEffect, useMemo, useRef } from "react";
 import Image from "next/image";
 import styles from "./Partners.module.css";
 import { useTranslation } from "react-i18next";
+import { pick, tx } from "@/lib/tx";
 
 import bmGroup from "../../../../assets/png/partners/bm-group.png";
 import kumtor from "../../../../assets/png/partners/kumtor.png";
@@ -29,7 +30,7 @@ import intellect from "../../../../assets/png/partners/intellect.png";
 import alatooDevelopment from "../../../../assets/png/partners/alatoo-development.png";
 import lomonosov from "../../../../assets/png/partners/lomonosov.png";
 import mid from "../../../../assets/png/partners/mid.png";
-import avangrad from "../../../../assets/png/partners/avangard.png"
+import avangrad from "../../../../assets/png/partners/avangard.png";
 
 // Старые логотипы (новых пока нет)
 import Customers12 from "../../../../assets/png/Customers12.jpg";
@@ -39,105 +40,250 @@ import Customers26 from "../../../../assets/png/Customers26.png";
 
 // Список заказчиков и партнёров (29 шт.)
 const DEFAULT_PARTNERS = [
-  { src: bmGroup, name: "ОсОО «БМ Групп»", kind: "Строительство" },
-  { src: avangrad, name: "СКА «Аванград Стиль»", kind: "Строительство" },
-  { src: kumtor, name: "ЗАО «Кумтор Голд Компани»", kind: "Горнодобыча" },
-  { src: akylman, name: "Президентский лицей «Акылман»", kind: "Образование" },
-  { src: Customers12, name: "ЖК «Сандык»", kind: "Жилой комплекс" },
-  { src: Customers13, name: "ЖК «Чырак»", kind: "Жилой комплекс" },
+  {
+    src: bmGroup,
+    name: tx("ОсОО «БМ Групп»", "BM Group LLC", "«БМ Групп» ЖЧКсы"),
+    kind: tx("Строительство", "Construction", "Курулуш"),
+  },
+  {
+    src: avangrad,
+    name: tx("СКА «Аванград Стиль»", "Avangard Style", "«Аванград Стиль» СКА"),
+    kind: tx("Строительство", "Construction", "Курулуш"),
+  },
+  {
+    src: kumtor,
+    name: tx(
+      "ЗАО «Кумтор Голд Компани»",
+      "Kumtor Gold Company CJSC",
+      "«Кумтор Голд Компани» ЖАКы",
+    ),
+    kind: tx("Горнодобыча", "Mining", "Тоо-кен өндүрүшү"),
+  },
+  {
+    src: akylman,
+    name: tx(
+      "Президентский лицей «Акылман»",
+      "Akylman Presidential Lyceum",
+      "«Акылман» президенттик лицейи",
+    ),
+    kind: tx("Образование", "Education", "Билим берүү"),
+  },
+  {
+    src: Customers12,
+    name: tx("ЖК «Сандык»", "Sandyk", "«Сандык» турак жай комплекси"),
+    kind: tx("Жилой комплекс", "Residential complex", "Турак жай комплекси"),
+  },
+  {
+    src: Customers13,
+    name: tx("ЖК «Чырак»", "Chyrak", "«Чырак» турак жай комплекси"),
+    kind: tx("Жилой комплекс", "Residential complex", "Турак жай комплекси"),
+  },
   {
     src: greenCity,
-    name: "Курортный комплекс «Green City Centre»",
-    kind: "Балыкчы",
+    name: tx(
+      "Курортный комплекс «Green City Centre»",
+      "Green City Centre resort",
+      "«Green City Centre» курорттук комплекси",
+    ),
+    kind: tx("Балыкчы", "Balykchy", "Балыкчы"),
   },
   {
     src: Customers26,
-    name: "Центральная мечеть имени Имама Сарахси",
-    kind: "Религиозный объект",
+    name: tx(
+      "Центральная мечеть имени Имама Сарахси",
+      "Imam Sarakhsi Central Mosque",
+      "Имам Сарахси атындагы борбордук мечит",
+    ),
+    kind: tx("Религиозный объект", "Religious site", "Диний жай"),
   },
   {
     src: oldBishkek,
-    name: "Подземный торговый комплекс «Old Bishkek»",
-    kind: "Торговля",
+    name: tx(
+      "Подземный торговый комплекс «Old Bishkek»",
+      "Old Bishkek underground shopping center",
+      "«Old Bishkek» жер астындагы соода комплекси",
+    ),
+    kind: tx("Торговля", "Retail", "Соода"),
   },
   {
     src: Customers15,
-    name: "Пансионат «Кооператор»",
-    kind: "Отдых",
+    name: tx(
+      "Пансионат «Кооператор»",
+      "Kooperator guest house",
+      "«Кооператор» пансионаты",
+    ),
+    kind: tx("Отдых", "Leisure", "Эс алуу"),
     scale: 1.2,
   },
   {
     src: alphaWhite,
-    name: "Пансионат «Alpha Life Resort»",
-    kind: "Иссык-Куль",
+    name: tx(
+      "Пансионат «Alpha Life Resort»",
+      "Alpha Life Resort",
+      "«Alpha Life Resort» пансионаты",
+    ),
+    kind: tx("Иссык-Куль", "Issyk-Kul", "Ысык-Көл"),
   },
   {
     src: kadastr,
-    name: "Государственное учреждение «Кадастр»",
-    kind: "Госучреждение",
+    name: tx(
+      "Государственное учреждение «Кадастр»",
+      "Kadastr State Institution",
+      "«Кадастр» мамлекеттик мекемеси",
+    ),
+    kind: tx("Госучреждение", "Government institution", "Мамлекеттик мекеме"),
   },
   {
     src: maarif,
-    name: "Образовательный комплекс «Маариф»",
-    kind: "Образование",
+    name: tx(
+      "Образовательный комплекс «Маариф»",
+      "Maarif educational complex",
+      "«Маариф» билим берүү комплекси",
+    ),
+    kind: tx("Образование", "Education", "Билим берүү"),
   },
   {
     src: alatooUniversity,
-    name: "Международный университет Ала-Тоо",
-    kind: "Образование",
+    name: tx(
+      "Международный университет Ала-Тоо",
+      "Ala-Too International University",
+      "Ала-Тоо эл аралык университети",
+    ),
+    kind: tx("Образование", "Education", "Билим берүү"),
   },
-  { src: bshz, name: "Бишкекский штамповочный завод", kind: "Производство" },
-  { src: arabaev, name: "КГУ им. И. Арабаева", kind: "Образование" },
+  {
+    src: bshz,
+    name: tx(
+      "Бишкекский штамповочный завод",
+      "Bishkek Stamping Plant",
+      "Бишкек штамптоо заводу",
+    ),
+    kind: tx("Производство", "Manufacturing", "Өндүрүш"),
+  },
+  {
+    src: arabaev,
+    name: tx(
+      "КГУ им. И. Арабаева",
+      "Arabaev Kyrgyz State University",
+      "И. Арабаев атындагы КМУ",
+    ),
+    kind: tx("Образование", "Education", "Билим берүү"),
+  },
   {
     src: mitSchool,
-    name: "Частная школа MIT",
-    kind: "Образование",
+    name: tx("Частная школа MIT", "MIT Private School", "MIT жеке мектеби"),
+    kind: tx("Образование", "Education", "Билим берүү"),
     scale: 1.8,
   },
   {
     src: ololoYurt,
-    name: "Этнохостел и коворкинг-центр «ololoYurt»",
-    kind: "Отдых",
+    name: tx(
+      "Этнохостел и коворкинг-центр «ololoYurt»",
+      "ololoYurt ethno-hostel and coworking",
+      "«ololoYurt» этнохостели жана коворкинг борбору",
+    ),
+    kind: tx("Отдых", "Leisure", "Эс алуу"),
   },
-  { src: campAlatoo, name: "КЭМП Ала-Тоо", kind: "Общественный фонд" },
+  {
+    src: campAlatoo,
+    name: tx("КЭМП Ала-Тоо", "CAMP Alatoo", "КЭМП Ала-Тоо"),
+    kind: tx("Общественный фонд", "Public foundation", "Коомдук фонд"),
+  },
   {
     src: manasAirport,
-    name: "Международный аэропорт «Манас»",
-    kind: "Аэропорт",
+    name: tx(
+      "Международный аэропорт «Манас»",
+      "Manas International Airport",
+      "«Манас» эл аралык аэропорту",
+    ),
+    kind: tx("Аэропорт", "Airport", "Аэропорт"),
   },
-  { src: dasmia, name: "Фитнес-клуб «Дасмия»", kind: "Спорт" },
-  { src: oshAirport, name: "Международный аэропорт «Ош»", kind: "Аэропорт", scale: 1.4 },
-  { src: impulse, name: "Фитнес-клуб «Impulse»", kind: "Спорт" },
+  {
+    src: dasmia,
+    name: tx(
+      "Фитнес-клуб «Дасмия»",
+      "Dasmia fitness club",
+      "«Дасмия» фитнес-клубу",
+    ),
+    kind: tx("Спорт", "Sport", "Спорт"),
+  },
+  {
+    src: oshAirport,
+    name: tx(
+      "Международный аэропорт «Ош»",
+      "Osh International Airport",
+      "«Ош» эл аралык аэропорту",
+    ),
+    kind: tx("Аэропорт", "Airport", "Аэропорт"),
+    scale: 1.4,
+  },
+  {
+    src: impulse,
+    name: tx(
+      "Фитнес-клуб «Impulse»",
+      "Impulse fitness club",
+      "«Impulse» фитнес-клубу",
+    ),
+    kind: tx("Спорт", "Sport", "Спорт"),
+  },
   {
     src: kuwaitUniversity,
-    name: "Эл аралык Кувейт университети",
-    kind: "Образование",
+    name: tx(
+      "Эл аралык Кувейт университети",
+      "International Kuwait University",
+      "Эл аралык Кувейт университети",
+    ),
+    kind: tx("Образование", "Education", "Билим берүү"),
   },
   {
     src: ligaRobotov,
-    name: "Международная школа программирования и робототехники «Лига роботов»",
-    kind: "Образование",
+    name: tx(
+      "Международная школа программирования и робототехники «Лига роботов»",
+      "Liga Robotov international school of programming and robotics",
+      "«Лига роботов» эл аралык программалоо жана робототехника мектеби",
+    ),
+    kind: tx("Образование", "Education", "Билим берүү"),
   },
   {
     src: cambridge,
-    name: "Кембриджская международная школа",
-    kind: "Образование",
+    name: tx(
+      "Кембриджская международная школа",
+      "Cambridge International School",
+      "Кембридж эл аралык мектеби",
+    ),
+    kind: tx("Образование", "Education", "Билим берүү"),
   },
   {
     src: intellect,
     name: "Intellect IT & Business College",
-    kind: "Образование",
+    kind: tx("Образование", "Education", "Билим берүү"),
   },
   {
     src: alatooDevelopment,
-    name: "Ала-Тоо Девелопмент",
-    kind: "Строительство",
+    name: tx(
+      "Ала-Тоо Девелопмент",
+      "Ala-Too Development",
+      "Ала-Тоо Девелопмент",
+    ),
+    kind: tx("Строительство", "Construction", "Курулуш"),
   },
-  { src: lomonosov, name: "НОК «Школа Ломоносова»", kind: "Образование" },
+  {
+    src: lomonosov,
+    name: tx(
+      "НОК «Школа Ломоносова»",
+      "Lomonosov School",
+      "«Ломоносов мектеби» билим берүү комплекси",
+    ),
+    kind: tx("Образование", "Education", "Билим берүү"),
+  },
   {
     src: mid,
-    name: "Министерство иностранных дел Кыргызской Республики",
-    kind: "Госучреждение",
+    name: tx(
+      "Министерство иностранных дел Кыргызской Республики",
+      "Ministry of Foreign Affairs of the Kyrgyz Republic",
+      "Кыргыз Республикасынын Тышкы иштер министрлиги",
+    ),
+    kind: tx("Госучреждение", "Government institution", "Мамлекеттик мекеме"),
   },
 ];
 
@@ -172,6 +318,7 @@ function wrap(x, half) {
 }
 
 function PartnerItem({ partner, hidden }) {
+  const { i18n } = useTranslation();
   const content = (
     <>
       {partner.src ? (
@@ -196,9 +343,11 @@ function PartnerItem({ partner, hidden }) {
       ) : null}
       <span className={styles.text}>
         {partner.kind ? (
-          <span className={styles.kind}>{partner.kind}</span>
+          <span className={styles.kind}>
+            {pick(partner.kind, i18n.language)}
+          </span>
         ) : null}
-        <span className={styles.name}>{partner.name}</span>
+        <span className={styles.name}>{pick(partner.name, i18n.language)}</span>
       </span>
     </>
   );
@@ -390,7 +539,7 @@ export default function Partners({ partners = DEFAULT_PARTNERS }) {
         <h2 className={styles.title}>
           {t("ClientsAndPartners", "Заказчики и партнёры")}
         </h2>
-        <p className={styles.empty}>Список партнёров скоро появится.</p>
+        <p className={styles.empty}>{t("ui.noPartners")}</p>
       </section>
     );
   }

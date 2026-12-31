@@ -2,10 +2,16 @@
 import { useTranslation } from "react-i18next";
 import Breadcrumb from "../../product/ui/Breadcrumb/Breadcrumb.jsx";
 import styles from "./Warranty.module.scss";
-import { warranty } from "./warrantyContent";
+import { pick, tx } from "@/lib/tx";
+import { warrantyRu } from "./warrantyContent";
+import { warrantyEn } from "./warrantyContent.en";
+import { warrantyKy } from "./warrantyContent.ky";
+
+const WARRANTY = tx(warrantyRu, warrantyEn, warrantyKy);
 
 export default function WarrantyPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const warranty = pick(WARRANTY, i18n.language);
 
   const crumbs = [
     { label: t("aboutCompany.breadcrumbs.home"), path: "/" },
