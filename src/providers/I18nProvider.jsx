@@ -15,8 +15,17 @@ function restoreSavedLanguage() {
   }
 }
 
+// Язык страницы для браузера: иначе он предлагает «перевести с русского»
+function updateHtmlLang(language) {
+  document.documentElement.lang = language
+}
+
 export default function I18nProvider({ children }) {
-  useEffect(restoreSavedLanguage, [])
+  useEffect(() => {
+    i18n.on('languageChanged', updateHtmlLang)
+    restoreSavedLanguage()
+    return () => i18n.off('languageChanged', updateHtmlLang)
+  }, [])
 
   return <I18nextProvider i18n={i18n}>{children}</I18nextProvider>
 }

@@ -1,5 +1,5 @@
 "use client"
-import React, { useState, useEffect, Suspense } from "react";
+import React, { useState, useEffect } from "react";
 import "./ResetPasswordNew.scss";
 import CloseRegister from "@/components/ui/auth/closeregister";
 import InputField from "@/components/ui/auth/InputField";
@@ -9,7 +9,7 @@ import { toast } from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import { usePasswordResetComplete } from "@/lib/auth/hooks/hooks";
 
-function ResetPasswordNewContent() {
+export default function ResetPasswordNew() {
   const { t } = useTranslation();
   const router = useRouter();
   const [password, setPassword] = useState("");
@@ -110,13 +110,5 @@ function ResetPasswordNewContent() {
         </form>
       </div>
     </div>
-  );
-}
-
-export default function ResetPasswordNew() {
-  return (
-    <Suspense fallback={null}>
-      <ResetPasswordNewContent />
-    </Suspense>
   );
 }
